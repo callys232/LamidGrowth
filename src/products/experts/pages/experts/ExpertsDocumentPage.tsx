@@ -14,7 +14,13 @@ import {
 import './experts.css';
 
 const TONES = ['plain', 'tint', 'plain', 'tint', 'dark'] as const;
-const BAND_ACCENTS = ['#7a2f3a', '#126a6a', '#3a4d8f', '#26753f', '#d49b38'] as const;
+const BAND_ACCENTS = [
+  'light-dark(#7a2f3a, #f28b99)',
+  'light-dark(#126a6a, #5eead4)',
+  'light-dark(#3a4d8f, #93b4ff)',
+  'light-dark(#26753f, #6ee79a)',
+  '#f3c86a',
+] as const;
 
 /** /experts — the consolidated Expert Network page: discovery, matching, verification,
  * capability strategy and joining as an expert, all in one page with working #anchor targets

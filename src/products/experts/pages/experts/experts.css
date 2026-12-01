@@ -455,7 +455,7 @@
 .expert-domain-pill.is-active {
   background: var(--band-accent, #126a6a);
   border-color: var(--band-accent, #126a6a);
-  color: #fff;
+  color: light-dark(#fff, #0d1a2b);
 }
 
 .expert-match-preview {

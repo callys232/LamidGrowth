@@ -1,6 +1,6 @@
 .prod-page {
-  --prod-navy: #0d1a2b;
-  --prod-muted: #5b6573;
+  --prod-navy: light-dark(#0d1a2b, #eef2f7);
+  --prod-muted: light-dark(#5b6573, #a8b4c4);
   color: var(--prod-navy);
   font-family: 'DM Sans', sans-serif;
 }
@@ -80,23 +80,23 @@
 }
 .prod-btn-solid {
   background: var(--prod-navy);
-  color: #fff;
+  color: light-dark(#fff, #0d1a2b);
 }
 .prod-btn-solid:hover {
-  background: #1d3350;
-  border-color: #1d3350;
+  background: light-dark(#1d3350, #d8e1ee);
+  border-color: light-dark(#1d3350, #d8e1ee);
 }
 .prod-btn-outline {
   color: var(--prod-navy);
 }
 .prod-btn-outline:hover {
   background: var(--prod-navy);
-  color: #fff;
+  color: light-dark(#fff, #0d1a2b);
 }
 .prod-btn-light {
   background: #fff;
   border-color: #fff;
-  color: var(--prod-navy);
+  color: #0d1a2b;
 }
 .prod-btn-light:hover {
   background: #efeeeb;
@@ -269,7 +269,7 @@
 }
 
 .prod-close {
-  background: var(--prod-navy);
+  background: #0d1a2b;
   color: #fff;
   border-radius: 16px;
   text-align: center;
