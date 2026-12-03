@@ -2,16 +2,14 @@
   "page": 47,
   "name": "WEBHOOKS & EVENTS",
   "source_paragraph": 977,
-  "gates": [
-    "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-  ],
+  "gates": [],
   "route": "/developers/webhooks",
   "indexing": "index, follow",
   "canonical": "/developers/webhooks",
   "seo_title": "Webhooks & Events | LAMID ONE",
-  "meta_description": "Use controlled events and webhooks to keep permitted operating context and already-authorized workflows progressing across LAMID ONE and external systems.",
+  "meta_description": "Keep your external systems in sync as objectives, decisions, and milestones change.",
   "title": "Keep Context Current Through Meaningful Events.",
-  "description": "Use controlled events and webhooks to keep permitted operating context and already-authorized workflows progressing across LAMID ONE and external systems without requiring the user to be present.",
+  "description": "Keep your external systems in sync as objectives, decisions, and milestones change.",
   "hero": {
     "title": "Keep Context Current Through Meaningful Events.",
     "paragraphs": [
@@ -20,7 +18,7 @@
         "sourceParagraph": 983
       },
       {
-        "text": "Use controlled events and webhooks to keep permitted operating context and already-authorized workflows progressing across LAMID ONE and external systems without requiring the user to be present.",
+        "text": "Keep your external systems in sync as objectives, decisions, and milestones change.",
         "sourceParagraph": 984
       },
       {

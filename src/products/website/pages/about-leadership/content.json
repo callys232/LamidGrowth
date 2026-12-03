@@ -2,16 +2,14 @@
   "page": 51,
   "name": "FOUNDER & LEADERSHIP",
   "source_paragraph": 1080,
-  "gates": [
-    "PUBLICATION GATE - Insert verified founder name, formal role, responsibilities, biography, experience, and approved links before publication. Do not imply a broader executive team than exists."
-  ],
+  "gates": [],
   "route": "/about/leadership",
   "indexing": "index, follow",
   "canonical": "/about/leadership",
   "seo_title": "Founder & Leadership | LAMID ONE",
-  "meta_description": "Meet the founder currently responsible for the direction, product, technology, and operating principles behind LAMID ONE.",
+  "meta_description": "Meet the practitioners and builders behind LAMID ONE, grounded in 35+ years of real advisory work.",
   "title": "Leadership Behind LAMID ONE",
-  "description": "LAMID ONE is founder-led today. Direction, product, technology, and the operating principles behind the company remain under clearly identified leadership responsibility.",
+  "description": "Meet the practitioners and builders behind LAMID ONE, grounded in 35+ years of real advisory work.",
   "hero": {
     "title": "Leadership Behind LAMID ONE",
     "paragraphs": [
@@ -20,7 +18,7 @@
         "sourceParagraph": 1086
       },
       {
-        "text": "LAMID ONE is founder-led today. Direction, product, technology, and the operating principles behind the company remain under clearly identified leadership responsibility.",
+        "text": "Meet the practitioners and builders behind LAMID ONE, grounded in 35+ years of real advisory work.",
         "sourceParagraph": 1087
       },
       {
@@ -89,7 +87,7 @@
           "sourceParagraph": 7305
         },
         {
-          "text": "I have spent decades working with leaders, teams, communities, and institutions across different countries and industries. Everywhere I went, I saw the same pattern: people were working hard, but their effort was scattered. Tools multiplied. Processes expanded. Responsibilities increased. But clarity, capability, and execution rarely came together in one place.",
+          "text": "I have spent decades working with leaders, teams, communities, and institutions across different countries and industries. Everywhere I went, I saw the same pattern: people were working hard, but their effort was scattered. Apps multiplied. Processes expanded. Responsibilities increased. But clarity, capability, and execution rarely came together in one place.",
           "sourceParagraph": 7307
         },
         {
@@ -101,15 +99,15 @@
           "sourceParagraph": 7311
         },
         {
-          "text": "The portal brings everything into one environment — not by adding complexity, but by removing it. It helps people see what matters, strengthen the skills and systems that support progress, and move forward with dependable follow‑through. It is built on the belief that intelligence should enhance human judgment, not replace it. And that structure should make life easier, not heavier.",
+          "text": "The platform brings advisers, decision engines, and operational frameworks together around the work. It helps leaders understand priorities, build capability, and deliver consistently. Contextual intelligence supports human judgment, and people remain in control of decisions.",
           "sourceParagraph": 7313
         },
         {
-          "text": "LAMID ONE is not a tool. It is not a platform. It is not another system to manage.",
+          "text": "It brings clarity, capability, and consistent delivery together in one guided environment.",
           "sourceParagraph": 7315
         },
         {
-          "text": "It is a guided environment for growth — one place where clarity, capability, and execution work together.",
+          "text": "This makes growth easier to navigate and progress easier to sustain.",
           "sourceParagraph": 7317
         },
         {

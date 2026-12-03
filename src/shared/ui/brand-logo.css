@@ -48,10 +48,120 @@
 
 @media (max-width: 640px) {
   .public-header .brand.brand-logo {
-    width: 124px;
+    width: 104px;
   }
 
   .public-footer .brand.brand-logo {
     width: 200px;
+  }
+}
+
+/* Navbar-specific compact logo sizing */
+.public-header .brand.brand-logo {
+  width: 118px;
+}
+
+.public-header .brand-full-logo-img {
+  height: 28px;
+  max-width: 152px;
+}
+
+.public-header .brand-icon-alone-img {
+  height: 28px;
+  width: 28px;
+}
+
+@media (max-width: 640px) {
+  .public-header .brand-full-logo-img {
+    height: 24px;
+    max-width: 130px;
+  }
+  .public-header .brand-icon-alone-img {
+    height: 26px;
+    width: 26px;
+  }
+}
+
+/* LAMID ONE Full Logo & Icon alone */
+.brand.brand-lamidone-full {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.brand-full-logo-img {
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.brand.brand-icon-alone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.brand-icon-alone-img {
+  display: block;
+  height: 38px;
+  width: 38px;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.brand.brand-icon-alone:hover .brand-icon-alone-img,
+.brand.brand-lamidone-full:hover .brand-full-logo-img {
+  transform: scale(1.04);
+}
+
+/* Theme switching for LAMID ONE custom logo assets */
+.brand-full-logo-dark,
+.brand-icon-alone-dark {
+  display: none !important;
+}
+
+.brand-full-logo-light,
+.brand-icon-alone-light {
+  display: block !important;
+}
+
+:root[data-theme='dark'] .brand-full-logo-light,
+:root[data-theme='dark'] .brand-icon-alone-light {
+  display: none !important;
+}
+
+:root[data-theme='dark'] .brand-full-logo-dark,
+:root[data-theme='dark'] .brand-icon-alone-dark {
+  display: block !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .brand-full-logo-light,
+  :root:not([data-theme='light']) .brand-icon-alone-light {
+    display: none !important;
+  }
+
+  :root:not([data-theme='light']) .brand-full-logo-dark,
+  :root:not([data-theme='light']) .brand-icon-alone-dark {
+    display: block !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-full-logo-img {
+    height: 32px;
+    max-width: 170px;
+  }
+  .brand-icon-alone-img {
+    height: 34px;
+    width: 34px;
   }
 }

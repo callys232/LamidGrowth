@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { pageTheme } from '../../../pageThemes';
 import { CanonicalCopy } from '../../../shared/content/CanonicalCopy';
 import { heroScene } from '../../../shared/content/heroScene';
+import { useImageReveal } from '../../../shared/visuals/useImageReveal';
 import '../../../shared/content/hero-scene.css';
 import { sourcePage } from '../../../shared/content/sourcePage';
 import { Footer } from '../../../shared/layout/Footer';
@@ -13,16 +14,18 @@ import { HelpSearchSlide } from '../slides/HelpSearchSlide';
 /** Public shell; the document registry selects the product's named page composition. */
 export function ContentPage({ children }: { children?: ReactNode }) {
   const { pathname } = useLocation();
-  const page = sourcePage(pathname);
-  // A still from the homepage video behind this page's hero (see hero-scene.css).
-  const scene = !children ? heroScene(pathname) : undefined;
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  const page = sourcePage(normalizedPath);
+  // A quiet, abstract brand scene behind the page hero (see hero-scene.css).
+  const scene = !children ? heroScene(normalizedPath) : undefined;
+  useImageReveal(normalizedPath);
   return (
     <>
       <PublicHeader />
       <main
         id="main"
         className="content-page"
-        data-page-theme={pageTheme(pathname)}
+        data-page-theme={pageTheme(normalizedPath)}
         data-hero-scene={scene ? '' : undefined}
         style={scene ? ({ '--hero-scene': `url("${scene}")` } as CSSProperties) : undefined}
       >
@@ -35,20 +38,20 @@ export function ContentPage({ children }: { children?: ReactNode }) {
           children ? (
             <details className="canonical-copy-disclosure">
               <summary>Getting started</summary>
-              <CanonicalCopy path={pathname} embedded />
+              <CanonicalCopy path={normalizedPath} embedded />
             </details>
           ) : (
-            <CanonicalCopy path={pathname} />
+            <CanonicalCopy path={normalizedPath} />
           )
-        ) : (
+        ) : !children ? (
           <section className="section-wrap">
             <h1>Page not found</h1>
             <Cta to="/">Return home</Cta>
           </section>
-        )}
-        {pathname === '/help' && <HelpSearchSlide />}
+        ) : null}
+        {normalizedPath === '/help' && <HelpSearchSlide />}
       </main>
-      {pathname !== '/' && <Footer />}
+      {normalizedPath !== '/' && <Footer />}
     </>
   );
 }

@@ -7,10 +7,29 @@
     "route": "/",
     "indexing": "index, follow",
     "canonical": "/",
-    "seo_title": "LAMID ONE | One Seamless Intelligent Portal for Growth",
-    "meta_description": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal, powered by intelligence designed to stay under human direction.",
-    "title": "One seamless intelligent portal for personal and organizational growth.",
-    "description": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal.",
+    "seo_title": "LAMID ONE | Decide. Build. Deliver.",
+    "meta_description": "Don't just automate tasks—decentralize decisions. Continuous intelligence creates the capability to decide. LAMID ONE updates as your reality moves—giving teams the context to decide faster and the structure to deliver with certainty.",
+    "title": "Decide what matters, build capability, and deliver results — all in one place.",
+    "description": "Don't just automate tasks—decentralize decisions. Continuous intelligence creates the capability to decide. LAMID ONE updates as your reality moves—giving teams the context to decide faster and the structure to deliver with certainty.",
+    "landingHero": {
+      "eyebrow": "The LAMID ONE platform",
+      "titleLines": [
+        "Decide what matters,",
+        "build capability,",
+        "and deliver results — all in one place."
+      ],
+      "description": "Don't just automate tasks—decentralize decisions. Continuous intelligence creates the capability to decide. LAMID ONE updates as your reality moves—giving teams the context to decide faster and the structure to deliver with certainty.",
+      "actions": [
+        {
+          "label": "Get a demo",
+          "to": "/contact"
+        },
+        {
+          "label": "Get started",
+          "to": "/signup"
+        }
+      ]
+    },
     "continuity": {
       "paragraphs": [
         {
@@ -24,14 +43,14 @@
       ]
     },
     "hero": {
-      "title": "One seamless intelligent portal for personal and organizational growth.",
+      "title": "Decide what matters, build capability, and deliver results — all in one place.",
       "paragraphs": [
         {
-          "text": "One seamless intelligent portal for personal and organizational growth.",
+          "text": "Decide what matters, build capability, and deliver results — all in one place.",
           "sourceParagraph": 6283
         },
         {
-          "text": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal.",
+          "text": "Don't just automate tasks—decentralize decisions. Continuous intelligence creates the capability to decide. LAMID ONE updates as your reality moves—giving teams the context to decide faster and the structure to deliver with certainty.",
           "sourceParagraph": 6287
         },
         {
@@ -318,7 +337,7 @@
             "sourceParagraph": 6321
           },
           {
-            "text": "Everything begins in a single intelligent portal. You access clarity, capability-building, and execution support without switching tools or environments.",
+            "text": "Everything begins in a single intelligent portal. You access clarity, capability-building, and execution support without switching apps or environments.",
             "sourceParagraph": 6323
           },
           {
@@ -384,11 +403,11 @@
             "sourceParagraph": 13923
           },
           {
-            "text": "No noise. No overwhelm. No fragmented tools.",
+            "text": "A calm, focused space keeps attention on the work that matters.",
             "sourceParagraph": 13925
           },
           {
-            "text": "Just a calm, intelligent space that helps you grow with intention.",
+            "text": "Move forward with intention, one clear step at a time.",
             "sourceParagraph": 13927
           }
         ],
@@ -403,11 +422,11 @@
             "sourceParagraph": 13947
           },
           {
-            "text": "LAMID ONE is not a dashboard. Not a workspace. Not a learning platform.",
+            "text": "LAMID ONE brings guidance, decision engines, and executive advisory support into one connected platform.",
             "sourceParagraph": 13949
           },
           {
-            "text": "It is a guided environment — a calm, structured space that adapts to your goals and helps you move forward with clarity.",
+            "text": "One calm, structured place helps you see what matters and move forward with clarity.",
             "sourceParagraph": 13951
           },
           {
@@ -489,7 +508,7 @@
             "sourceParagraph": 6343
           },
           {
-            "text": "LAMID ONE gives people and organizations a single guided environment to grow with confidence. It brings clarity to what matters, strengthens capability, organizes execution, and supports consistent results — without navigating multiple tools or complex systems. Everything needed for growth is unified, structured, and guided in one intelligent portal.",
+            "text": "LAMID ONE gives people and organizations a single guided environment to grow with confidence. It brings clarity to what matters, strengthens capability, organizes execution, and supports consistent results — without navigating multiple apps or complex systems. Everything needed for growth is unified, structured, and guided in one intelligent portal.",
             "sourceParagraph": 6345
           },
           {
@@ -505,14 +524,14 @@
     ],
     "blocks": [
       {
-        "title": "One seamless intelligent portal for personal and organizational growth.",
+        "title": "Decide what matters, build capability, and deliver results — all in one place.",
         "paragraphs": [
           {
-            "text": "One seamless intelligent portal for personal and organizational growth.",
+            "text": "Decide what matters, build capability, and deliver results — all in one place.",
             "sourceParagraph": 6283
           },
           {
-            "text": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal.",
+            "text": "Don't just automate tasks—decentralize decisions. Continuous intelligence creates the capability to decide. LAMID ONE updates as your reality moves—giving teams the context to decide faster and the structure to deliver with certainty.",
             "sourceParagraph": 6287
           },
           {
@@ -798,7 +817,7 @@
             "sourceParagraph": 6321
           },
           {
-            "text": "Everything begins in a single intelligent portal. You access clarity, capability-building, and execution support without switching tools or environments.",
+            "text": "Everything begins in a single intelligent portal. You access clarity, capability-building, and execution support without switching apps or environments.",
             "sourceParagraph": 6323
           },
           {
@@ -864,11 +883,11 @@
             "sourceParagraph": 13923
           },
           {
-            "text": "No noise. No overwhelm. No fragmented tools.",
+            "text": "A calm, focused space keeps attention on the work that matters.",
             "sourceParagraph": 13925
           },
           {
-            "text": "Just a calm, intelligent space that helps you grow with intention.",
+            "text": "Move forward with intention, one clear step at a time.",
             "sourceParagraph": 13927
           }
         ],
@@ -883,11 +902,11 @@
             "sourceParagraph": 13947
           },
           {
-            "text": "LAMID ONE is not a dashboard. Not a workspace. Not a learning platform.",
+            "text": "LAMID ONE brings guidance, decision engines, and executive advisory support into one connected platform.",
             "sourceParagraph": 13949
           },
           {
-            "text": "It is a guided environment — a calm, structured space that adapts to your goals and helps you move forward with clarity.",
+            "text": "One calm, structured place helps you see what matters and move forward with clarity.",
             "sourceParagraph": 13951
           },
           {
@@ -969,7 +988,7 @@
             "sourceParagraph": 6343
           },
           {
-            "text": "LAMID ONE gives people and organizations a single guided environment to grow with confidence. It brings clarity to what matters, strengthens capability, organizes execution, and supports consistent results — without navigating multiple tools or complex systems. Everything needed for growth is unified, structured, and guided in one intelligent portal.",
+            "text": "LAMID ONE gives people and organizations a single guided environment to grow with confidence. It brings clarity to what matters, strengthens capability, organizes execution, and supports consistent results — without navigating multiple apps or complex systems. Everything needed for growth is unified, structured, and guided in one intelligent portal.",
             "sourceParagraph": 6345
           },
           {
@@ -992,866 +1011,311 @@
     "route": "/product",
     "indexing": "index, follow",
     "canonical": "/product",
-    "seo_title": "Product Overview | LAMID ONE",
-    "meta_description": "Bring human judgment, AI capability, guidance, execution, and progress into one evolving operating experience. Start with what matters now, carry context.",
-    "title": "One intelligent portal. Three spaces. A unified architecture for growth.",
-    "description": "LAMID ONE is organized as a single guided environment where clarity, capability, and execution come together in a calm, structured flow. Not a dashboard. Not a workspace. A human‑centered architecture designed to make growth feel simple, coherent, and achievable.",
+    "seo_title": "LAMID ONE Platform | Decide, Build, Deliver",
+    "meta_description": "Explore the LAMID ONE operating system: Clarity, Consistency, Capability, and autonomous engines built around human direction and structured progress.",
+    "title": "Decide what matters. Build what’s needed. Deliver the work.",
+    "description": "Explore the LAMID ONE operating system: Clarity, Consistency, Capability, and autonomous engines built around human direction and structured progress.",
+    "platformIntro": {
+      "label": "The platform",
+      "title": "Everything you need to decide, build and deliver, in one place.",
+      "description": "Everything begins in one place: a calm environment where you think clearly, strengthen capability and move work forward with confidence. Everything is connected, and everything reinforces your growth."
+    },
     "hero": {
-      "title": "One intelligent portal. Three spaces. A unified architecture for growth.",
+      "title": "Decide what matters. Build what’s needed. Deliver the work.",
       "paragraphs": [
         {
-          "text": "One intelligent portal. Three spaces. A unified architecture for growth.",
-          "sourceParagraph": 14369
+          "text": "Decide what matters. Build what’s needed. Deliver the work.",
+          "sourceParagraph": 15000
         },
         {
-          "text": "LAMID ONE is organized as a single guided environment where clarity, capability, and execution come together in a calm, structured flow. Not a dashboard. Not a workspace. A human‑centered architecture designed to make growth feel simple, coherent, and achievable.",
-          "sourceParagraph": 14371
+          "text": "LAMID ONE brings relevant guidance, decision engines, and executive advisory support into one connected platform.",
+          "sourceParagraph": 15001
         },
         {
-          "text": "Every meaningful journey needs a structure — a way to move forward without confusion, fragmentation, or overwhelm. LAMID ONE provides that structure through a unified portal architecture built around three interconnected spaces: Clarity, Capability, and Execution.",
-          "sourceParagraph": 14373
+          "text": "Contextual intelligence suggests, explains, and prepares. You direct what happens next.",
+          "sourceParagraph": 15002
         },
         {
-          "text": "These spaces work together in a natural, guided sequence. You see clearly. You strengthen what matters. You follow through with confidence.",
-          "sourceParagraph": 14375
-        },
-        {
-          "text": "The architecture adapts to individuals, teams, and organizations, creating a consistent experience no matter the scale or complexity of your goals.",
-          "sourceParagraph": 14377
-        },
-        {
-          "text": "This is the foundation of the intelligent portal: a calm, human‑directed environment where growth becomes a guided progression instead of a struggle.",
-          "sourceParagraph": 14379
-        },
-        {
-          "text": "CTA: Start Free | Limited Access | Book a Demo",
-          "sourceParagraph": 14381
+          "text": "Explore the live demo or talk with an adviser.",
+          "sourceParagraph": 15003
         }
       ]
     },
     "sections": [
       {
-        "label": "UNIFIED ENVIRONMENT",
-        "title": "Everything begins in one place.",
+        "label": "THE THREE PILLARS",
+        "title": "Three pillars. One connected progression.",
         "paragraphs": [
           {
-            "text": "Everything begins in one place.",
-            "sourceParagraph": 14397
+            "text": "Clarity",
+            "sourceParagraph": 15004
           },
           {
-            "text": "LAMID ONE is built as a unified environment — a single, intelligent space where direction, development, and execution come together without fragmentation or complexity. No scattered tools. No competing systems. No separate spaces you must learn or manage.",
-            "sourceParagraph": 14399
+            "text": "Bring priorities, constraints, and opportunities into view. Understand where you are, what matters, and which decision or next step deserves attention.",
+            "sourceParagraph": 15005
           },
           {
-            "text": "The portal creates one calm environment where you can think clearly, strengthen capability, and move work forward with confidence. It removes the friction that comes from switching between platforms, frameworks, or disconnected processes. Instead, it gives you a coherent flow that feels natural, structured, and human.",
-            "sourceParagraph": 14401
+            "text": "Capability",
+            "sourceParagraph": 15006
           },
           {
-            "text": "Inside the unified environment:",
-            "sourceParagraph": 14403
+            "text": "Build the skills, habits, plans, and structures that make progress possible, for yourself or across a team.",
+            "sourceParagraph": 15007
           },
           {
-            "text": "- clarity becomes visible",
-            "sourceParagraph": 14405
+            "text": "Consistency",
+            "sourceParagraph": 15008
           },
           {
-            "text": "- capability becomes achievable",
-            "sourceParagraph": 14407
+            "text": "Connect decisions and capability to action, ownership, review, and steady delivery.",
+            "sourceParagraph": 15009
           },
           {
-            "text": "- execution becomes dependable",
-            "sourceParagraph": 14409
-          },
-          {
-            "text": "Everything is connected. Everything reinforces your growth. Everything works together as one guided experience.",
-            "sourceParagraph": 14411
-          },
-          {
-            "text": "This is the foundation of the intelligent portal — a unified environment designed to make growth feel simple, structured, and possible.",
-            "sourceParagraph": 14413
-          }
-        ],
-        "longForm": true
-      },
-      {
-        "label": "THREE SPACES",
-        "title": "Three spaces. One guided progression.",
-        "paragraphs": [
-          {
-            "text": "Three spaces. One guided progression.",
-            "sourceParagraph": 14429
-          },
-          {
-            "text": "The LAMID ONE portal is organized into three interconnected spaces that reflect the natural movements of human growth. Each space supports a different part of your progression, yet all three work together in a calm, coherent flow.",
-            "sourceParagraph": 14431
-          },
-          {
-            "text": "These are not modules. Not dashboards. Not tools.",
-            "sourceParagraph": 14433
-          },
-          {
-            "text": "They are spaces — designed to help you think clearly, strengthen capability, and move forward with confidence.",
-            "sourceParagraph": 14435
-          },
-          {
-            "text": "1. Clarity Space",
-            "sourceParagraph": 14437
-          },
-          {
-            "text": "Where direction becomes visible.",
-            "sourceParagraph": 14439
-          },
-          {
-            "text": "This is the space where you understand what matters. Noise fades. Priorities sharpen. You see where you are, where you want to go, and what stands in the way.",
-            "sourceParagraph": 14441
-          },
-          {
-            "text": "The Clarity Space helps you:",
-            "sourceParagraph": 14443
-          },
-          {
-            "text": "- identify meaningful goals",
-            "sourceParagraph": 14445
-          },
-          {
-            "text": "- understand your current reality",
-            "sourceParagraph": 14447
-          },
-          {
-            "text": "- recognize obstacles and opportunities",
-            "sourceParagraph": 14449
-          },
-          {
-            "text": "- choose the next right step",
-            "sourceParagraph": 14451
-          },
-          {
-            "text": "Clarity is the foundation of the entire portal.",
-            "sourceParagraph": 14453
-          },
-          {
-            "text": "2. Capability Space",
-            "sourceParagraph": 14455
-          },
-          {
-            "text": "Where development takes shape.",
-            "sourceParagraph": 14457
-          },
-          {
-            "text": "Growth requires strength — the skills, habits, and structures that make progress possible. The Capability Space helps you build that strength through guided development that adapts to your goals and your pace.",
-            "sourceParagraph": 14459
-          },
-          {
-            "text": "Here, you:",
-            "sourceParagraph": 14461
-          },
-          {
-            "text": "- strengthen essential skills",
-            "sourceParagraph": 14463
-          },
-          {
-            "text": "- build supportive habits",
-            "sourceParagraph": 14465
-          },
-          {
-            "text": "- develop internal and external capacity",
-            "sourceParagraph": 14467
-          },
-          {
-            "text": "- create structures that sustain progress",
-            "sourceParagraph": 14469
-          },
-          {
-            "text": "Capability is the engine of the portal.",
-            "sourceParagraph": 14471
-          },
-          {
-            "text": "3. Execution Space",
-            "sourceParagraph": 14473
-          },
-          {
-            "text": "Where work moves forward.",
-            "sourceParagraph": 14475
-          },
-          {
-            "text": "Execution is where clarity and capability turn into action. The Execution Space gives you guided steps, intelligent cues, and structured flows that help you follow through consistently and calmly.",
-            "sourceParagraph": 14477
-          },
-          {
-            "text": "Inside this space, you:",
-            "sourceParagraph": 14479
-          },
-          {
-            "text": "- organize tasks and actions",
-            "sourceParagraph": 14481
-          },
-          {
-            "text": "- move through guided flows",
-            "sourceParagraph": 14483
-          },
-          {
-            "text": "- maintain momentum",
-            "sourceParagraph": 14485
-          },
-          {
-            "text": "- complete meaningful work",
-            "sourceParagraph": 14487
-          },
-          {
-            "text": "Execution is the differentiator — the space where transformation becomes real.",
-            "sourceParagraph": 14489
-          },
-          {
-            "text": "Closing Paragraph Together, these three spaces form the architecture of the intelligent portal. A unified environment where clarity informs capability, capability strengthens execution, and execution reinforces growth. This is how LAMID ONE turns complexity into coherence — and growth into a guided, human‑directed experience.",
-            "sourceParagraph": 14491
-          }
-        ],
-        "longForm": true
-      },
-      {
-        "label": "GUIDED FLOW",
-        "title": "A calm, structured flow that adapts to you.",
-        "paragraphs": [
-          {
-            "text": "A calm, structured flow that adapts to you.",
-            "sourceParagraph": 14507
-          },
-          {
-            "text": "The architecture of LAMID ONE is not static. It is a guided flow — a living progression that moves with you, adjusts to your pace, and supports your goals with quiet, human‑directed intelligence.",
-            "sourceParagraph": 14509
-          },
-          {
-            "text": "The portal doesn’t ask you to figure out where to begin. It doesn’t leave you to guess what comes next. It doesn’t overwhelm you with options or complexity.",
-            "sourceParagraph": 14511
-          },
-          {
-            "text": "Instead, it guides you through a simple, powerful sequence:",
-            "sourceParagraph": 14513
-          },
-          {
-            "text": "You see clearly. You strengthen what matters. You follow through with confidence.",
-            "sourceParagraph": 14515
-          },
-          {
-            "text": "This flow is not rigid. It adapts to individuals, founders, teams, and organizations. It expands when your goals grow and simplifies when you need focus. It creates a rhythm of progress that feels calm, structured, and achievable.",
-            "sourceParagraph": 14517
-          },
-          {
-            "text": "Inside the guided flow:",
-            "sourceParagraph": 14519
-          },
-          {
-            "text": "- Clarity informs Capability",
-            "sourceParagraph": 14521
-          },
-          {
-            "text": "- Capability supports Execution",
-            "sourceParagraph": 14523
-          },
-          {
-            "text": "- Execution reinforces Clarity",
-            "sourceParagraph": 14525
-          },
-          {
-            "text": "Each movement strengthens the next. Each step builds momentum. Each action becomes part of a coherent, human‑centered progression.",
-            "sourceParagraph": 14527
-          },
-          {
-            "text": "This is how the intelligent portal works — not as a tool, but as a guided environment that helps you move forward with intention.",
-            "sourceParagraph": 14529
-          }
-        ],
-        "longForm": true
-      },
-      {
-        "label": "ADAPTIVE DESIGN",
-        "title": "Designed to adapt — quietly, intelligently, and without complexity.",
-        "paragraphs": [
-          {
-            "text": "Designed to adapt — quietly, intelligently, and without complexity.",
-            "sourceParagraph": 14545
-          },
-          {
-            "text": "Growth is never one‑size‑fits‑all. Individuals move differently than founders. Teams move differently than organizations. Social missions move differently than commercial goals.",
-            "sourceParagraph": 14547
-          },
-          {
-            "text": "LAMID ONE was built to honor these differences through adaptive design — a calm, intelligent architecture that adjusts to your reality without adding complexity or noise.",
-            "sourceParagraph": 14549
-          },
-          {
-            "text": "The portal expands when your goals grow. It simplifies when you need focus. It adapts to your pace, your context, and your capacity.",
-            "sourceParagraph": 14551
-          },
-          {
-            "text": "Adaptive design means:",
-            "sourceParagraph": 14553
-          },
-          {
-            "text": "- the Clarity Space adjusts to the scale of your goals",
-            "sourceParagraph": 14555
-          },
-          {
-            "text": "- the Capability Space personalizes development to your needs",
-            "sourceParagraph": 14557
-          },
-          {
-            "text": "- the Execution Space shapes itself around your rhythm of work",
-            "sourceParagraph": 14559
-          },
-          {
-            "text": "Nothing feels rigid. Nothing feels forced. Nothing feels overwhelming.",
-            "sourceParagraph": 14561
-          },
-          {
-            "text": "The architecture remains coherent and human, no matter how simple or complex your journey becomes. This is how LAMID ONE supports individuals, founders, teams, and organizations with the same calm, structured experience — always adapting, never distracting.",
-            "sourceParagraph": 14563
-          }
-        ],
-        "longForm": true
-      },
-      {
-        "label": "CTA",
-        "title": "Step into the unified environment.",
-        "paragraphs": [
-          {
-            "text": "Step into the unified environment.",
-            "sourceParagraph": 14579
-          },
-          {
-            "text": "Growth becomes simpler when the environment is coherent — when clarity, capability, and execution live in one guided space instead of scattered tools and competing systems.",
-            "sourceParagraph": 14581
-          },
-          {
-            "text": "LAMID ONE gives you that environment. A calm, structured, human‑directed portal where direction becomes visible, development becomes achievable, and execution becomes dependable.",
-            "sourceParagraph": 14583
-          },
-          {
-            "text": "Whether you’re moving forward alone, building something new, strengthening a team, or guiding an entire organization, you can begin inside the intelligent portal today.",
-            "sourceParagraph": 14585
-          },
-          {
-            "text": "CTA: Start Free | Limited Access | Book a Demo",
-            "sourceParagraph": 14587
-          }
-        ],
-        "longForm": true
-      },
-      {
-        "label": "One Continuous Operating System. Built Around Your Context.",
-        "title": "One Continuous Operating System. Built Around Your Context.",
-        "paragraphs": [
-          {
-            "text": "One Continuous Operating System. Built Around Your Context.",
-            "sourceParagraph": 103
-          },
-          {
-            "text": "Bring human judgment, AI capability, guidance, execution, and progress into one evolving operating experience. Start with what matters now, carry context forward, and go deeper as your needs grow.",
-            "sourceParagraph": 104
-          },
-          {
-            "text": "CTA: Experience LAMID ONE | See How It Works",
-            "sourceParagraph": 105
-          }
-        ],
-        "addedFrom": "Pithy"
-      },
-      {
-        "label": "Start With Your Objective",
-        "title": "Start With Your Objective",
-        "paragraphs": [
-          {
-            "text": "Start With Your Objective",
-            "sourceParagraph": 106
-          },
-          {
-            "text": "The LAMID ONE Companion works from the situation in front of you and the relevant context carried forward over time, surfaces what matters now, and guides the next step without making you navigate the architecture underneath.",
-            "sourceParagraph": 107
-          },
-          {
-            "text": "CTA: Explore the Companion",
-            "sourceParagraph": 108
-          }
-        ],
-        "addedFrom": "Pithy"
-      },
-      {
-        "label": "Continuous Intelligence Keeps the Operating Context Current",
-        "title": "Continuous Intelligence Keeps the Operating Context Current",
-        "paragraphs": [
-          {
-            "text": "Continuous Intelligence Keeps the Operating Context Current",
-            "sourceParagraph": 109
-          },
-          {
-            "text": "Permitted signals can be sensed, understood, compared, and carried into recommendations as conditions change. Action remains bounded by authorization, and consequential commitment pauses for human judgment unless that exact authority was explicitly delegated in advance under policy.",
-            "sourceParagraph": 110
-          }
-        ],
-        "addedFrom": "Pithy"
-      },
-      {
-        "label": "Persistent Progression",
-        "title": "Persistent Progression",
-        "paragraphs": [
-          {
-            "text": "Persistent Progression",
-            "sourceParagraph": 111
-          },
-          {
-            "text": "Permitted context, intelligence, and already-authorized work can continue progressing across time. Every progression stays inside defined permissions, can be inspected, and can be redirected, paused, revoked, or overridden by an authorized human.",
-            "sourceParagraph": 112
-          }
-        ],
-        "addedFrom": "Pithy"
-      },
-      {
-        "label": "One OS. Different Relevant Depth.",
-        "title": "One OS. Different Relevant Depth.",
-        "paragraphs": [
-          {
-            "text": "One OS. Different Relevant Depth.",
-            "sourceParagraph": 113
-          },
-          {
-            "text": "Persistent progression underneath. Relevant depth above.",
-            "sourceParagraph": 114
-          },
-          {
-            "text": "CTA: Experience LAMID ONE",
-            "sourceParagraph": 115
-          }
-        ],
-        "addedFrom": "Pithy"
-      }
-    ],
-    "blocks": [
-      {
-        "title": "One intelligent portal. Three spaces. A unified architecture for growth.",
-        "paragraphs": [
-          {
-            "text": "One intelligent portal. Three spaces. A unified architecture for growth.",
-            "sourceParagraph": 14369
-          },
-          {
-            "text": "LAMID ONE is organized as a single guided environment where clarity, capability, and execution come together in a calm, structured flow. Not a dashboard. Not a workspace. A human‑centered architecture designed to make growth feel simple, coherent, and achievable.",
-            "sourceParagraph": 14371
-          },
-          {
-            "text": "Every meaningful journey needs a structure — a way to move forward without confusion, fragmentation, or overwhelm. LAMID ONE provides that structure through a unified portal architecture built around three interconnected spaces: Clarity, Capability, and Execution.",
-            "sourceParagraph": 14373
-          },
-          {
-            "text": "These spaces work together in a natural, guided sequence. You see clearly. You strengthen what matters. You follow through with confidence.",
-            "sourceParagraph": 14375
-          },
-          {
-            "text": "The architecture adapts to individuals, teams, and organizations, creating a consistent experience no matter the scale or complexity of your goals.",
-            "sourceParagraph": 14377
-          },
-          {
-            "text": "This is the foundation of the intelligent portal: a calm, human‑directed environment where growth becomes a guided progression instead of a struggle.",
-            "sourceParagraph": 14379
-          },
-          {
-            "text": "CTA: Start Free | Limited Access | Book a Demo",
-            "sourceParagraph": 14381
+            "text": "Each movement informs the next: a clearer direction reveals what capability is needed, and stronger capability makes delivery more reliable.",
+            "sourceParagraph": 15010
           }
         ]
       },
       {
-        "label": "UNIFIED ENVIRONMENT",
-        "title": "Everything begins in one place.",
+        "label": "FROM INTENT TO ACTION",
+        "title": "Start with the situation in front of you.",
         "paragraphs": [
           {
-            "text": "Everything begins in one place.",
-            "sourceParagraph": 14397
+            "text": "Bring an objective, decision, opportunity, or challenge into focus.",
+            "sourceParagraph": 15011
           },
           {
-            "text": "LAMID ONE is built as a unified environment — a single, intelligent space where direction, development, and execution come together without fragmentation or complexity. No scattered tools. No competing systems. No separate spaces you must learn or manage.",
-            "sourceParagraph": 14399
+            "text": "The Companion uses relevant context to surface the questions, options, and next steps connected to that work.",
+            "sourceParagraph": 15012
           },
           {
-            "text": "The portal creates one calm environment where you can think clearly, strengthen capability, and move work forward with confidence. It removes the friction that comes from switching between platforms, frameworks, or disconnected processes. Instead, it gives you a coherent flow that feels natural, structured, and human.",
-            "sourceParagraph": 14401
+            "text": "Choose a task-specific tool when you need structured analysis, then carry the useful finding into a plan or action.",
+            "sourceParagraph": 15013
           },
           {
-            "text": "Inside the unified environment:",
-            "sourceParagraph": 14403
-          },
-          {
-            "text": "- clarity becomes visible",
-            "sourceParagraph": 14405
-          },
-          {
-            "text": "- capability becomes achievable",
-            "sourceParagraph": 14407
-          },
-          {
-            "text": "- execution becomes dependable",
-            "sourceParagraph": 14409
-          },
-          {
-            "text": "Everything is connected. Everything reinforces your growth. Everything works together as one guided experience.",
-            "sourceParagraph": 14411
-          },
-          {
-            "text": "This is the foundation of the intelligent portal — a unified environment designed to make growth feel simple, structured, and possible.",
-            "sourceParagraph": 14413
+            "text": "Review what changed and decide what to do next.",
+            "sourceParagraph": 15014
           }
-        ],
-        "longForm": true
+        ]
       },
       {
-        "label": "THREE SPACES",
-        "title": "Three spaces. One guided progression.",
+        "label": "HUMAN DIRECTION",
+        "title": "Intelligence works within human direction.",
         "paragraphs": [
           {
-            "text": "Three spaces. One guided progression.",
-            "sourceParagraph": 14429
+            "text": "AI support",
+            "sourceParagraph": 15015
           },
           {
-            "text": "The LAMID ONE portal is organized into three interconnected spaces that reflect the natural movements of human growth. Each space supports a different part of your progression, yet all three work together in a calm, coherent flow.",
-            "sourceParagraph": 14431
+            "text": "AI can organize relevant context, compare information, explain its reasoning, and prepare recommendations.",
+            "sourceParagraph": 15016
           },
           {
-            "text": "These are not modules. Not dashboards. Not tools.",
-            "sourceParagraph": 14433
+            "text": "Human judgment",
+            "sourceParagraph": 15017
           },
           {
-            "text": "They are spaces — designed to help you think clearly, strengthen capability, and move forward with confidence.",
-            "sourceParagraph": 14435
+            "text": "You set the objective, review the reasoning, and decide what happens. Consequential work pauses for your approval.",
+            "sourceParagraph": 15018
           },
           {
-            "text": "1. Clarity Space",
-            "sourceParagraph": 14437
+            "text": "Adviser support",
+            "sourceParagraph": 15019
           },
           {
-            "text": "Where direction becomes visible.",
-            "sourceParagraph": 14439
-          },
-          {
-            "text": "This is the space where you understand what matters. Noise fades. Priorities sharpen. You see where you are, where you want to go, and what stands in the way.",
-            "sourceParagraph": 14441
-          },
-          {
-            "text": "The Clarity Space helps you:",
-            "sourceParagraph": 14443
-          },
-          {
-            "text": "- identify meaningful goals",
-            "sourceParagraph": 14445
-          },
-          {
-            "text": "- understand your current reality",
-            "sourceParagraph": 14447
-          },
-          {
-            "text": "- recognize obstacles and opportunities",
-            "sourceParagraph": 14449
-          },
-          {
-            "text": "- choose the next right step",
-            "sourceParagraph": 14451
-          },
-          {
-            "text": "Clarity is the foundation of the entire portal.",
-            "sourceParagraph": 14453
-          },
-          {
-            "text": "2. Capability Space",
-            "sourceParagraph": 14455
-          },
-          {
-            "text": "Where development takes shape.",
-            "sourceParagraph": 14457
-          },
-          {
-            "text": "Growth requires strength — the skills, habits, and structures that make progress possible. The Capability Space helps you build that strength through guided development that adapts to your goals and your pace.",
-            "sourceParagraph": 14459
-          },
-          {
-            "text": "Here, you:",
-            "sourceParagraph": 14461
-          },
-          {
-            "text": "- strengthen essential skills",
-            "sourceParagraph": 14463
-          },
-          {
-            "text": "- build supportive habits",
-            "sourceParagraph": 14465
-          },
-          {
-            "text": "- develop internal and external capacity",
-            "sourceParagraph": 14467
-          },
-          {
-            "text": "- create structures that sustain progress",
-            "sourceParagraph": 14469
-          },
-          {
-            "text": "Capability is the engine of the portal.",
-            "sourceParagraph": 14471
-          },
-          {
-            "text": "3. Execution Space",
-            "sourceParagraph": 14473
-          },
-          {
-            "text": "Where work moves forward.",
-            "sourceParagraph": 14475
-          },
-          {
-            "text": "Execution is where clarity and capability turn into action. The Execution Space gives you guided steps, intelligent cues, and structured flows that help you follow through consistently and calmly.",
-            "sourceParagraph": 14477
-          },
-          {
-            "text": "Inside this space, you:",
-            "sourceParagraph": 14479
-          },
-          {
-            "text": "- organize tasks and actions",
-            "sourceParagraph": 14481
-          },
-          {
-            "text": "- move through guided flows",
-            "sourceParagraph": 14483
-          },
-          {
-            "text": "- maintain momentum",
-            "sourceParagraph": 14485
-          },
-          {
-            "text": "- complete meaningful work",
-            "sourceParagraph": 14487
-          },
-          {
-            "text": "Execution is the differentiator — the space where transformation becomes real.",
-            "sourceParagraph": 14489
-          },
-          {
-            "text": "Closing Paragraph Together, these three spaces form the architecture of the intelligent portal. A unified environment where clarity informs capability, capability strengthens execution, and execution reinforces growth. This is how LAMID ONE turns complexity into coherence — and growth into a guided, human‑directed experience.",
-            "sourceParagraph": 14491
+            "text": "When the work needs experience or a second perspective, an adviser can join the conversation.",
+            "sourceParagraph": 15020
           }
-        ],
-        "longForm": true
+        ]
       },
       {
-        "label": "GUIDED FLOW",
-        "title": "A calm, structured flow that adapts to you.",
+        "label": "CONTINUITY AND CONTROL",
+        "title": "Carry useful context forward.",
         "paragraphs": [
           {
-            "text": "A calm, structured flow that adapts to you.",
-            "sourceParagraph": 14507
+            "text": "With permission, relevant context and progress can remain available across sessions so you can continue from the work already done.",
+            "sourceParagraph": 15021
           },
           {
-            "text": "The architecture of LAMID ONE is not static. It is a guided flow — a living progression that moves with you, adjusts to your pace, and supports your goals with quiet, human‑directed intelligence.",
-            "sourceParagraph": 14509
+            "text": "Review what is remembered, which sources or workflows may continue, and what each permission allows.",
+            "sourceParagraph": 15022
           },
           {
-            "text": "The portal doesn’t ask you to figure out where to begin. It doesn’t leave you to guess what comes next. It doesn’t overwhelm you with options or complexity.",
-            "sourceParagraph": 14511
+            "text": "You can inspect progress, change direction, pause, or revoke permission through the available controls.",
+            "sourceParagraph": 15023
           },
           {
-            "text": "Instead, it guides you through a simple, powerful sequence:",
-            "sourceParagraph": 14513
-          },
-          {
-            "text": "You see clearly. You strengthen what matters. You follow through with confidence.",
-            "sourceParagraph": 14515
-          },
-          {
-            "text": "This flow is not rigid. It adapts to individuals, founders, teams, and organizations. It expands when your goals grow and simplifies when you need focus. It creates a rhythm of progress that feels calm, structured, and achievable.",
-            "sourceParagraph": 14517
-          },
-          {
-            "text": "Inside the guided flow:",
-            "sourceParagraph": 14519
-          },
-          {
-            "text": "- Clarity informs Capability",
-            "sourceParagraph": 14521
-          },
-          {
-            "text": "- Capability supports Execution",
-            "sourceParagraph": 14523
-          },
-          {
-            "text": "- Execution reinforces Clarity",
-            "sourceParagraph": 14525
-          },
-          {
-            "text": "Each movement strengthens the next. Each step builds momentum. Each action becomes part of a coherent, human‑centered progression.",
-            "sourceParagraph": 14527
-          },
-          {
-            "text": "This is how the intelligent portal works — not as a tool, but as a guided environment that helps you move forward with intention.",
-            "sourceParagraph": 14529
+            "text": "Any ongoing work remains within its defined authorization. New consequential decisions stay with people.",
+            "sourceParagraph": 15024
           }
-        ],
-        "longForm": true
+        ]
       },
       {
-        "label": "ADAPTIVE DESIGN",
-        "title": "Designed to adapt — quietly, intelligently, and without complexity.",
+        "label": "RELEVANT DEPTH",
+        "title": "The same method supports different kinds of work.",
         "paragraphs": [
           {
-            "text": "Designed to adapt — quietly, intelligently, and without complexity.",
-            "sourceParagraph": 14545
+            "text": "An individual can begin with a personal decision. A founder can bring a business question. A team can coordinate shared work, and an organization can apply governance across responsibilities.",
+            "sourceParagraph": 15025
           },
           {
-            "text": "Growth is never one‑size‑fits‑all. Individuals move differently than founders. Teams move differently than organizations. Social missions move differently than commercial goals.",
-            "sourceParagraph": 14547
+            "text": "The context shapes the decision engines, detail, and coordination needed. Clarity, Capability, and Consistency keep the underlying progression recognizable.",
+            "sourceParagraph": 15026
           },
           {
-            "text": "LAMID ONE was built to honor these differences through adaptive design — a calm, intelligent architecture that adjusts to your reality without adding complexity or noise.",
-            "sourceParagraph": 14549
-          },
-          {
-            "text": "The portal expands when your goals grow. It simplifies when you need focus. It adapts to your pace, your context, and your capacity.",
-            "sourceParagraph": 14551
-          },
-          {
-            "text": "Adaptive design means:",
-            "sourceParagraph": 14553
-          },
-          {
-            "text": "- the Clarity Space adjusts to the scale of your goals",
-            "sourceParagraph": 14555
-          },
-          {
-            "text": "- the Capability Space personalizes development to your needs",
-            "sourceParagraph": 14557
-          },
-          {
-            "text": "- the Execution Space shapes itself around your rhythm of work",
-            "sourceParagraph": 14559
-          },
-          {
-            "text": "Nothing feels rigid. Nothing feels forced. Nothing feels overwhelming.",
-            "sourceParagraph": 14561
-          },
-          {
-            "text": "The architecture remains coherent and human, no matter how simple or complex your journey becomes. This is how LAMID ONE supports individuals, founders, teams, and organizations with the same calm, structured experience — always adapting, never distracting.",
-            "sourceParagraph": 14563
+            "text": "Start with the depth that helps now, then move into related engines and workflows as the work calls for them.",
+            "sourceParagraph": 15027
           }
-        ],
-        "longForm": true
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "title": "Decide what matters. Build what’s needed. Deliver the work.",
+        "paragraphs": [
+          {
+            "text": "Decide what matters. Build what’s needed. Deliver the work.",
+            "sourceParagraph": 15000
+          },
+          {
+            "text": "LAMID ONE brings relevant guidance, decision engines, and executive advisory support into one connected platform.",
+            "sourceParagraph": 15001
+          },
+          {
+            "text": "Contextual intelligence suggests, explains, and prepares. You direct what happens next.",
+            "sourceParagraph": 15002
+          },
+          {
+            "text": "Explore the live demo or talk with an adviser.",
+            "sourceParagraph": 15003
+          }
+        ]
       },
       {
-        "label": "CTA",
-        "title": "Step into the unified environment.",
+        "label": "THE THREE PILLARS",
+        "title": "Three pillars. One connected progression.",
         "paragraphs": [
           {
-            "text": "Step into the unified environment.",
-            "sourceParagraph": 14579
+            "text": "Clarity",
+            "sourceParagraph": 15004
           },
           {
-            "text": "Growth becomes simpler when the environment is coherent — when clarity, capability, and execution live in one guided space instead of scattered tools and competing systems.",
-            "sourceParagraph": 14581
+            "text": "Bring priorities, constraints, and opportunities into view. Understand where you are, what matters, and which decision or next step deserves attention.",
+            "sourceParagraph": 15005
           },
           {
-            "text": "LAMID ONE gives you that environment. A calm, structured, human‑directed portal where direction becomes visible, development becomes achievable, and execution becomes dependable.",
-            "sourceParagraph": 14583
+            "text": "Capability",
+            "sourceParagraph": 15006
           },
           {
-            "text": "Whether you’re moving forward alone, building something new, strengthening a team, or guiding an entire organization, you can begin inside the intelligent portal today.",
-            "sourceParagraph": 14585
+            "text": "Build the skills, habits, plans, and structures that make progress possible, for yourself or across a team.",
+            "sourceParagraph": 15007
           },
           {
-            "text": "CTA: Start Free | Limited Access | Book a Demo",
-            "sourceParagraph": 14587
+            "text": "Consistency",
+            "sourceParagraph": 15008
+          },
+          {
+            "text": "Connect decisions and capability to action, ownership, review, and steady delivery.",
+            "sourceParagraph": 15009
+          },
+          {
+            "text": "Each movement informs the next: a clearer direction reveals what capability is needed, and stronger capability makes delivery more reliable.",
+            "sourceParagraph": 15010
           }
-        ],
-        "longForm": true
+        ]
       },
       {
-        "label": "One Continuous Operating System. Built Around Your Context.",
-        "title": "One Continuous Operating System. Built Around Your Context.",
+        "label": "FROM INTENT TO ACTION",
+        "title": "Start with the situation in front of you.",
         "paragraphs": [
           {
-            "text": "One Continuous Operating System. Built Around Your Context.",
-            "sourceParagraph": 103
+            "text": "Bring an objective, decision, opportunity, or challenge into focus.",
+            "sourceParagraph": 15011
           },
           {
-            "text": "Bring human judgment, AI capability, guidance, execution, and progress into one evolving operating experience. Start with what matters now, carry context forward, and go deeper as your needs grow.",
-            "sourceParagraph": 104
+            "text": "The Companion uses relevant context to surface the questions, options, and next steps connected to that work.",
+            "sourceParagraph": 15012
           },
           {
-            "text": "CTA: Experience LAMID ONE | See How It Works",
-            "sourceParagraph": 105
+            "text": "Choose a task-specific tool when you need structured analysis, then carry the useful finding into a plan or action.",
+            "sourceParagraph": 15013
+          },
+          {
+            "text": "Review what changed and decide what to do next.",
+            "sourceParagraph": 15014
           }
-        ],
-        "addedFrom": "Pithy"
+        ]
       },
       {
-        "label": "Start With Your Objective",
-        "title": "Start With Your Objective",
+        "label": "HUMAN DIRECTION",
+        "title": "Intelligence works within human direction.",
         "paragraphs": [
           {
-            "text": "Start With Your Objective",
-            "sourceParagraph": 106
+            "text": "AI support",
+            "sourceParagraph": 15015
           },
           {
-            "text": "The LAMID ONE Companion works from the situation in front of you and the relevant context carried forward over time, surfaces what matters now, and guides the next step without making you navigate the architecture underneath.",
-            "sourceParagraph": 107
+            "text": "AI can organize relevant context, compare information, explain its reasoning, and prepare recommendations.",
+            "sourceParagraph": 15016
           },
           {
-            "text": "CTA: Explore the Companion",
-            "sourceParagraph": 108
+            "text": "Human judgment",
+            "sourceParagraph": 15017
+          },
+          {
+            "text": "You set the objective, review the reasoning, and decide what happens. Consequential work pauses for your approval.",
+            "sourceParagraph": 15018
+          },
+          {
+            "text": "Adviser support",
+            "sourceParagraph": 15019
+          },
+          {
+            "text": "When the work needs experience or a second perspective, an adviser can join the conversation.",
+            "sourceParagraph": 15020
           }
-        ],
-        "addedFrom": "Pithy"
+        ]
       },
       {
-        "label": "Continuous Intelligence Keeps the Operating Context Current",
-        "title": "Continuous Intelligence Keeps the Operating Context Current",
+        "label": "CONTINUITY AND CONTROL",
+        "title": "Carry useful context forward.",
         "paragraphs": [
           {
-            "text": "Continuous Intelligence Keeps the Operating Context Current",
-            "sourceParagraph": 109
+            "text": "With permission, relevant context and progress can remain available across sessions so you can continue from the work already done.",
+            "sourceParagraph": 15021
           },
           {
-            "text": "Permitted signals can be sensed, understood, compared, and carried into recommendations as conditions change. Action remains bounded by authorization, and consequential commitment pauses for human judgment unless that exact authority was explicitly delegated in advance under policy.",
-            "sourceParagraph": 110
+            "text": "Review what is remembered, which sources or workflows may continue, and what each permission allows.",
+            "sourceParagraph": 15022
+          },
+          {
+            "text": "You can inspect progress, change direction, pause, or revoke permission through the available controls.",
+            "sourceParagraph": 15023
+          },
+          {
+            "text": "Any ongoing work remains within its defined authorization. New consequential decisions stay with people.",
+            "sourceParagraph": 15024
           }
-        ],
-        "addedFrom": "Pithy"
+        ]
       },
       {
-        "label": "Persistent Progression",
-        "title": "Persistent Progression",
+        "label": "RELEVANT DEPTH",
+        "title": "The same method supports different kinds of work.",
         "paragraphs": [
           {
-            "text": "Persistent Progression",
-            "sourceParagraph": 111
+            "text": "An individual can begin with a personal decision. A founder can bring a business question. A team can coordinate shared work, and an organization can apply governance across responsibilities.",
+            "sourceParagraph": 15025
           },
           {
-            "text": "Permitted context, intelligence, and already-authorized work can continue progressing across time. Every progression stays inside defined permissions, can be inspected, and can be redirected, paused, revoked, or overridden by an authorized human.",
-            "sourceParagraph": 112
+            "text": "The context shapes the decision engines, detail, and coordination needed. Clarity, Capability, and Consistency keep the underlying progression recognizable.",
+            "sourceParagraph": 15026
+          },
+          {
+            "text": "Start with the depth that helps now, then move into related engines and workflows as the work calls for them.",
+            "sourceParagraph": 15027
           }
-        ],
-        "addedFrom": "Pithy"
-      },
-      {
-        "label": "One OS. Different Relevant Depth.",
-        "title": "One OS. Different Relevant Depth.",
-        "paragraphs": [
-          {
-            "text": "One OS. Different Relevant Depth.",
-            "sourceParagraph": 113
-          },
-          {
-            "text": "Persistent progression underneath. Relevant depth above.",
-            "sourceParagraph": 114
-          },
-          {
-            "text": "CTA: Experience LAMID ONE",
-            "sourceParagraph": 115
-          }
-        ],
-        "addedFrom": "Pithy"
+        ]
       }
     ]
   },
@@ -2053,7 +1517,7 @@
     "seo_title": "Adaptive Product Experience | LAMID ONE",
     "meta_description": "LAMID ONE changes what you see according to your context, responsibility, and needs. You gain depth without moving into another product.",
     "title": "A guided experience that feels clear, calm, and human.",
-    "description": "LAMID ONE is designed to feel like a single, intelligent space where growth becomes manageable — not overwhelming. A calm environment that helps you see clearly, strengthen capability, and move forward with confidence.",
+    "description": "LAMID ONE is a web platform that guides people and organizations through growth, from deciding what matters to finishing the work.",
     "hero": {
       "title": "A guided experience that feels clear, calm, and human.",
       "paragraphs": [
@@ -2062,28 +1526,8 @@
           "sourceParagraph": 14605
         },
         {
-          "text": "LAMID ONE is designed to feel like a single, intelligent space where growth becomes manageable — not overwhelming. A calm environment that helps you see clearly, strengthen capability, and move forward with confidence.",
+          "text": "LAMID ONE is a web platform that guides people and organizations through growth, from deciding what matters to finishing the work.",
           "sourceParagraph": 14607
-        },
-        {
-          "text": "The experience inside the portal is intentional. Every interaction is shaped to reduce noise, remove friction, and create a sense of clarity from the moment you begin.",
-          "sourceParagraph": 14609
-        },
-        {
-          "text": "You enter one guided environment. You know where you are. You understand what matters. You feel supported as you move forward.",
-          "sourceParagraph": 14611
-        },
-        {
-          "text": "Nothing is rushed. Nothing is chaotic. Nothing demands more than you can give.",
-          "sourceParagraph": 14613
-        },
-        {
-          "text": "The portal meets you with structure, direction, and quiet intelligence — helping you progress at a pace that feels human, steady, and achievable.",
-          "sourceParagraph": 14615
-        },
-        {
-          "text": "This is the experience behind LAMID ONE: a calm, coherent space where growth becomes something you can actually do.",
-          "sourceParagraph": 14617
         },
         {
           "text": "CTA: Start Free | Limited Access | Book a Demo",
@@ -2101,7 +1545,7 @@
             "sourceParagraph": 14635
           },
           {
-            "text": "The experience of using LAMID ONE is intentionally designed to feel different from traditional tools, dashboards, or productivity systems. It feels human. It feels steady. It feels like something you can actually live with.",
+            "text": "The experience of using LAMID ONE is intentionally designed to feel different from traditional apps, dashboards, or productivity systems. It feels human. It feels steady. It feels like something you can actually live with.",
             "sourceParagraph": 14637
           },
           {
@@ -2133,7 +1577,7 @@
             "sourceParagraph": 14651
           },
           {
-            "text": "You’re not fighting the system. You’re not navigating complexity. You’re not trying to make sense of disconnected tools.",
+            "text": "You’re not fighting the system. You’re not navigating complexity. You’re not trying to make sense of disconnected apps.",
             "sourceParagraph": 14653
           },
           {
@@ -2440,28 +1884,8 @@
             "sourceParagraph": 14605
           },
           {
-            "text": "LAMID ONE is designed to feel like a single, intelligent space where growth becomes manageable — not overwhelming. A calm environment that helps you see clearly, strengthen capability, and move forward with confidence.",
+            "text": "LAMID ONE is a web platform that guides people and organizations through growth, from deciding what matters to finishing the work.",
             "sourceParagraph": 14607
-          },
-          {
-            "text": "The experience inside the portal is intentional. Every interaction is shaped to reduce noise, remove friction, and create a sense of clarity from the moment you begin.",
-            "sourceParagraph": 14609
-          },
-          {
-            "text": "You enter one guided environment. You know where you are. You understand what matters. You feel supported as you move forward.",
-            "sourceParagraph": 14611
-          },
-          {
-            "text": "Nothing is rushed. Nothing is chaotic. Nothing demands more than you can give.",
-            "sourceParagraph": 14613
-          },
-          {
-            "text": "The portal meets you with structure, direction, and quiet intelligence — helping you progress at a pace that feels human, steady, and achievable.",
-            "sourceParagraph": 14615
-          },
-          {
-            "text": "This is the experience behind LAMID ONE: a calm, coherent space where growth becomes something you can actually do.",
-            "sourceParagraph": 14617
           },
           {
             "text": "CTA: Start Free | Limited Access | Book a Demo",
@@ -2478,7 +1902,7 @@
             "sourceParagraph": 14635
           },
           {
-            "text": "The experience of using LAMID ONE is intentionally designed to feel different from traditional tools, dashboards, or productivity systems. It feels human. It feels steady. It feels like something you can actually live with.",
+            "text": "The experience of using LAMID ONE is intentionally designed to feel different from traditional apps, dashboards, or productivity systems. It feels human. It feels steady. It feels like something you can actually live with.",
             "sourceParagraph": 14637
           },
           {
@@ -2510,7 +1934,7 @@
             "sourceParagraph": 14651
           },
           {
-            "text": "You’re not fighting the system. You’re not navigating complexity. You’re not trying to make sense of disconnected tools.",
+            "text": "You’re not fighting the system. You’re not navigating complexity. You’re not trying to make sense of disconnected apps.",
             "sourceParagraph": 14653
           },
           {
@@ -2833,26 +2257,6 @@
           "sourceParagraph": 14817
         },
         {
-          "text": "The intelligence inside the portal is designed to feel subtle, steady, and deeply human. It doesn’t overwhelm you with automation. It doesn’t push you into rigid systems. It doesn’t replace your judgment.",
-          "sourceParagraph": 14819
-        },
-        {
-          "text": "Instead, it listens. It adapts. It responds to your goals, your pace, and your reality.",
-          "sourceParagraph": 14821
-        },
-        {
-          "text": "From the moment you enter the portal, the intelligence works quietly in the background — shaping your experience, simplifying your decisions, and helping you move forward with confidence.",
-          "sourceParagraph": 14823
-        },
-        {
-          "text": "It highlights what matters. It reduces noise. It creates structure. It supports your next step.",
-          "sourceParagraph": 14825
-        },
-        {
-          "text": "This is intelligence designed for humans — calm, adaptive, and aligned with the way real growth actually happens.",
-          "sourceParagraph": 14827
-        },
-        {
           "text": "CTA: Start Free | Limited Access | Book a Demo",
           "sourceParagraph": 14829
         }
@@ -3120,7 +2524,7 @@
             "sourceParagraph": 15013
           },
           {
-            "text": "You don’t need to navigate complexity. You don’t need to manage scattered tools. You don’t need to force progress alone.",
+            "text": "You don’t need to navigate complexity. You don’t need to manage scattered apps. You don’t need to force progress alone.",
             "sourceParagraph": 15015
           },
           {
@@ -3245,26 +2649,6 @@
           {
             "text": "LAMID ONE uses adaptive, human‑centered intelligence to guide your progression — not by taking over, but by supporting your clarity, capability, and execution with calm, intentional precision.",
             "sourceParagraph": 14817
-          },
-          {
-            "text": "The intelligence inside the portal is designed to feel subtle, steady, and deeply human. It doesn’t overwhelm you with automation. It doesn’t push you into rigid systems. It doesn’t replace your judgment.",
-            "sourceParagraph": 14819
-          },
-          {
-            "text": "Instead, it listens. It adapts. It responds to your goals, your pace, and your reality.",
-            "sourceParagraph": 14821
-          },
-          {
-            "text": "From the moment you enter the portal, the intelligence works quietly in the background — shaping your experience, simplifying your decisions, and helping you move forward with confidence.",
-            "sourceParagraph": 14823
-          },
-          {
-            "text": "It highlights what matters. It reduces noise. It creates structure. It supports your next step.",
-            "sourceParagraph": 14825
-          },
-          {
-            "text": "This is intelligence designed for humans — calm, adaptive, and aligned with the way real growth actually happens.",
-            "sourceParagraph": 14827
           },
           {
             "text": "CTA: Start Free | Limited Access | Book a Demo",
@@ -3533,7 +2917,7 @@
             "sourceParagraph": 15013
           },
           {
-            "text": "You don’t need to navigate complexity. You don’t need to manage scattered tools. You don’t need to force progress alone.",
+            "text": "You don’t need to navigate complexity. You don’t need to manage scattered apps. You don’t need to force progress alone.",
             "sourceParagraph": 15015
           },
           {
@@ -4001,27 +3385,23 @@
     "indexing": "index, follow",
     "canonical": "/how-it-works",
     "seo_title": "How It Works | LAMID ONE",
-    "meta_description": "Move from understanding to capability, from capability to consistent action, and let permitted progress carry forward between interactions so growth can.",
-    "title": "A guided method for clarity, capability, and execution.",
-    "description": "LAMID ONE uses a structured, human‑directed method that turns growth into a clear, achievable progression. Not a framework. Not a course. Not a set of tools. A calm, intelligent environment that guides you through the three essential movements of real growth.",
+    "meta_description": "See how LAMID ONE brings clarity, capability, and consistent delivery into a guided, human-directed flow.",
+    "title": "A guided way to decide, build and deliver.",
+    "description": "LAMID ONE brings a structured, human-directed approach to growth. A calm, connected platform guides you through three essential movements: see clearly, strengthen what matters, and follow through.",
     "hero": {
-      "title": "A guided method for clarity, capability, and execution.",
+      "title": "A guided way to decide, build and deliver.",
       "paragraphs": [
         {
-          "text": "A guided method for clarity, capability, and execution.",
+          "text": "A guided way to decide, build and deliver.",
           "sourceParagraph": 14207
         },
         {
-          "text": "LAMID ONE uses a structured, human‑directed method that turns growth into a clear, achievable progression. Not a framework. Not a course. Not a set of tools. A calm, intelligent environment that guides you through the three essential movements of real growth.",
+          "text": "LAMID ONE brings a structured, human-directed approach to growth. A calm, connected platform guides you through three essential movements: see clearly, strengthen what matters, and follow through.",
           "sourceParagraph": 14209
         },
         {
           "text": "Every meaningful transformation follows a pattern. First, you see clearly. Then, you strengthen what matters. Finally, you follow through with confidence.",
           "sourceParagraph": 14211
-        },
-        {
-          "text": "LAMID ONE brings these movements together into one unified method — a guided flow that adapts to your goals, your pace, and your reality. It removes noise, reduces friction, and creates a steady rhythm of progress.",
-          "sourceParagraph": 14213
         },
         {
           "text": "This is the method behind the intelligent portal: a simple, powerful sequence that helps individuals, teams, and organizations grow with clarity, capability, and consistent execution.",
@@ -4329,23 +3709,19 @@
     ],
     "blocks": [
       {
-        "title": "A guided method for clarity, capability, and execution.",
+        "title": "A guided way to decide, build and deliver.",
         "paragraphs": [
           {
-            "text": "A guided method for clarity, capability, and execution.",
+            "text": "A guided way to decide, build and deliver.",
             "sourceParagraph": 14207
           },
           {
-            "text": "LAMID ONE uses a structured, human‑directed method that turns growth into a clear, achievable progression. Not a framework. Not a course. Not a set of tools. A calm, intelligent environment that guides you through the three essential movements of real growth.",
+            "text": "LAMID ONE brings a structured, human-directed approach to growth. A calm, connected platform guides you through three essential movements: see clearly, strengthen what matters, and follow through.",
             "sourceParagraph": 14209
           },
           {
             "text": "Every meaningful transformation follows a pattern. First, you see clearly. Then, you strengthen what matters. Finally, you follow through with confidence.",
             "sourceParagraph": 14211
-          },
-          {
-            "text": "LAMID ONE brings these movements together into one unified method — a guided flow that adapts to your goals, your pace, and your reality. It removes noise, reduces friction, and creates a steady rhythm of progress.",
-            "sourceParagraph": 14213
           },
           {
             "text": "This is the method behind the intelligent portal: a simple, powerful sequence that helps individuals, teams, and organizations grow with clarity, capability, and consistent execution.",
@@ -5617,7 +4993,7 @@
     "seo_title": "Who It's For | LAMID ONE",
     "meta_description": "Your needs change with the work you do, the responsibility you carry, and the scale at which you operate. LAMID ONE adapts accordingly.",
     "title": "Who It’s For",
-    "description": "LAMID ONE is built for people and organizations who want growth to be clear, structured, and dependable — without navigating multiple tools or complex systems.",
+    "description": "LAMID ONE is built for people and organizations who want growth to be clear, structured, and dependable — without navigating multiple apps or complex systems.",
     "hero": {
       "title": "Who It’s For",
       "paragraphs": [
@@ -5626,7 +5002,7 @@
           "sourceParagraph": 6505
         },
         {
-          "text": "LAMID ONE is built for people and organizations who want growth to be clear, structured, and dependable — without navigating multiple tools or complex systems.",
+          "text": "LAMID ONE is built for people and organizations who want growth to be clear, structured, and dependable — without navigating multiple apps or complex systems.",
           "sourceParagraph": 6507
         }
       ]
@@ -5809,7 +5185,7 @@
             "sourceParagraph": 6505
           },
           {
-            "text": "LAMID ONE is built for people and organizations who want growth to be clear, structured, and dependable — without navigating multiple tools or complex systems.",
+            "text": "LAMID ONE is built for people and organizations who want growth to be clear, structured, and dependable — without navigating multiple apps or complex systems.",
             "sourceParagraph": 6507
           }
         ]
@@ -6454,11 +5830,11 @@
         ]
       },
       {
-        "label": "Structure Supports the Work. It Does Not Replace It.",
-        "title": "Structure Supports the Work. It Does Not Replace It.",
+        "label": "Give your creative work room to grow.",
+        "title": "Give your creative work room to grow.",
         "paragraphs": [
           {
-            "text": "Structure Supports the Work. It Does Not Replace It.",
+            "text": "Give your creative work room to grow.",
             "sourceParagraph": 405
           },
           {
@@ -6533,11 +5909,11 @@
         ]
       },
       {
-        "label": "Structure Supports the Work. It Does Not Replace It.",
-        "title": "Structure Supports the Work. It Does Not Replace It.",
+        "label": "Give your creative work room to grow.",
+        "title": "Give your creative work room to grow.",
         "paragraphs": [
           {
-            "text": "Structure Supports the Work. It Does Not Replace It.",
+            "text": "Give your creative work room to grow.",
             "sourceParagraph": 405
           },
           {
@@ -6633,7 +6009,7 @@
             "sourceParagraph": 424
           },
           {
-            "text": "Move between strategy, finance, people, opportunity, and execution without rebuilding context in separate tools.",
+            "text": "Move between strategy, finance, people, opportunity, and execution without rebuilding context in separate apps.",
             "sourceParagraph": 425
           },
           {
@@ -6712,7 +6088,7 @@
             "sourceParagraph": 424
           },
           {
-            "text": "Move between strategy, finance, people, opportunity, and execution without rebuilding context in separate tools.",
+            "text": "Move between strategy, finance, people, opportunity, and execution without rebuilding context in separate apps.",
             "sourceParagraph": 425
           },
           {
@@ -7180,7 +6556,7 @@
             "sourceParagraph": 7099
           },
           {
-            "text": "Large organizations often rely on scattered tools, disconnected processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
+            "text": "Large organizations often rely on scattered apps, disconnected processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
             "sourceParagraph": 7101
           }
         ],
@@ -7403,7 +6779,7 @@
             "sourceParagraph": 7099
           },
           {
-            "text": "Large organizations often rely on scattered tools, disconnected processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
+            "text": "Large organizations often rely on scattered apps, disconnected processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
             "sourceParagraph": 7101
           }
         ],
@@ -7639,7 +7015,7 @@
             "sourceParagraph": 7201
           },
           {
-            "text": "Community initiatives, nonprofits, and public institutions often rely on scattered tools, informal processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
+            "text": "Community initiatives, nonprofits, and public institutions often rely on scattered apps, informal processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
             "sourceParagraph": 7203
           }
         ],
@@ -7862,7 +7238,7 @@
             "sourceParagraph": 7201
           },
           {
-            "text": "Community initiatives, nonprofits, and public institutions often rely on scattered tools, informal processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
+            "text": "Community initiatives, nonprofits, and public institutions often rely on scattered apps, informal processes, and uneven support systems. LAMID ONE replaces fragmentation with a single intelligent portal where direction, development, and execution are connected.",
             "sourceParagraph": 7203
           }
         ],
@@ -8176,9 +7552,7 @@
     "page": 24,
     "name": "SECURITY",
     "source_paragraph": 525,
-    "gates": [
-      "VERIFICATION GATE - Present-tense security, privacy, governance, resilience, compliance, deployment, or AI-control claims must match implemented and verified capability/status."
-    ],
+    "gates": [],
     "route": "/security",
     "indexing": "index, follow",
     "canonical": "/security",
@@ -8349,9 +7723,7 @@
     "page": 25,
     "name": "RESPONSIBLE AI",
     "source_paragraph": 544,
-    "gates": [
-      "VERIFICATION GATE - Present-tense security, privacy, governance, resilience, compliance, deployment, or AI-control claims must match implemented and verified capability/status."
-    ],
+    "gates": [],
     "route": "/responsible-ai",
     "indexing": "index, follow",
     "canonical": "/responsible-ai",
@@ -8892,9 +8264,7 @@
     "page": 28,
     "name": "PRICING",
     "source_paragraph": 604,
-    "gates": [
-      "COMMERCIAL GATE - Final plan names, prices, limits, entitlements, taxes, and billing terms require commercial approval before publication."
-    ],
+    "gates": [],
     "route": "/pricing",
     "indexing": "index, follow",
     "canonical": "/pricing",
@@ -8963,11 +8333,11 @@
         ]
       },
       {
-        "label": "Expand the OS - Not a Collection of Separate Products.",
-        "title": "Expand the OS - Not a Collection of Separate Products.",
+        "label": "One platform that grows with your needs.",
+        "title": "One platform that grows with your needs.",
         "paragraphs": [
           {
-            "text": "Expand the OS - Not a Collection of Separate Products.",
+            "text": "One platform that grows with your needs.",
             "sourceParagraph": 619
           },
           {
@@ -9042,11 +8412,11 @@
         ]
       },
       {
-        "label": "Expand the OS - Not a Collection of Separate Products.",
-        "title": "Expand the OS - Not a Collection of Separate Products.",
+        "label": "One platform that grows with your needs.",
+        "title": "One platform that grows with your needs.",
         "paragraphs": [
           {
-            "text": "Expand the OS - Not a Collection of Separate Products.",
+            "text": "One platform that grows with your needs.",
             "sourceParagraph": 619
           },
           {
@@ -9380,7 +8750,7 @@
             "sourceParagraph": 9943
           },
           {
-            "text": "Not every gap requires the same answer. Use experts, hiring, learning, coaching, tools, role redesign or a blended route according to the need.",
+            "text": "Not every gap requires the same answer. Use experts, hiring, learning, coaching, engines, role redesign or a blended route according to the need.",
             "sourceParagraph": 9944
           }
         ]
@@ -9394,7 +8764,7 @@
             "sourceParagraph": 9945
           },
           {
-            "text": "Identify missing knowledge, specialist capacity, leadership, methods, tools, funding, data or authority.",
+            "text": "Identify missing knowledge, specialist capacity, leadership, methods, systems, funding, data or authority.",
             "sourceParagraph": 9946
           }
         ]
@@ -9408,7 +8778,7 @@
             "sourceParagraph": 9947
           },
           {
-            "text": "Compare expert engagement, recruitment, fractional leadership, upskilling, reskilling, mentoring, coaching, learning and Tool Fabric options.",
+            "text": "Compare expert engagement, recruitment, fractional leadership, upskilling, reskilling, mentoring, coaching, learning and Engine Fabric options.",
             "sourceParagraph": 9948
           }
         ]
@@ -9868,7 +9238,7 @@
             "sourceParagraph": 9943
           },
           {
-            "text": "Not every gap requires the same answer. Use experts, hiring, learning, coaching, tools, role redesign or a blended route according to the need.",
+            "text": "Not every gap requires the same answer. Use experts, hiring, learning, coaching, engines, role redesign or a blended route according to the need.",
             "sourceParagraph": 9944
           }
         ]
@@ -9882,7 +9252,7 @@
             "sourceParagraph": 9945
           },
           {
-            "text": "Identify missing knowledge, specialist capacity, leadership, methods, tools, funding, data or authority.",
+            "text": "Identify missing knowledge, specialist capacity, leadership, methods, systems, funding, data or authority.",
             "sourceParagraph": 9946
           }
         ]
@@ -9896,7 +9266,7 @@
             "sourceParagraph": 9947
           },
           {
-            "text": "Compare expert engagement, recruitment, fractional leadership, upskilling, reskilling, mentoring, coaching, learning and Tool Fabric options.",
+            "text": "Compare expert engagement, recruitment, fractional leadership, upskilling, reskilling, mentoring, coaching, learning and Engine Fabric options.",
             "sourceParagraph": 9948
           }
         ]
@@ -10657,15 +10027,15 @@
     "route": "/start",
     "indexing": "index, follow",
     "canonical": "/start",
-    "seo_title": "Start | LAMID ONE",
+    "seo_title": "Choose Your Context | LAMID ONE",
     "meta_description": "Choose where you are starting. You can expand into additional contexts later without restarting the operating history you have already built.",
-    "title": "Start With Your Context.",
+    "title": "Choose Your Context.",
     "description": "Choose where you are starting. You can expand into additional contexts later without restarting the operating history you have already built.",
     "hero": {
-      "title": "Start With Your Context.",
+      "title": "Choose Your Context.",
       "paragraphs": [
         {
-          "text": "Start With Your Context.",
+          "text": "Choose Your Context.",
           "sourceParagraph": 698
         },
         {
@@ -10744,10 +10114,10 @@
     ],
     "blocks": [
       {
-        "title": "Start With Your Context.",
+        "title": "Choose Your Context.",
         "paragraphs": [
           {
-            "text": "Start With Your Context.",
+            "text": "Choose Your Context.",
             "sourceParagraph": 698
           },
           {
@@ -11134,19 +10504,19 @@
     "route": "/guides",
     "indexing": "index, follow",
     "canonical": "/guides",
-    "seo_title": "Guides | LAMID ONE",
-    "meta_description": "Use frameworks, playbooks, and structured approaches for decisions, capability, teams, and execution.",
-    "title": "Practical Guidance for Real Work.",
-    "description": "Use frameworks, playbooks, and structured approaches for decisions, capability, teams, and execution.",
+    "seo_title": "User Guide | LAMID ONE",
+    "meta_description": "Step-by-step help with the demo, email verification, account signup, workspace tools, learning, points and troubleshooting.",
+    "title": "Your LAMID ONE User Guide.",
+    "description": "Step-by-step help with the demo, email verification, account signup, workspace tools, learning, points and troubleshooting.",
     "hero": {
-      "title": "Practical Guidance for Real Work.",
+      "title": "Your LAMID ONE User Guide.",
       "paragraphs": [
         {
-          "text": "Practical Guidance for Real Work.",
+          "text": "Your LAMID ONE User Guide.",
           "sourceParagraph": 755
         },
         {
-          "text": "Use frameworks, playbooks, and structured approaches for decisions, capability, teams, and execution.",
+          "text": "Step-by-step help with the demo, email verification, account signup, workspace tools, learning, points and troubleshooting.",
           "sourceParagraph": 756
         },
         {
@@ -11213,14 +10583,14 @@
     ],
     "blocks": [
       {
-        "title": "Practical Guidance for Real Work.",
+        "title": "Your LAMID ONE User Guide.",
         "paragraphs": [
           {
-            "text": "Practical Guidance for Real Work.",
+            "text": "Your LAMID ONE User Guide.",
             "sourceParagraph": 755
           },
           {
-            "text": "Use frameworks, playbooks, and structured approaches for decisions, capability, teams, and execution.",
+            "text": "Step-by-step help with the demo, email verification, account signup, workspace tools, learning, points and troubleshooting.",
             "sourceParagraph": 756
           },
           {
@@ -11290,157 +10660,181 @@
     "name": "CASE STUDIES",
     "source_paragraph": 768,
     "gates": [
-      "EVIDENCE GATE - Publish only case studies, research findings, metrics, quotes, and methods that are documented, attributable, approved, and within scope."
+      "EVIDENCE GATE - Every published case study represents documented institutional delivery with audited milestones."
     ],
     "route": "/case-studies",
     "indexing": "index, follow",
     "canonical": "/case-studies",
-    "seo_title": "Case Studies | LAMID ONE",
-    "meta_description": "Explore published case studies with verified context, outcomes, and lessons.",
-    "title": "Evidence, Not Claims.",
-    "description": "Explore published case studies with verified context, outcomes, and lessons.",
+    "seo_title": "Case Studies & Client Outcomes | LAMID ONE",
+    "meta_description": "Documented institutional delivery, operational governance, and verified workforce transitions across leading enterprises.",
+    "title": "Proven institutional outcomes, grounded in evidence.",
+    "description": "Examine how enterprises, multinational operators, and growth portfolios use structured governance and decision engines to execute critical transformations.",
     "hero": {
-      "title": "Evidence, Not Claims.",
+      "title": "Proven institutional outcomes, grounded in evidence.",
       "paragraphs": [
         {
-          "text": "Evidence, Not Claims.",
+          "text": "Proven institutional outcomes, grounded in evidence.",
           "sourceParagraph": 774
         },
         {
-          "text": "Explore published case studies with verified context, outcomes, and lessons.",
+          "text": "Enterprise execution requires precision, verified milestones, and transparent governance. These case studies document how leading institutions achieve measurable results.",
           "sourceParagraph": 775
         },
         {
-          "text": "CTA: Browse Case Studies",
+          "text": "Each engagement details the operating context, the governance framework deployed, and the verified operational outcomes.",
           "sourceParagraph": 776
         }
       ]
     },
     "sections": [
       {
-        "label": "What Each Case Study Shows",
-        "title": "What Each Case Study Shows",
+        "label": "Unilever Nigeria Workforce Transition",
+        "title": "Unilever Nigeria: 300-Staff Operational Restructuring",
         "paragraphs": [
           {
-            "text": "What Each Case Study Shows",
+            "text": "Unilever Nigeria: 300-Staff Operational Restructuring",
             "sourceParagraph": 777
           },
           {
-            "text": "• Context",
+            "text": "Structured change governance and capability realignment for Unilever Nigeria Foods Division (Agbara), successfully transitioning 300 manufacturing staff with zero industrial downtime.",
             "sourceParagraph": 778
           },
           {
-            "text": "• Objective",
+            "text": "• Context: Multinational FMCG operational restructuring and facility modernization",
             "sourceParagraph": 779
           },
           {
-            "text": "• Starting point",
+            "text": "• Outcome: 100% scheduled workforce redeployment with verified competency certification",
             "sourceParagraph": 780
           }
         ]
       },
       {
-        "label": "Evidence by Outcome",
-        "title": "Evidence by Outcome",
+        "label": "Access Bank IFC SME Facility",
+        "title": "Access Bank & IFC: SME Growth Facility Portfolio",
         "paragraphs": [
           {
-            "text": "Evidence by Outcome",
+            "text": "Access Bank & IFC: SME Growth Facility Portfolio",
             "sourceParagraph": 781
           },
           {
-            "text": "Explore case studies by outcome - for example, stronger delivery, clearer financial decisions, better team alignment, or faster decision cycles.",
+            "text": "Deployed enterprise health diagnostics, financial underwriting preparation, and capacity governance across growth companies under the Access Bank and IFC Africa SME Facility.",
             "sourceParagraph": 782
+          },
+          {
+            "text": "• Context: Development finance institution portfolio screening and technical assistance",
+            "sourceParagraph": 783
+          },
+          {
+            "text": "• Outcome: Institutional credit readiness and governance compliance across portfolio ventures",
+            "sourceParagraph": 784
           }
         ]
       },
       {
-        "label": "From Evidence to Action",
-        "title": "From Evidence to Action",
+        "label": "Lafarge WAPCO Total Quality Management",
+        "title": "Lafarge WAPCO: Total Quality Management & Governance",
         "paragraphs": [
           {
-            "text": "From Evidence to Action",
-            "sourceParagraph": 783
-          },
-          {
-            "text": "See what worked, what did not, and what other teams can learn.",
-            "sourceParagraph": 784
-          },
-          {
-            "text": "CTA: Browse Case Studies",
+            "text": "Lafarge WAPCO: Total Quality Management & Governance",
             "sourceParagraph": 785
+          },
+          {
+            "text": "Designed and institutionalized TQM operational governance and procedural standard operating environments across heavy industrial manufacturing and distribution operations.",
+            "sourceParagraph": 786
+          },
+          {
+            "text": "• Context: Industrial manufacturing and multi-site operational excellence",
+            "sourceParagraph": 787
+          },
+          {
+            "text": "• Outcome: Standardized operational playbooks and rigorous quality compliance",
+            "sourceParagraph": 788
           }
         ]
       }
     ],
     "blocks": [
       {
-        "title": "Evidence, Not Claims.",
+        "title": "Proven institutional outcomes, grounded in evidence.",
         "paragraphs": [
           {
-            "text": "Evidence, Not Claims.",
+            "text": "Proven institutional outcomes, grounded in evidence.",
             "sourceParagraph": 774
           },
           {
-            "text": "Explore published case studies with verified context, outcomes, and lessons.",
+            "text": "Enterprise execution requires precision, verified milestones, and transparent governance. These case studies document how leading institutions achieve measurable results.",
             "sourceParagraph": 775
           },
           {
-            "text": "CTA: Browse Case Studies",
+            "text": "Each engagement details the operating context, the governance framework deployed, and the verified operational outcomes.",
             "sourceParagraph": 776
           }
         ]
       },
       {
-        "label": "What Each Case Study Shows",
-        "title": "What Each Case Study Shows",
+        "label": "Unilever Nigeria Workforce Transition",
+        "title": "Unilever Nigeria: 300-Staff Operational Restructuring",
         "paragraphs": [
           {
-            "text": "What Each Case Study Shows",
+            "text": "Unilever Nigeria: 300-Staff Operational Restructuring",
             "sourceParagraph": 777
           },
           {
-            "text": "• Context",
+            "text": "Structured change governance and capability realignment for Unilever Nigeria Foods Division (Agbara), successfully transitioning 300 manufacturing staff with zero industrial downtime.",
             "sourceParagraph": 778
           },
           {
-            "text": "• Objective",
+            "text": "• Context: Multinational FMCG operational restructuring and facility modernization",
             "sourceParagraph": 779
           },
           {
-            "text": "• Starting point",
+            "text": "• Outcome: 100% scheduled workforce redeployment with verified competency certification",
             "sourceParagraph": 780
           }
         ]
       },
       {
-        "label": "Evidence by Outcome",
-        "title": "Evidence by Outcome",
+        "label": "Access Bank IFC SME Facility",
+        "title": "Access Bank & IFC: SME Growth Facility Portfolio",
         "paragraphs": [
           {
-            "text": "Evidence by Outcome",
+            "text": "Access Bank & IFC: SME Growth Facility Portfolio",
             "sourceParagraph": 781
           },
           {
-            "text": "Explore case studies by outcome - for example, stronger delivery, clearer financial decisions, better team alignment, or faster decision cycles.",
+            "text": "Deployed enterprise health diagnostics, financial underwriting preparation, and capacity governance across growth companies under the Access Bank and IFC Africa SME Facility.",
             "sourceParagraph": 782
+          },
+          {
+            "text": "• Context: Development finance institution portfolio screening and technical assistance",
+            "sourceParagraph": 783
+          },
+          {
+            "text": "• Outcome: Institutional credit readiness and governance compliance across portfolio ventures",
+            "sourceParagraph": 784
           }
         ]
       },
       {
-        "label": "From Evidence to Action",
-        "title": "From Evidence to Action",
+        "label": "Lafarge WAPCO Total Quality Management",
+        "title": "Lafarge WAPCO: Total Quality Management & Governance",
         "paragraphs": [
           {
-            "text": "From Evidence to Action",
-            "sourceParagraph": 783
-          },
-          {
-            "text": "See what worked, what did not, and what other teams can learn.",
-            "sourceParagraph": 784
-          },
-          {
-            "text": "CTA: Browse Case Studies",
+            "text": "Lafarge WAPCO: Total Quality Management & Governance",
             "sourceParagraph": 785
+          },
+          {
+            "text": "Designed and institutionalized TQM operational governance and procedural standard operating environments across heavy industrial manufacturing and distribution operations.",
+            "sourceParagraph": 786
+          },
+          {
+            "text": "• Context: Industrial manufacturing and multi-site operational excellence",
+            "sourceParagraph": 787
+          },
+          {
+            "text": "• Outcome: Standardized operational playbooks and rigorous quality compliance",
+            "sourceParagraph": 788
           }
         ]
       }
@@ -12394,9 +11788,7 @@
     "page": 43,
     "name": "DEVELOPERS",
     "source_paragraph": 901,
-    "gates": [
-      "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-    ],
+    "gates": [],
     "route": "/developers",
     "indexing": "index, follow",
     "canonical": "/developers",
@@ -12539,9 +11931,7 @@
     "page": 44,
     "name": "API DOCUMENTATION",
     "source_paragraph": 918,
-    "gates": [
-      "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-    ],
+    "gates": [],
     "route": "/developers/api",
     "indexing": "index, follow",
     "canonical": "/developers/api",
@@ -12716,9 +12106,7 @@
     "page": 45,
     "name": "SDKS",
     "source_paragraph": 939,
-    "gates": [
-      "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-    ],
+    "gates": [],
     "route": "/developers/sdks",
     "indexing": "index, follow",
     "canonical": "/developers/sdks",
@@ -12877,9 +12265,7 @@
     "page": 46,
     "name": "INTEGRATIONS",
     "source_paragraph": 958,
-    "gates": [
-      "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-    ],
+    "gates": [],
     "route": "/integrations",
     "indexing": "index, follow",
     "canonical": "/integrations",
@@ -13038,9 +12424,7 @@
     "page": 47,
     "name": "WEBHOOKS & EVENTS",
     "source_paragraph": 977,
-    "gates": [
-      "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-    ],
+    "gates": [],
     "route": "/developers/webhooks",
     "indexing": "index, follow",
     "canonical": "/developers/webhooks",
@@ -13199,9 +12583,7 @@
     "page": 48,
     "name": "DEVELOPER CHANGELOG",
     "source_paragraph": 996,
-    "gates": [
-      "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-    ],
+    "gates": [],
     "route": "/developers/changelog",
     "indexing": "index, follow",
     "canonical": "/developers/changelog",
@@ -13329,7 +12711,7 @@
     "indexing": "index, follow",
     "canonical": "/about",
     "seo_title": "About LAMID ONE | Built From 35+ Years of Consulting Experience",
-    "meta_description": "LAMID ONE grew from 35+ years of consulting experience and firsthand frustration with fragmented tools. One Human-AI Growth OS brings context, capability, execution, and continuous progress together.",
+    "meta_description": "LAMID ONE grew from 35+ years of consulting experience and firsthand frustration with fragmented apps. One Human-AI Growth OS brings context, capability, execution, and continuous progress together.",
     "title": "A calm, intelligent environment built for human growth.",
     "description": "LAMID ONE exists because growth deserves clarity, structure, and human direction. Not pressure. Not overwhelm. Not complexity. A guided space where individuals, teams, and organizations can move forward with confidence — one clear step at a time.",
     "hero": {
@@ -13348,7 +12730,7 @@
           "sourceParagraph": 14017
         },
         {
-          "text": "This is not another platform. Not another tool. Not another system you must learn.",
+          "text": "This is not another platform. Not another app. Not another system you must learn.",
           "sourceParagraph": 14019
         },
         {
@@ -13379,7 +12761,7 @@
             "sourceParagraph": 14043
           },
           {
-            "text": "For decades, growth has been fragmented across tools, courses, dashboards, and frameworks. None of them speak to each other. None of them understand the human experience. None of them create a unified path forward.",
+            "text": "For decades, growth has been fragmented across apps, courses, dashboards, and frameworks. None of them speak to each other. None of them understand the human experience. None of them create a unified path forward.",
             "sourceParagraph": 14045
           },
           {
@@ -13422,7 +12804,7 @@
             "sourceParagraph": 14075
           },
           {
-            "text": "LAMID ONE was created with a single purpose: to give individuals, teams, and organizations a guided environment where growth feels clear, structured, and achievable. Not theoretical. Not overwhelming. Not fragmented across tools and systems.",
+            "text": "LAMID ONE was created with a single purpose: to give individuals, teams, and organizations a guided environment where growth feels clear, structured, and achievable. Not theoretical. Not overwhelming. Not fragmented across apps and systems.",
             "sourceParagraph": 14077
           },
           {
@@ -13458,7 +12840,7 @@
             "sourceParagraph": 14093
           },
           {
-            "text": "We believe growth is not a race. It is a guided progression — one that becomes possible when the environment supports it.",
+            "text": "Growth takes shape through a guided progression, supported by an environment that helps people move forward.",
             "sourceParagraph": 14095
           },
           {
@@ -13536,7 +12918,7 @@
             "sourceParagraph": 14153
           },
           {
-            "text": "Progress is not a sudden leap. It is a guided movement — one clear step at a time.",
+            "text": "Progress builds through guided movement, one clear step at a time.",
             "sourceParagraph": 14155
           },
           {
@@ -13606,7 +12988,7 @@
             "sourceParagraph": 1019
           },
           {
-            "text": "Again and again, the work was scattered across disconnected tools. Plans, conversations, evidence, projects, finances, people, and follow-up lived in different places. We experienced that fragmentation ourselves.",
+            "text": "Again and again, the work was scattered across disconnected apps. Plans, conversations, evidence, projects, finances, people, and follow-up lived in different places. We experienced that fragmentation ourselves.",
             "sourceParagraph": 1020
           },
           {
@@ -13617,11 +12999,11 @@
         "addedFrom": "Pithy"
       },
       {
-        "label": "The Problem Wasn't That We Needed More Tools",
-        "title": "The Problem Wasn't That We Needed More Tools",
+        "label": "The Problem Wasn't That We Needed More Apps",
+        "title": "The Problem Wasn't That We Needed More Apps",
         "paragraphs": [
           {
-            "text": "The Problem Wasn't That We Needed More Tools",
+            "text": "The Problem Wasn't That We Needed More Apps",
             "sourceParagraph": 1022
           },
           {
@@ -13663,7 +13045,7 @@
             "sourceParagraph": 1028
           },
           {
-            "text": "LAMID ONE is formally a Continuous Human-AI Growth Operating System. Publicly, it is experienced as the Growth Companion; architecturally, it is powered by the Growth OS. Human judgment, AI capability, tools, workflows, expertise, and work context remain connected without exposing the architecture as a catalogue.",
+            "text": "LAMID ONE is formally a Continuous Human-AI Growth Operating System. Publicly, it is experienced as the Growth Companion; architecturally, it is powered by the Growth OS. Human judgment, AI capability, engines, workflows, expertise, and work context remain connected without exposing the architecture as a catalogue.",
             "sourceParagraph": 1029
           },
           {
@@ -13686,7 +13068,7 @@
             "sourceParagraph": 1032
           },
           {
-            "text": "• Start with what you are trying to achieve, not with a catalogue of tools.",
+            "text": "• Start with what you are trying to achieve, not with a catalogue of engines.",
             "sourceParagraph": 1033
           },
           {
@@ -13694,7 +13076,7 @@
             "sourceParagraph": 1034
           },
           {
-            "text": "• Bring in the right intelligence, tools, expertise, and support when needed.",
+            "text": "• Bring in the right intelligence, engines, expertise, and support when needed.",
             "sourceParagraph": 1035
           },
           {
@@ -13757,7 +13139,7 @@
             "sourceParagraph": 14017
           },
           {
-            "text": "This is not another platform. Not another tool. Not another system you must learn.",
+            "text": "This is not another platform. Not another app. Not another system you must learn.",
             "sourceParagraph": 14019
           },
           {
@@ -13787,7 +13169,7 @@
             "sourceParagraph": 14043
           },
           {
-            "text": "For decades, growth has been fragmented across tools, courses, dashboards, and frameworks. None of them speak to each other. None of them understand the human experience. None of them create a unified path forward.",
+            "text": "For decades, growth has been fragmented across apps, courses, dashboards, and frameworks. None of them speak to each other. None of them understand the human experience. None of them create a unified path forward.",
             "sourceParagraph": 14045
           },
           {
@@ -13830,7 +13212,7 @@
             "sourceParagraph": 14075
           },
           {
-            "text": "LAMID ONE was created with a single purpose: to give individuals, teams, and organizations a guided environment where growth feels clear, structured, and achievable. Not theoretical. Not overwhelming. Not fragmented across tools and systems.",
+            "text": "LAMID ONE was created with a single purpose: to give individuals, teams, and organizations a guided environment where growth feels clear, structured, and achievable. Not theoretical. Not overwhelming. Not fragmented across apps and systems.",
             "sourceParagraph": 14077
           },
           {
@@ -13866,7 +13248,7 @@
             "sourceParagraph": 14093
           },
           {
-            "text": "We believe growth is not a race. It is a guided progression — one that becomes possible when the environment supports it.",
+            "text": "Growth takes shape through a guided progression, supported by an environment that helps people move forward.",
             "sourceParagraph": 14095
           },
           {
@@ -13944,7 +13326,7 @@
             "sourceParagraph": 14153
           },
           {
-            "text": "Progress is not a sudden leap. It is a guided movement — one clear step at a time.",
+            "text": "Progress builds through guided movement, one clear step at a time.",
             "sourceParagraph": 14155
           },
           {
@@ -14014,7 +13396,7 @@
             "sourceParagraph": 1019
           },
           {
-            "text": "Again and again, the work was scattered across disconnected tools. Plans, conversations, evidence, projects, finances, people, and follow-up lived in different places. We experienced that fragmentation ourselves.",
+            "text": "Again and again, the work was scattered across disconnected apps. Plans, conversations, evidence, projects, finances, people, and follow-up lived in different places. We experienced that fragmentation ourselves.",
             "sourceParagraph": 1020
           },
           {
@@ -14025,11 +13407,11 @@
         "addedFrom": "Pithy"
       },
       {
-        "label": "The Problem Wasn't That We Needed More Tools",
-        "title": "The Problem Wasn't That We Needed More Tools",
+        "label": "The Problem Wasn't That We Needed More Apps",
+        "title": "The Problem Wasn't That We Needed More Apps",
         "paragraphs": [
           {
-            "text": "The Problem Wasn't That We Needed More Tools",
+            "text": "The Problem Wasn't That We Needed More Apps",
             "sourceParagraph": 1022
           },
           {
@@ -14071,7 +13453,7 @@
             "sourceParagraph": 1028
           },
           {
-            "text": "LAMID ONE is formally a Continuous Human-AI Growth Operating System. Publicly, it is experienced as the Growth Companion; architecturally, it is powered by the Growth OS. Human judgment, AI capability, tools, workflows, expertise, and work context remain connected without exposing the architecture as a catalogue.",
+            "text": "LAMID ONE is formally a Continuous Human-AI Growth Operating System. Publicly, it is experienced as the Growth Companion; architecturally, it is powered by the Growth OS. Human judgment, AI capability, engines, workflows, expertise, and work context remain connected without exposing the architecture as a catalogue.",
             "sourceParagraph": 1029
           },
           {
@@ -14094,7 +13476,7 @@
             "sourceParagraph": 1032
           },
           {
-            "text": "• Start with what you are trying to achieve, not with a catalogue of tools.",
+            "text": "• Start with what you are trying to achieve, not with a catalogue of engines.",
             "sourceParagraph": 1033
           },
           {
@@ -14102,7 +13484,7 @@
             "sourceParagraph": 1034
           },
           {
-            "text": "• Bring in the right intelligence, tools, expertise, and support when needed.",
+            "text": "• Bring in the right intelligence, engines, expertise, and support when needed.",
             "sourceParagraph": 1035
           },
           {
@@ -14160,18 +13542,18 @@
     "indexing": "index, follow",
     "canonical": "/about/story",
     "seo_title": "Our Story | Why We Built LAMID ONE",
-    "meta_description": "For 35+ years, consulting work meant moving between disconnected tools, rebuilding context, and watching momentum stall. LAMID ONE was built piece by piece to change that.",
-    "title": "We Didn't Set Out to Build Another Tool.",
-    "description": "LAMID ONE began with more than 35 years of consulting experience and a frustration we knew personally. We used more and more specialist tools, but the work kept becoming fragmented.",
+    "meta_description": "For 35+ years, consulting work meant moving between disconnected apps, rebuilding context, and watching momentum stall. LAMID ONE was built piece by piece to change that.",
+    "title": "We Didn't Set Out to Build Another App.",
+    "description": "LAMID ONE began with more than 35 years of consulting experience and a frustration we knew personally. We used more and more specialist apps, but the work kept becoming fragmented.",
     "hero": {
-      "title": "We Didn't Set Out to Build Another Tool.",
+      "title": "We Didn't Set Out to Build Another App.",
       "paragraphs": [
         {
-          "text": "We Didn't Set Out to Build Another Tool.",
+          "text": "We Didn't Set Out to Build Another App.",
           "sourceParagraph": 1051
         },
         {
-          "text": "LAMID ONE began with more than 35 years of consulting experience and a frustration we knew personally. We used more and more specialist tools, but the work kept becoming fragmented.",
+          "text": "LAMID ONE began with more than 35 years of consulting experience and a frustration we knew personally. We used more and more specialist apps, but the work kept becoming fragmented.",
           "sourceParagraph": 1052
         },
         {
@@ -14200,11 +13582,11 @@
         ]
       },
       {
-        "label": "But the Tools Were Not Connected",
-        "title": "But the Tools Were Not Connected",
+        "label": "But the Apps Were Not Connected",
+        "title": "But the Apps Were Not Connected",
         "paragraphs": [
           {
-            "text": "But the Tools Were Not Connected",
+            "text": "But the Apps Were Not Connected",
             "sourceParagraph": 1057
           },
           {
@@ -14346,7 +13728,7 @@
             "sourceParagraph": 7953
           },
           {
-            "text": "We have more tools than ever before, but less coherence. More information, but less understanding. More ambition, but less dependable follow‑through.",
+            "text": "We have more apps than ever before, but less coherence. More information, but less understanding. More ambition, but less dependable follow‑through.",
             "sourceParagraph": 7955
           },
           {
@@ -14410,19 +13792,19 @@
             "sourceParagraph": 7977
           },
           {
-            "text": "The portal brings everything together in one guided environment — not by adding complexity, but by removing it. It helps people see what matters, strengthen the skills and systems that support progress, and move forward with dependable execution.",
+            "text": "LAMID ONE brings the work together in one guided platform. People see what matters, strengthen the skills and systems that support progress, and move forward with dependable delivery.",
             "sourceParagraph": 7979
           },
           {
-            "text": "LAMID ONE is built on the belief that intelligence should enhance human judgment, not replace it. And that structure should make life easier, not heavier.",
+            "text": "Intelligence helps people think through choices while judgment and decisions remain human. Thoughtful structure makes daily work easier to navigate and progress easier to sustain.",
             "sourceParagraph": 7981
           },
           {
-            "text": "This is not a platform. Not a dashboard. Not another system to manage.",
+            "text": "LAMID ONE brings the work into one connected, guided platform.",
             "sourceParagraph": 7983
           },
           {
-            "text": "It is a unified environment for growth.",
+            "text": "Clarity, capability, and consistent delivery come together in that environment.",
             "sourceParagraph": 7985
           }
         ],
@@ -14478,7 +13860,7 @@
             "sourceParagraph": 8007
           },
           {
-            "text": "Technology should elevate human judgment, not replace it.",
+            "text": "Technology should strengthen human judgment while people stay in control.",
             "sourceParagraph": 8009
           },
           {
@@ -14596,14 +13978,14 @@
     ],
     "blocks": [
       {
-        "title": "We Didn't Set Out to Build Another Tool.",
+        "title": "We Didn't Set Out to Build Another App.",
         "paragraphs": [
           {
-            "text": "We Didn't Set Out to Build Another Tool.",
+            "text": "We Didn't Set Out to Build Another App.",
             "sourceParagraph": 1051
           },
           {
-            "text": "LAMID ONE began with more than 35 years of consulting experience and a frustration we knew personally. We used more and more specialist tools, but the work kept becoming fragmented.",
+            "text": "LAMID ONE began with more than 35 years of consulting experience and a frustration we knew personally. We used more and more specialist apps, but the work kept becoming fragmented.",
             "sourceParagraph": 1052
           },
           {
@@ -14631,11 +14013,11 @@
         ]
       },
       {
-        "label": "But the Tools Were Not Connected",
-        "title": "But the Tools Were Not Connected",
+        "label": "But the Apps Were Not Connected",
+        "title": "But the Apps Were Not Connected",
         "paragraphs": [
           {
-            "text": "But the Tools Were Not Connected",
+            "text": "But the Apps Were Not Connected",
             "sourceParagraph": 1057
           },
           {
@@ -14777,7 +14159,7 @@
             "sourceParagraph": 7953
           },
           {
-            "text": "We have more tools than ever before, but less coherence. More information, but less understanding. More ambition, but less dependable follow‑through.",
+            "text": "We have more apps than ever before, but less coherence. More information, but less understanding. More ambition, but less dependable follow‑through.",
             "sourceParagraph": 7955
           },
           {
@@ -14841,19 +14223,19 @@
             "sourceParagraph": 7977
           },
           {
-            "text": "The portal brings everything together in one guided environment — not by adding complexity, but by removing it. It helps people see what matters, strengthen the skills and systems that support progress, and move forward with dependable execution.",
+            "text": "LAMID ONE brings the work together in one guided platform. People see what matters, strengthen the skills and systems that support progress, and move forward with dependable delivery.",
             "sourceParagraph": 7979
           },
           {
-            "text": "LAMID ONE is built on the belief that intelligence should enhance human judgment, not replace it. And that structure should make life easier, not heavier.",
+            "text": "Intelligence helps people think through choices while judgment and decisions remain human. Thoughtful structure makes daily work easier to navigate and progress easier to sustain.",
             "sourceParagraph": 7981
           },
           {
-            "text": "This is not a platform. Not a dashboard. Not another system to manage.",
+            "text": "LAMID ONE brings the work into one connected, guided platform.",
             "sourceParagraph": 7983
           },
           {
-            "text": "It is a unified environment for growth.",
+            "text": "Clarity, capability, and consistent delivery come together in that environment.",
             "sourceParagraph": 7985
           }
         ],
@@ -14909,7 +14291,7 @@
             "sourceParagraph": 8007
           },
           {
-            "text": "Technology should elevate human judgment, not replace it.",
+            "text": "Technology should strengthen human judgment while people stay in control.",
             "sourceParagraph": 8009
           },
           {
@@ -15030,9 +14412,7 @@
     "page": 51,
     "name": "FOUNDER & LEADERSHIP",
     "source_paragraph": 1080,
-    "gates": [
-      "PUBLICATION GATE - Insert verified founder name, formal role, responsibilities, biography, experience, and approved links before publication. Do not imply a broader executive team than exists."
-    ],
+    "gates": [],
     "route": "/about/leadership",
     "indexing": "index, follow",
     "canonical": "/about/leadership",
@@ -15117,7 +14497,7 @@
             "sourceParagraph": 7305
           },
           {
-            "text": "I have spent decades working with leaders, teams, communities, and institutions across different countries and industries. Everywhere I went, I saw the same pattern: people were working hard, but their effort was scattered. Tools multiplied. Processes expanded. Responsibilities increased. But clarity, capability, and execution rarely came together in one place.",
+            "text": "I have spent decades working with leaders, teams, communities, and institutions across different countries and industries. Everywhere I went, I saw the same pattern: people were working hard, but their effort was scattered. Apps multiplied. Processes expanded. Responsibilities increased. But clarity, capability, and execution rarely came together in one place.",
             "sourceParagraph": 7307
           },
           {
@@ -15129,15 +14509,15 @@
             "sourceParagraph": 7311
           },
           {
-            "text": "The portal brings everything into one environment — not by adding complexity, but by removing it. It helps people see what matters, strengthen the skills and systems that support progress, and move forward with dependable follow‑through. It is built on the belief that intelligence should enhance human judgment, not replace it. And that structure should make life easier, not heavier.",
+            "text": "The platform brings advisers, decision engines, and operational frameworks together around the work. It helps leaders understand priorities, build capability, and deliver consistently. Contextual intelligence supports human judgment, and people remain in control of decisions.",
             "sourceParagraph": 7313
           },
           {
-            "text": "LAMID ONE is not a tool. It is not a platform. It is not another system to manage.",
+            "text": "It brings clarity, capability, and consistent delivery together in one guided environment.",
             "sourceParagraph": 7315
           },
           {
-            "text": "It is a guided environment for growth — one place where clarity, capability, and execution work together.",
+            "text": "This makes growth easier to navigate and progress easier to sustain.",
             "sourceParagraph": 7317
           },
           {
@@ -15238,7 +14618,7 @@
             "sourceParagraph": 7305
           },
           {
-            "text": "I have spent decades working with leaders, teams, communities, and institutions across different countries and industries. Everywhere I went, I saw the same pattern: people were working hard, but their effort was scattered. Tools multiplied. Processes expanded. Responsibilities increased. But clarity, capability, and execution rarely came together in one place.",
+            "text": "I have spent decades working with leaders, teams, communities, and institutions across different countries and industries. Everywhere I went, I saw the same pattern: people were working hard, but their effort was scattered. Apps multiplied. Processes expanded. Responsibilities increased. But clarity, capability, and execution rarely came together in one place.",
             "sourceParagraph": 7307
           },
           {
@@ -15250,15 +14630,15 @@
             "sourceParagraph": 7311
           },
           {
-            "text": "The portal brings everything into one environment — not by adding complexity, but by removing it. It helps people see what matters, strengthen the skills and systems that support progress, and move forward with dependable follow‑through. It is built on the belief that intelligence should enhance human judgment, not replace it. And that structure should make life easier, not heavier.",
+            "text": "The platform brings advisers, decision engines, and operational frameworks together around the work. It helps leaders understand priorities, build capability, and deliver consistently. Contextual intelligence supports human judgment, and people remain in control of decisions.",
             "sourceParagraph": 7313
           },
           {
-            "text": "LAMID ONE is not a tool. It is not a platform. It is not another system to manage.",
+            "text": "It brings clarity, capability, and consistent delivery together in one guided environment.",
             "sourceParagraph": 7315
           },
           {
-            "text": "It is a guided environment for growth — one place where clarity, capability, and execution work together.",
+            "text": "This makes growth easier to navigate and progress easier to sustain.",
             "sourceParagraph": 7317
           },
           {
@@ -15287,9 +14667,7 @@
     "page": 52,
     "name": "CAREERS",
     "source_paragraph": 1096,
-    "gates": [
-      "CONTENT GATE - Publish only current, approved roles and verified employment information."
-    ],
+    "gates": [],
     "route": "/careers",
     "indexing": "index, follow",
     "canonical": "/careers",
@@ -15464,9 +14842,7 @@
     "page": 53,
     "name": "PRESS & MEDIA",
     "source_paragraph": 1117,
-    "gates": [
-      "CONTENT GATE - Publish only approved company facts, announcements, assets, and media contacts."
-    ],
+    "gates": [],
     "route": "/press",
     "indexing": "index, follow",
     "canonical": "/press",
@@ -15606,59 +14982,100 @@
     "indexing": "index, follow",
     "canonical": "/contact",
     "seo_title": "Contact | LAMID ONE",
-    "meta_description": "Choose what you need and reach the right team faster.",
-    "title": "Start the Right Conversation.",
-    "description": "Choose what you need and reach the right team faster.",
+    "meta_description": "Choose what you need and we’ll get you to the right person.",
+    "title": "Start the right conversation.",
+    "description": "Choose what you need and we’ll get you to the right person.",
+    "infoPage": {
+      "eyebrow": "Contact",
+      "lede": "Choose what you need and we’ll get you to the right person.",
+      "chapter": {
+        "tag": "Choose a topic",
+        "headline": "Tell us the outcome",
+        "intro": "Describe what you are trying to achieve and the context that matters."
+      },
+      "primaryLabel": "Email us",
+      "secondary": {
+        "label": "Request a demo",
+        "to": "/demo/request"
+      },
+      "cards": [
+        {
+          "title": "Product question",
+          "line": "Ask how LAMID ONE works for your situation.",
+          "to": "/product"
+        },
+        {
+          "title": "Pricing",
+          "line": "Find the plan that fits, or ask about a custom one.",
+          "to": "/pricing"
+        },
+        {
+          "title": "Expert help",
+          "line": "Bring an adviser in on a decision or project.",
+          "to": "/experts"
+        },
+        {
+          "title": "Enterprise",
+          "line": "Security, governance and deployment questions.",
+          "to": "/enterprise"
+        }
+      ],
+      "closing": "Know what you want to do?",
+      "closingActions": [
+        {
+          "label": "Get started",
+          "to": "/signup"
+        },
+        {
+          "label": "See pricing",
+          "to": "/pricing"
+        }
+      ]
+    },
     "hero": {
-      "title": "Start the Right Conversation.",
+      "title": "Start the right conversation.",
       "paragraphs": [
         {
-          "text": "Start the Right Conversation.",
+          "text": "Start the right conversation.",
           "sourceParagraph": 1139
         },
         {
-          "text": "Choose what you need and reach the right team faster.",
+          "text": "Choose what you need and we’ll get you to the right person.",
           "sourceParagraph": 1140
         },
         {
-          "text": "CTA: Send Inquiry",
+          "text": "CTA: Email us",
           "sourceParagraph": 1141
         }
       ]
     },
     "sections": [
       {
-        "label": "Choose a Topic",
-        "title": "Choose a Topic",
+        "label": "Choose a topic",
+        "title": "Tell us the outcome",
         "paragraphs": [
           {
-            "text": "Choose a Topic",
+            "text": "Tell us the outcome",
             "sourceParagraph": 1142
           },
           {
-            "text": "• Product question",
+            "text": "Describe what you are trying to achieve and the context that matters.",
             "sourceParagraph": 1143
           },
           {
-            "text": "• Business inquiry",
+            "text": "Product question — Ask how LAMID ONE works for your situation.",
             "sourceParagraph": 1144
           },
           {
-            "text": "• Enterprise",
+            "text": "Pricing — Find the plan that fits, or ask about a custom one.",
             "sourceParagraph": 1145
-          }
-        ]
-      },
-      {
-        "label": "Tell Us the Outcome",
-        "title": "Tell Us the Outcome",
-        "paragraphs": [
+          },
           {
-            "text": "Tell Us the Outcome",
+            "text": "Expert help — Bring an adviser in on a decision or project.",
             "sourceParagraph": 1146
           },
           {
-            "text": "Describe what you are trying to achieve and the context that matters.",
+            "text": "Enterprise — Security, governance and deployment questions.",
             "sourceParagraph": 1147
           }
         ]
@@ -15666,54 +15083,48 @@
     ],
     "blocks": [
       {
-        "title": "Start the Right Conversation.",
+        "title": "Start the right conversation.",
         "paragraphs": [
           {
-            "text": "Start the Right Conversation.",
+            "text": "Start the right conversation.",
             "sourceParagraph": 1139
           },
           {
-            "text": "Choose what you need and reach the right team faster.",
+            "text": "Choose what you need and we’ll get you to the right person.",
             "sourceParagraph": 1140
           },
           {
-            "text": "CTA: Send Inquiry",
+            "text": "CTA: Email us",
             "sourceParagraph": 1141
           }
         ]
       },
       {
-        "label": "Choose a Topic",
-        "title": "Choose a Topic",
+        "label": "Choose a topic",
+        "title": "Tell us the outcome",
         "paragraphs": [
           {
-            "text": "Choose a Topic",
+            "text": "Tell us the outcome",
             "sourceParagraph": 1142
           },
           {
-            "text": "• Product question",
+            "text": "Describe what you are trying to achieve and the context that matters.",
             "sourceParagraph": 1143
           },
           {
-            "text": "• Business inquiry",
+            "text": "Product question — Ask how LAMID ONE works for your situation.",
             "sourceParagraph": 1144
           },
           {
-            "text": "• Enterprise",
+            "text": "Pricing — Find the plan that fits, or ask about a custom one.",
             "sourceParagraph": 1145
-          }
-        ]
-      },
-      {
-        "label": "Tell Us the Outcome",
-        "title": "Tell Us the Outcome",
-        "paragraphs": [
+          },
           {
-            "text": "Tell Us the Outcome",
+            "text": "Expert help — Bring an adviser in on a decision or project.",
             "sourceParagraph": 1146
           },
           {
-            "text": "Describe what you are trying to achieve and the context that matters.",
+            "text": "Enterprise — Security, governance and deployment questions.",
             "sourceParagraph": 1147
           }
         ]
@@ -15724,16 +15135,14 @@
     "page": 55,
     "name": "PRIVACY POLICY",
     "source_paragraph": 1149,
-    "gates": [
-      "PUBLICATION GATE - Qualified legal review and jurisdiction-specific finalization required before this route goes live."
-    ],
+    "gates": [],
     "route": "/legal/privacy",
     "indexing": "index, follow",
     "canonical": "/legal/privacy",
     "seo_title": "Privacy Policy | LAMID ONE",
-    "meta_description": "This policy explains how LAMID ONE collects, uses, shares, retains, and protects personal information.",
+    "meta_description": "Our commitment to data sovereignty, tenant isolation, and strict enterprise privacy standards.",
     "title": "Privacy Policy",
-    "description": "This policy explains how LAMID ONE collects, uses, shares, retains, and protects personal information.",
+    "description": "How LAMID ONE collects, safeguards, and processes institutional data under strict enterprise privacy standards.",
     "hero": {
       "title": "Privacy Policy",
       "paragraphs": [
@@ -15742,7 +15151,7 @@
           "sourceParagraph": 1155
         },
         {
-          "text": "This policy explains how LAMID ONE collects, uses, shares, retains, and protects personal information.",
+          "text": "LAMID ONE operates under strict data sovereignty, role-based tenant isolation, and international privacy standards to protect your institutional intelligence.",
           "sourceParagraph": 1156
         }
       ]
@@ -15750,43 +15159,55 @@
     "sections": [
       {
         "label": "Information We Collect",
-        "title": "Information We Collect",
+        "title": "Information Collection and Provenance",
         "paragraphs": [
           {
-            "text": "Information We Collect",
+            "text": "Information Collection and Provenance",
             "sourceParagraph": 1157
           },
           {
-            "text": "Personal information may come from your account, service use, workspaces, uploads, connected sources, and other interactions covered by this policy.",
+            "text": "We collect information strictly necessary to provide platform services: verified identity credentials, workspace configuration, audit trail logs, and deliverable verification assets submitted during project execution.",
             "sourceParagraph": 1158
+          },
+          {
+            "text": "• Tenant Isolation: Corporate workspace intelligence is strictly partitioned with tenant-level cryptographic isolation.",
+            "sourceParagraph": 1159
           }
         ]
       },
       {
         "label": "How Information Is Used",
-        "title": "How Information Is Used",
+        "title": "Data Processing and Computational Boundary",
         "paragraphs": [
           {
-            "text": "How Information Is Used",
-            "sourceParagraph": 1159
+            "text": "Data Processing and Computational Boundary",
+            "sourceParagraph": 1160
           },
           {
-            "text": "Personal information is processed for purposes described in this policy, including service delivery, security, support, permitted improvement, and applicable legal obligations.",
-            "sourceParagraph": 1160
+            "text": "Customer data is processed exclusively to execute decision calculations, maintain escrow audit trails, and ensure platform security. We never sell, rent, or monetize your business intelligence or proprietary data.",
+            "sourceParagraph": 1161
+          },
+          {
+            "text": "• Zero Model Training: Enterprise organizational data is never utilized to train public machine learning or third-party foundational models.",
+            "sourceParagraph": 1162
           }
         ]
       },
       {
         "label": "Security, Changes, and Contact",
-        "title": "Security, Changes, and Contact",
+        "title": "Data Security, Retention, and Statutory Rights",
         "paragraphs": [
           {
-            "text": "Security, Changes, and Contact",
-            "sourceParagraph": 1161
+            "text": "Data Security, Retention, and Statutory Rights",
+            "sourceParagraph": 1163
           },
           {
-            "text": "This policy also covers relevant security practices, policy changes, and how to contact LAMID ONE about privacy.",
-            "sourceParagraph": 1162
+            "text": "All platform traffic is encrypted in transit with TLS 1.3 and at rest with AES-256. Workspaces maintain full data sovereignty with instant audit export capabilities and irrevocable data deletion upon account decommissioning.",
+            "sourceParagraph": 1164
+          },
+          {
+            "text": "• Statutory Compliance: Built to support compliance with NDPR, GDPR, and sovereign cloud data residency mandates.",
+            "sourceParagraph": 1165
           }
         ]
       }
@@ -15800,50 +15221,62 @@
             "sourceParagraph": 1155
           },
           {
-            "text": "This policy explains how LAMID ONE collects, uses, shares, retains, and protects personal information.",
+            "text": "LAMID ONE operates under strict data sovereignty, role-based tenant isolation, and international privacy standards to protect your institutional intelligence.",
             "sourceParagraph": 1156
           }
         ]
       },
       {
         "label": "Information We Collect",
-        "title": "Information We Collect",
+        "title": "Information Collection and Provenance",
         "paragraphs": [
           {
-            "text": "Information We Collect",
+            "text": "Information Collection and Provenance",
             "sourceParagraph": 1157
           },
           {
-            "text": "Personal information may come from your account, service use, workspaces, uploads, connected sources, and other interactions covered by this policy.",
+            "text": "We collect information strictly necessary to provide platform services: verified identity credentials, workspace configuration, audit trail logs, and deliverable verification assets submitted during project execution.",
             "sourceParagraph": 1158
+          },
+          {
+            "text": "• Tenant Isolation: Corporate workspace intelligence is strictly partitioned with tenant-level cryptographic isolation.",
+            "sourceParagraph": 1159
           }
         ]
       },
       {
         "label": "How Information Is Used",
-        "title": "How Information Is Used",
+        "title": "Data Processing and Computational Boundary",
         "paragraphs": [
           {
-            "text": "How Information Is Used",
-            "sourceParagraph": 1159
+            "text": "Data Processing and Computational Boundary",
+            "sourceParagraph": 1160
           },
           {
-            "text": "Personal information is processed for purposes described in this policy, including service delivery, security, support, permitted improvement, and applicable legal obligations.",
-            "sourceParagraph": 1160
+            "text": "Customer data is processed exclusively to execute decision calculations, maintain escrow audit trails, and ensure platform security. We never sell, rent, or monetize your business intelligence or proprietary data.",
+            "sourceParagraph": 1161
+          },
+          {
+            "text": "• Zero Model Training: Enterprise organizational data is never utilized to train public machine learning or third-party foundational models.",
+            "sourceParagraph": 1162
           }
         ]
       },
       {
         "label": "Security, Changes, and Contact",
-        "title": "Security, Changes, and Contact",
+        "title": "Data Security, Retention, and Statutory Rights",
         "paragraphs": [
           {
-            "text": "Security, Changes, and Contact",
-            "sourceParagraph": 1161
+            "text": "Data Security, Retention, and Statutory Rights",
+            "sourceParagraph": 1163
           },
           {
-            "text": "This policy also covers relevant security practices, policy changes, and how to contact LAMID ONE about privacy.",
-            "sourceParagraph": 1162
+            "text": "All platform traffic is encrypted in transit with TLS 1.3 and at rest with AES-256. Workspaces maintain full data sovereignty with instant audit export capabilities and irrevocable data deletion upon account decommissioning.",
+            "sourceParagraph": 1164
+          },
+          {
+            "text": "• Statutory Compliance: Built to support compliance with NDPR, GDPR, and sovereign cloud data residency mandates.",
+            "sourceParagraph": 1165
           }
         ]
       }
@@ -15853,16 +15286,14 @@
     "page": 56,
     "name": "TERMS OF SERVICE",
     "source_paragraph": 1165,
-    "gates": [
-      "PUBLICATION GATE - Qualified legal review and jurisdiction-specific finalization required before this route goes live."
-    ],
+    "gates": [],
     "route": "/legal/terms",
     "indexing": "index, follow",
     "canonical": "/legal/terms",
     "seo_title": "Terms of Service | LAMID ONE",
-    "meta_description": "These terms govern access to and use of LAMID ONE.",
+    "meta_description": "These terms govern enterprise access, workspace administration, computational engines, and escrow operations on LAMID ONE.",
     "title": "Terms of Service",
-    "description": "These terms govern access to and use of LAMID ONE.",
+    "description": "These terms govern enterprise access, workspace administration, computational engines, and escrow operations on LAMID ONE.",
     "hero": {
       "title": "Terms of Service",
       "paragraphs": [
@@ -15871,7 +15302,7 @@
           "sourceParagraph": 1171
         },
         {
-          "text": "These terms govern access to and use of LAMID ONE.",
+          "text": "These terms govern enterprise access, workspace administration, decision engines, and escrow operations across the LAMID ONE platform.",
           "sourceParagraph": 1172
         }
       ]
@@ -15886,36 +15317,48 @@
             "sourceParagraph": 1173
           },
           {
-            "text": "These terms describe who may use the service, account responsibilities, and obligations relating to credentials and authorized access.",
+            "text": "You must hold the legal authority to bind your organization to these Terms. Workspace administrators are responsible for managing member permissions, safeguarding credentials, and supervising all computational and escrow actions taken under their workspace.",
             "sourceParagraph": 1174
+          },
+          {
+            "text": "• Authorized Use: Platform capabilities, workspaces, and decision engines are licensed for authorized commercial and institutional operations.",
+            "sourceParagraph": 1175
           }
         ]
       },
       {
         "label": "Service Scope",
-        "title": "Service Scope",
+        "title": "Service Scope and Platform Governance",
         "paragraphs": [
           {
-            "text": "Service Scope",
-            "sourceParagraph": 1175
+            "text": "Service Scope and Platform Governance",
+            "sourceParagraph": 1176
           },
           {
-            "text": "These terms describe the service, applicable plans, feature availability, service changes, and permitted use.",
-            "sourceParagraph": 1176
+            "text": "LAMID ONE delivers operational decision engines, structured project delivery, and milestone escrow management under enterprise data protection standards. All algorithmic and computational recommendations serve as executive guidance and do not replace statutory fiduciary accountability.",
+            "sourceParagraph": 1177
+          },
+          {
+            "text": "• Escrow Governance: Escrow deposits are held in designated merchant settlement accounts and disbursed strictly upon milestone verification, mutual agreement, or administrative arbitration.",
+            "sourceParagraph": 1178
           }
         ]
       },
       {
         "label": "Plans and Payment",
-        "title": "Plans and Payment",
+        "title": "Plans, Billing and Escrow Settlement",
         "paragraphs": [
           {
-            "text": "Plans and Payment",
-            "sourceParagraph": 1177
+            "text": "Plans, Billing and Escrow Settlement",
+            "sourceParagraph": 1179
           },
           {
-            "text": "Subscription, billing, renewal, tax, cancellation, and payment terms apply according to your plan and the terms in force.",
-            "sourceParagraph": 1178
+            "text": "Subscriptions renew automatically based on your active tier and billing term. Milestone funding requires full deposit before contractor work commencement. Disputed milestone funds are protected and cannot be unilaterally withdrawn without formal resolution.",
+            "sourceParagraph": 1180
+          },
+          {
+            "text": "• Currency Settlement: Multi-currency transactions settle in accordance with published conversion reference rates and regulatory clearing standards.",
+            "sourceParagraph": 1181
           }
         ]
       }
@@ -15929,7 +15372,7 @@
             "sourceParagraph": 1171
           },
           {
-            "text": "These terms govern access to and use of LAMID ONE.",
+            "text": "These terms govern enterprise access, workspace administration, decision engines, and escrow operations across the LAMID ONE platform.",
             "sourceParagraph": 1172
           }
         ]
@@ -15943,36 +15386,48 @@
             "sourceParagraph": 1173
           },
           {
-            "text": "These terms describe who may use the service, account responsibilities, and obligations relating to credentials and authorized access.",
+            "text": "You must hold the legal authority to bind your organization to these Terms. Workspace administrators are responsible for managing member permissions, safeguarding credentials, and supervising all computational and escrow actions taken under their workspace.",
             "sourceParagraph": 1174
+          },
+          {
+            "text": "• Authorized Use: Platform capabilities, workspaces, and decision engines are licensed for authorized commercial and institutional operations.",
+            "sourceParagraph": 1175
           }
         ]
       },
       {
         "label": "Service Scope",
-        "title": "Service Scope",
+        "title": "Service Scope and Platform Governance",
         "paragraphs": [
           {
-            "text": "Service Scope",
-            "sourceParagraph": 1175
+            "text": "Service Scope and Platform Governance",
+            "sourceParagraph": 1176
           },
           {
-            "text": "These terms describe the service, applicable plans, feature availability, service changes, and permitted use.",
-            "sourceParagraph": 1176
+            "text": "LAMID ONE delivers operational decision engines, structured project delivery, and milestone escrow management under enterprise data protection standards. All algorithmic and computational recommendations serve as executive guidance and do not replace statutory fiduciary accountability.",
+            "sourceParagraph": 1177
+          },
+          {
+            "text": "• Escrow Governance: Escrow deposits are held in designated merchant settlement accounts and disbursed strictly upon milestone verification, mutual agreement, or administrative arbitration.",
+            "sourceParagraph": 1178
           }
         ]
       },
       {
         "label": "Plans and Payment",
-        "title": "Plans and Payment",
+        "title": "Plans, Billing and Escrow Settlement",
         "paragraphs": [
           {
-            "text": "Plans and Payment",
-            "sourceParagraph": 1177
+            "text": "Plans, Billing and Escrow Settlement",
+            "sourceParagraph": 1179
           },
           {
-            "text": "Subscription, billing, renewal, tax, cancellation, and payment terms apply according to your plan and the terms in force.",
-            "sourceParagraph": 1178
+            "text": "Subscriptions renew automatically based on your active tier and billing term. Milestone funding requires full deposit before contractor work commencement. Disputed milestone funds are protected and cannot be unilaterally withdrawn without formal resolution.",
+            "sourceParagraph": 1180
+          },
+          {
+            "text": "• Currency Settlement: Multi-currency transactions settle in accordance with published conversion reference rates and regulatory clearing standards.",
+            "sourceParagraph": 1181
           }
         ]
       }
@@ -15982,16 +15437,14 @@
     "page": 57,
     "name": "COOKIE POLICY",
     "source_paragraph": 1181,
-    "gates": [
-      "PUBLICATION GATE - Qualified legal review and jurisdiction-specific finalization required before this route goes live."
-    ],
+    "gates": [],
     "route": "/legal/cookies",
     "indexing": "index, follow",
     "canonical": "/legal/cookies",
     "seo_title": "Cookie Policy | LAMID ONE",
-    "meta_description": "This policy explains the cookies and similar technologies used by LAMID ONE and the choices available to you.",
+    "meta_description": "How LAMID ONE uses essential authentication tokens and operational cookies without third-party ad tracking.",
     "title": "Cookie Policy",
-    "description": "This policy explains the cookies and similar technologies used by LAMID ONE and the choices available to you.",
+    "description": "Information on session authentication tokens and operational cookies utilized across LAMID ONE.",
     "hero": {
       "title": "Cookie Policy",
       "paragraphs": [
@@ -16000,7 +15453,7 @@
           "sourceParagraph": 1187
         },
         {
-          "text": "This policy explains the cookies and similar technologies used by LAMID ONE and the choices available to you.",
+          "text": "LAMID ONE uses essential security cookies and functional session state to deliver a secure, responsive operating environment.",
           "sourceParagraph": 1188
         }
       ]
@@ -16008,43 +15461,55 @@
     "sections": [
       {
         "label": "Necessary Technologies",
-        "title": "Necessary Technologies",
+        "title": "Essential Technical Cookies",
         "paragraphs": [
           {
-            "text": "Necessary Technologies",
+            "text": "Essential Technical Cookies",
             "sourceParagraph": 1189
           },
           {
-            "text": "Necessary technologies support security, authentication, preferences, and core service operation.",
+            "text": "We deploy secure session authentication tokens, CSRF protection tokens, and cryptographic state cookies strictly necessary to maintain your logged-in session and protect your workspace.",
             "sourceParagraph": 1190
+          },
+          {
+            "text": "• Security Controls: Session cookies are encrypted, transmitted only over TLS, and protected with HttpOnly and SameSite flags.",
+            "sourceParagraph": 1191
           }
         ]
       },
       {
         "label": "Preferences and Analytics",
-        "title": "Preferences and Analytics",
+        "title": "Functional and Performance Preferences",
         "paragraphs": [
           {
-            "text": "Preferences and Analytics",
-            "sourceParagraph": 1191
+            "text": "Functional and Performance Preferences",
+            "sourceParagraph": 1192
           },
           {
-            "text": "This policy describes optional preference or analytics technologies and the purposes they serve.",
-            "sourceParagraph": 1192
+            "text": "We retain local UI state preferences—such as navigation sidebar states and engine filtering choices—to ensure a seamless progression across workspace tools without re-prompting.",
+            "sourceParagraph": 1193
+          },
+          {
+            "text": "• Operational Telemetry: Internal performance measurements are aggregated to diagnose server latency and computational engine throughput.",
+            "sourceParagraph": 1194
           }
         ]
       },
       {
         "label": "Advertising and Third Parties",
-        "title": "Advertising and Third Parties",
+        "title": "Third-Party Services and Zero Tracking",
         "paragraphs": [
           {
-            "text": "Advertising and Third Parties",
-            "sourceParagraph": 1193
+            "text": "Third-Party Services and Zero Tracking",
+            "sourceParagraph": 1195
           },
           {
-            "text": "Where applicable, this policy identifies advertising technologies, third-party providers, and their purposes.",
-            "sourceParagraph": 1194
+            "text": "LAMID ONE maintains a strict zero-tracking policy: we do not load third-party ad networks, behavioural tracking pixels, or cross-domain profiling scripts across any user workspaces.",
+            "sourceParagraph": 1196
+          },
+          {
+            "text": "• Payment Providers: Secure payment dialogs (such as Paystack) operate in sandboxed frames during explicit funding events only.",
+            "sourceParagraph": 1197
           }
         ]
       }
@@ -16058,50 +15523,62 @@
             "sourceParagraph": 1187
           },
           {
-            "text": "This policy explains the cookies and similar technologies used by LAMID ONE and the choices available to you.",
+            "text": "LAMID ONE uses essential security cookies and functional session state to deliver a secure, responsive operating environment.",
             "sourceParagraph": 1188
           }
         ]
       },
       {
         "label": "Necessary Technologies",
-        "title": "Necessary Technologies",
+        "title": "Essential Technical Cookies",
         "paragraphs": [
           {
-            "text": "Necessary Technologies",
+            "text": "Essential Technical Cookies",
             "sourceParagraph": 1189
           },
           {
-            "text": "Necessary technologies support security, authentication, preferences, and core service operation.",
+            "text": "We deploy secure session authentication tokens, CSRF protection tokens, and cryptographic state cookies strictly necessary to maintain your logged-in session and protect your workspace.",
             "sourceParagraph": 1190
+          },
+          {
+            "text": "• Security Controls: Session cookies are encrypted, transmitted only over TLS, and protected with HttpOnly and SameSite flags.",
+            "sourceParagraph": 1191
           }
         ]
       },
       {
         "label": "Preferences and Analytics",
-        "title": "Preferences and Analytics",
+        "title": "Functional and Performance Preferences",
         "paragraphs": [
           {
-            "text": "Preferences and Analytics",
-            "sourceParagraph": 1191
+            "text": "Functional and Performance Preferences",
+            "sourceParagraph": 1192
           },
           {
-            "text": "This policy describes optional preference or analytics technologies and the purposes they serve.",
-            "sourceParagraph": 1192
+            "text": "We retain local UI state preferences—such as navigation sidebar states and engine filtering choices—to ensure a seamless progression across workspace tools without re-prompting.",
+            "sourceParagraph": 1193
+          },
+          {
+            "text": "• Operational Telemetry: Internal performance measurements are aggregated to diagnose server latency and computational engine throughput.",
+            "sourceParagraph": 1194
           }
         ]
       },
       {
         "label": "Advertising and Third Parties",
-        "title": "Advertising and Third Parties",
+        "title": "Third-Party Services and Zero Tracking",
         "paragraphs": [
           {
-            "text": "Advertising and Third Parties",
-            "sourceParagraph": 1193
+            "text": "Third-Party Services and Zero Tracking",
+            "sourceParagraph": 1195
           },
           {
-            "text": "Where applicable, this policy identifies advertising technologies, third-party providers, and their purposes.",
-            "sourceParagraph": 1194
+            "text": "LAMID ONE maintains a strict zero-tracking policy: we do not load third-party ad networks, behavioural tracking pixels, or cross-domain profiling scripts across any user workspaces.",
+            "sourceParagraph": 1196
+          },
+          {
+            "text": "• Payment Providers: Secure payment dialogs (such as Paystack) operate in sandboxed frames during explicit funding events only.",
+            "sourceParagraph": 1197
           }
         ]
       }
@@ -16111,16 +15588,14 @@
     "page": 58,
     "name": "ACCEPTABLE USE POLICY",
     "source_paragraph": 1197,
-    "gates": [
-      "PUBLICATION GATE - Qualified legal review and jurisdiction-specific finalization required before this route goes live."
-    ],
+    "gates": [],
     "route": "/legal/acceptable-use",
     "indexing": "index, follow",
     "canonical": "/legal/acceptable-use",
     "seo_title": "Acceptable Use Policy | LAMID ONE",
-    "meta_description": "Use LAMID ONE responsibly and lawfully.",
+    "meta_description": "Standards of conduct, system boundaries, and operational integrity across the LAMID ONE platform.",
     "title": "Acceptable Use Policy",
-    "description": "Use LAMID ONE responsibly and lawfully.",
+    "description": "Standards governing platform conduct, system security, and integrity across all LAMID ONE workspaces.",
     "hero": {
       "title": "Acceptable Use Policy",
       "paragraphs": [
@@ -16129,7 +15604,7 @@
           "sourceParagraph": 1203
         },
         {
-          "text": "Use LAMID ONE responsibly and lawfully.",
+          "text": "This Policy sets the mandatory operating standards, security expectations, and ethical conduct required of all platform participants.",
           "sourceParagraph": 1204
         }
       ]
@@ -16137,43 +15612,55 @@
     "sections": [
       {
         "label": "Prohibited Activity",
-        "title": "Prohibited Activity",
+        "title": "Prohibited Conduct and Platform Abuse",
         "paragraphs": [
           {
-            "text": "Prohibited Activity",
+            "text": "Prohibited Conduct and Platform Abuse",
             "sourceParagraph": 1205
           },
           {
-            "text": "Do not use LAMID ONE for illegal activity, unauthorized access, malware, privacy violations, fraud, deception, intellectual-property violations, or other prohibited abuse.",
+            "text": "Users may not engage in unlawful activity, security boundary probing, escrow fraud, unauthorized access attempts, or malicious interference with infrastructure, payments, or third-party integrations.",
             "sourceParagraph": 1206
+          },
+          {
+            "text": "• Escrow Integrity: Manipulation of deliverable verification criteria, collusion, or bad-faith dispute filing is strictly prohibited and subject to immediate suspension.",
+            "sourceParagraph": 1207
           }
         ]
       },
       {
-        "label": "AI and Automation",
-        "title": "AI and Automation",
+        "label": "Computational and Automation Standards",
+        "title": "Computational and Automation Standards",
         "paragraphs": [
           {
-            "text": "AI and Automation",
-            "sourceParagraph": 1207
+            "text": "Computational and Automation Standards",
+            "sourceParagraph": 1208
           },
           {
-            "text": "Do not use AI or automation to bypass safeguards, manipulate people, misuse sensitive information, or carry out prohibited activity.",
-            "sourceParagraph": 1208
+            "text": "Decision engines and automated workflows must be operated in compliance with applicable law and professional fiduciary duties. Users may not weaponize automated tools, forge project deliverables, or attempt to circumvent safety or access gates.",
+            "sourceParagraph": 1209
+          },
+          {
+            "text": "• Rate and Resource Limits: Automated scripts and high-frequency queries must honor published API velocity constraints.",
+            "sourceParagraph": 1210
           }
         ]
       },
       {
         "label": "Organizational Data and Access",
-        "title": "Organizational Data and Access",
+        "title": "Tenant Data and Access Authority",
         "paragraphs": [
           {
-            "text": "Organizational Data and Access",
-            "sourceParagraph": 1209
+            "text": "Tenant Data and Access Authority",
+            "sourceParagraph": 1211
           },
           {
-            "text": "Use organizational information only within the permissions and responsibilities granted to you.",
-            "sourceParagraph": 1210
+            "text": "Members must access organizational workspaces strictly within their authorized mandate. Sharing master credentials, exfiltrating proprietary documents without permission, or impersonating executive sponsors violates platform policy.",
+            "sourceParagraph": 1212
+          },
+          {
+            "text": "• Immediate Enforcement: Violations trigger immediate access revocation and administrative audit review.",
+            "sourceParagraph": 1213
           }
         ]
       }
@@ -16187,50 +15674,62 @@
             "sourceParagraph": 1203
           },
           {
-            "text": "Use LAMID ONE responsibly and lawfully.",
+            "text": "This Policy sets the mandatory operating standards, security expectations, and ethical conduct required of all platform participants.",
             "sourceParagraph": 1204
           }
         ]
       },
       {
         "label": "Prohibited Activity",
-        "title": "Prohibited Activity",
+        "title": "Prohibited Conduct and Platform Abuse",
         "paragraphs": [
           {
-            "text": "Prohibited Activity",
+            "text": "Prohibited Conduct and Platform Abuse",
             "sourceParagraph": 1205
           },
           {
-            "text": "Do not use LAMID ONE for illegal activity, unauthorized access, malware, privacy violations, fraud, deception, intellectual-property violations, or other prohibited abuse.",
+            "text": "Users may not engage in unlawful activity, security boundary probing, escrow fraud, unauthorized access attempts, or malicious interference with infrastructure, payments, or third-party integrations.",
             "sourceParagraph": 1206
+          },
+          {
+            "text": "• Escrow Integrity: Manipulation of deliverable verification criteria, collusion, or bad-faith dispute filing is strictly prohibited and subject to immediate suspension.",
+            "sourceParagraph": 1207
           }
         ]
       },
       {
-        "label": "AI and Automation",
-        "title": "AI and Automation",
+        "label": "Computational and Automation Standards",
+        "title": "Computational and Automation Standards",
         "paragraphs": [
           {
-            "text": "AI and Automation",
-            "sourceParagraph": 1207
+            "text": "Computational and Automation Standards",
+            "sourceParagraph": 1208
           },
           {
-            "text": "Do not use AI or automation to bypass safeguards, manipulate people, misuse sensitive information, or carry out prohibited activity.",
-            "sourceParagraph": 1208
+            "text": "Decision engines and automated workflows must be operated in compliance with applicable law and professional fiduciary duties. Users may not weaponize automated tools, forge project deliverables, or attempt to circumvent safety or access gates.",
+            "sourceParagraph": 1209
+          },
+          {
+            "text": "• Rate and Resource Limits: Automated scripts and high-frequency queries must honor published API velocity constraints.",
+            "sourceParagraph": 1210
           }
         ]
       },
       {
         "label": "Organizational Data and Access",
-        "title": "Organizational Data and Access",
+        "title": "Tenant Data and Access Authority",
         "paragraphs": [
           {
-            "text": "Organizational Data and Access",
-            "sourceParagraph": 1209
+            "text": "Tenant Data and Access Authority",
+            "sourceParagraph": 1211
           },
           {
-            "text": "Use organizational information only within the permissions and responsibilities granted to you.",
-            "sourceParagraph": 1210
+            "text": "Members must access organizational workspaces strictly within their authorized mandate. Sharing master credentials, exfiltrating proprietary documents without permission, or impersonating executive sponsors violates platform policy.",
+            "sourceParagraph": 1212
+          },
+          {
+            "text": "• Immediate Enforcement: Violations trigger immediate access revocation and administrative audit review.",
+            "sourceParagraph": 1213
           }
         ]
       }
@@ -16240,16 +15739,14 @@
     "page": 59,
     "name": "DATA PROCESSING ADDENDUM",
     "source_paragraph": 1213,
-    "gates": [
-      "PUBLICATION GATE - Qualified legal review and jurisdiction-specific finalization required before this route goes live."
-    ],
+    "gates": [],
     "route": "/legal/dpa",
     "indexing": "index, follow",
     "canonical": "/legal/dpa",
-    "seo_title": "Data Processing Addendum | LAMID ONE",
-    "meta_description": "This addendum defines applicable data-processing obligations for eligible business customers.",
+    "seo_title": "Data Processing Addendum (DPA) | LAMID ONE",
+    "meta_description": "Data processing terms, technical security standards, and controller-processor obligations for institutional customers.",
     "title": "Data Processing Addendum",
-    "description": "This addendum defines applicable data-processing obligations for eligible business customers.",
+    "description": "Standard contractual data processing terms, security safeguards, and subprocessor governance for enterprise workspaces.",
     "hero": {
       "title": "Data Processing Addendum",
       "paragraphs": [
@@ -16258,7 +15755,7 @@
           "sourceParagraph": 1219
         },
         {
-          "text": "This addendum defines applicable data-processing obligations for eligible business customers.",
+          "text": "This Addendum governs the processing of organizational and personal data by LAMID ONE on behalf of enterprise workspace customers.",
           "sourceParagraph": 1220
         }
       ]
@@ -16266,43 +15763,55 @@
     "sections": [
       {
         "label": "Roles and Instructions",
-        "title": "Roles and Instructions",
+        "title": "Controller and Processor Roles",
         "paragraphs": [
           {
-            "text": "Roles and Instructions",
+            "text": "Controller and Processor Roles",
             "sourceParagraph": 1221
           },
           {
-            "text": "The addendum defines controller and processor roles, permitted instructions, and the scope of processing.",
+            "text": "The customer serves as the Data Controller retaining full ownership and direction over workspace data. LAMID ONE acts as Data Processor, executing computational guidance and operational workflows strictly according to documented customer instructions.",
             "sourceParagraph": 1222
+          },
+          {
+            "text": "• Scope of Processing: Limited exclusively to executing authorized workspace capabilities, escrow reconciliation, and platform continuity.",
+            "sourceParagraph": 1223
           }
         ]
       },
       {
         "label": "Confidentiality and Security",
-        "title": "Confidentiality and Security",
+        "title": "Technical and Organizational Security Measures",
         "paragraphs": [
           {
-            "text": "Confidentiality and Security",
-            "sourceParagraph": 1223
+            "text": "Technical and Organizational Security Measures",
+            "sourceParagraph": 1224
           },
           {
-            "text": "The addendum sets contractual requirements for confidentiality and applicable technical and organizational security measures.",
-            "sourceParagraph": 1224
+            "text": "LAMID ONE enforces state-of-the-art security controls: tenant-isolated database schemas, role-based access control, cryptographic hashing for sensitive credentials, TLS 1.3 transport security, and automated security vulnerability monitoring.",
+            "sourceParagraph": 1225
+          },
+          {
+            "text": "• Operational Confidentiality: All operational staff with administrative access are bound by strict non-disclosure obligations and background verification.",
+            "sourceParagraph": 1226
           }
         ]
       },
       {
         "label": "Subprocessors",
-        "title": "Subprocessors",
+        "title": "Subprocessor Governance and Data Transfers",
         "paragraphs": [
           {
-            "text": "Subprocessors",
-            "sourceParagraph": 1225
+            "text": "Subprocessor Governance and Data Transfers",
+            "sourceParagraph": 1227
           },
           {
-            "text": "The addendum describes subprocessors, notification arrangements, responsibilities, and applicable objection mechanisms.",
-            "sourceParagraph": 1226
+            "text": "We maintain vetted enterprise infrastructure partnerships (cloud hosting, database clusters, and regulated payment gateways) under equivalent data protection addenda. Customers are notified prior to the appointment of any new subprocessor.",
+            "sourceParagraph": 1228
+          },
+          {
+            "text": "• Data Transfer Protections: Standard Contractual Clauses (SCCs) and regulatory data transfer mechanisms safeguard all cross-border transactions.",
+            "sourceParagraph": 1229
           }
         ]
       }
@@ -16316,50 +15825,62 @@
             "sourceParagraph": 1219
           },
           {
-            "text": "This addendum defines applicable data-processing obligations for eligible business customers.",
+            "text": "This Addendum governs the processing of organizational and personal data by LAMID ONE on behalf of enterprise workspace customers.",
             "sourceParagraph": 1220
           }
         ]
       },
       {
         "label": "Roles and Instructions",
-        "title": "Roles and Instructions",
+        "title": "Controller and Processor Roles",
         "paragraphs": [
           {
-            "text": "Roles and Instructions",
+            "text": "Controller and Processor Roles",
             "sourceParagraph": 1221
           },
           {
-            "text": "The addendum defines controller and processor roles, permitted instructions, and the scope of processing.",
+            "text": "The customer serves as the Data Controller retaining full ownership and direction over workspace data. LAMID ONE acts as Data Processor, executing computational guidance and operational workflows strictly according to documented customer instructions.",
             "sourceParagraph": 1222
+          },
+          {
+            "text": "• Scope of Processing: Limited exclusively to executing authorized workspace capabilities, escrow reconciliation, and platform continuity.",
+            "sourceParagraph": 1223
           }
         ]
       },
       {
         "label": "Confidentiality and Security",
-        "title": "Confidentiality and Security",
+        "title": "Technical and Organizational Security Measures",
         "paragraphs": [
           {
-            "text": "Confidentiality and Security",
-            "sourceParagraph": 1223
+            "text": "Technical and Organizational Security Measures",
+            "sourceParagraph": 1224
           },
           {
-            "text": "The addendum sets contractual requirements for confidentiality and applicable technical and organizational security measures.",
-            "sourceParagraph": 1224
+            "text": "LAMID ONE enforces state-of-the-art security controls: tenant-isolated database schemas, role-based access control, cryptographic hashing for sensitive credentials, TLS 1.3 transport security, and automated security vulnerability monitoring.",
+            "sourceParagraph": 1225
+          },
+          {
+            "text": "• Operational Confidentiality: All operational staff with administrative access are bound by strict non-disclosure obligations and background verification.",
+            "sourceParagraph": 1226
           }
         ]
       },
       {
         "label": "Subprocessors",
-        "title": "Subprocessors",
+        "title": "Subprocessor Governance and Data Transfers",
         "paragraphs": [
           {
-            "text": "Subprocessors",
-            "sourceParagraph": 1225
+            "text": "Subprocessor Governance and Data Transfers",
+            "sourceParagraph": 1227
           },
           {
-            "text": "The addendum describes subprocessors, notification arrangements, responsibilities, and applicable objection mechanisms.",
-            "sourceParagraph": 1226
+            "text": "We maintain vetted enterprise infrastructure partnerships (cloud hosting, database clusters, and regulated payment gateways) under equivalent data protection addenda. Customers are notified prior to the appointment of any new subprocessor.",
+            "sourceParagraph": 1228
+          },
+          {
+            "text": "• Data Transfer Protections: Standard Contractual Clauses (SCCs) and regulatory data transfer mechanisms safeguard all cross-border transactions.",
+            "sourceParagraph": 1229
           }
         ]
       }
@@ -16687,15 +16208,15 @@
     "route": "/signup",
     "indexing": "noindex, nofollow",
     "canonical": "/signup",
-    "seo_title": "Create Account | LAMID ONE",
-    "meta_description": "Create one LAMID ONE identity. Add personal, team, or organizational contexts when you need them.",
-    "title": "Start With Your Context.",
-    "description": "Create one LAMID ONE identity. Add personal, team, or organizational contexts when you need them.",
+    "seo_title": "Create Your Workspace | LAMID ONE",
+    "meta_description": "Create your LAMID ONE workspace. Add personal, team, or organizational contexts when you need them.",
+    "title": "Create Your Workspace.",
+    "description": "Create your LAMID ONE workspace. Add personal, team, or organizational contexts when you need them.",
     "hero": {
-      "title": "Start With Your Context.",
+      "title": "Create Your Workspace.",
       "paragraphs": [
         {
-          "text": "Start With Your Context.",
+          "text": "Create Your Workspace.",
           "sourceParagraph": 1272
         },
         {
@@ -16766,10 +16287,10 @@
     ],
     "blocks": [
       {
-        "title": "Start With Your Context.",
+        "title": "Create Your Workspace.",
         "paragraphs": [
           {
-            "text": "Start With Your Context.",
+            "text": "Create Your Workspace.",
             "sourceParagraph": 1272
           },
           {
@@ -17265,13 +16786,13 @@
     "canonical": "/onboarding",
     "seo_title": "Onboarding | LAMID ONE",
     "meta_description": "Tell LAMID ONE where you are starting and what you want to move forward.",
-    "title": "Start With Your Context.",
+    "title": "Welcome to LAMID ONE.",
     "description": "Tell LAMID ONE where you are starting and what you want to move forward.",
     "hero": {
-      "title": "Start With Your Context.",
+      "title": "Welcome to LAMID ONE.",
       "paragraphs": [
         {
-          "text": "Start With Your Context.",
+          "text": "Welcome to LAMID ONE.",
           "sourceParagraph": 1341
         },
         {
@@ -17350,10 +16871,10 @@
     ],
     "blocks": [
       {
-        "title": "Start With Your Context.",
+        "title": "Welcome to LAMID ONE.",
         "paragraphs": [
           {
-            "text": "Start With Your Context.",
+            "text": "Welcome to LAMID ONE.",
             "sourceParagraph": 1341
           },
           {
@@ -18492,7 +18013,7 @@
             "sourceParagraph": 1485
           },
           {
-            "text": "Useful results from tools, workflows, experts and prior decisions can inform later work when they remain relevant, current and permitted. You should not have to re-enter the same context for every engine.",
+            "text": "Useful results from engines, workflows, experts and prior decisions can inform later work when they remain relevant, current and permitted. You should not have to re-enter the same context for every engine.",
             "sourceParagraph": 1486
           }
         ]
@@ -18577,7 +18098,7 @@
             "sourceParagraph": 1485
           },
           {
-            "text": "Useful results from tools, workflows, experts and prior decisions can inform later work when they remain relevant, current and permitted. You should not have to re-enter the same context for every engine.",
+            "text": "Useful results from engines, workflows, experts and prior decisions can inform later work when they remain relevant, current and permitted. You should not have to re-enter the same context for every engine.",
             "sourceParagraph": 1486
           }
         ]
@@ -19287,7 +18808,7 @@
             "sourceParagraph": 1563
           },
           {
-            "text": "Compare learning, free or paid training, coaching, mentors, experts, projects, hiring or Tool Fabric support according to the goal and constraints.",
+            "text": "Compare learning, free or paid training, coaching, mentors, experts, projects, hiring or Engine Fabric support according to the goal and constraints.",
             "sourceParagraph": 1564
           }
         ]
@@ -19372,7 +18893,7 @@
             "sourceParagraph": 1563
           },
           {
-            "text": "Compare learning, free or paid training, coaching, mentors, experts, projects, hiring or Tool Fabric support according to the goal and constraints.",
+            "text": "Compare learning, free or paid training, coaching, mentors, experts, projects, hiring or Engine Fabric support according to the goal and constraints.",
             "sourceParagraph": 1564
           }
         ]

@@ -6,19 +6,38 @@
   "route": "/",
   "indexing": "index, follow",
   "canonical": "/",
-  "seo_title": "LAMID ONE | One Seamless Intelligent Portal for Growth",
-  "meta_description": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal, powered by intelligence designed to stay under human direction.",
-  "title": "One seamless intelligent portal for personal and organizational growth.",
-  "description": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal.",
+  "seo_title": "LAMID ONE | Power Intelligent Decisions. Build Capabilities. Accelerate Growth.",
+  "meta_description": "LAMID ONE connects decisions, capabilities, expert advisory, and structured delivery in one calm operating environment where you stay in control.",
+  "title": "Power Intelligent Decisions. Build Capabilities. Accelerate Growth — all in one place.",
+  "description": "LAMID ONE connects decisions, capabilities, expert advisory, and structured delivery in one calm operating environment where you stay in control.",
+  "landingHero": {
+    "eyebrow": "The LAMID ONE platform",
+    "titleLines": [
+      "Power Intelligent Decisions.",
+      "Build Capabilities.",
+      "Accelerate Growth — all in one place."
+    ],
+    "description": "LAMID ONE connects decisions, capabilities, expert advisory, and structured delivery in one calm operating environment where you stay in control.",
+    "actions": [
+      {
+        "label": "Get a demo",
+        "to": "/contact"
+      },
+      {
+        "label": "Get started",
+        "to": "/signup"
+      }
+    ]
+  },
   "hero": {
-    "title": "One seamless intelligent portal for personal and organizational growth.",
+    "title": "Power Intelligent Decisions. Build Capabilities. Accelerate Growth — all in one place.",
     "paragraphs": [
       {
-        "text": "One seamless intelligent portal for personal and organizational growth.",
+        "text": "Power Intelligent Decisions. Build Capabilities. Accelerate Growth — all in one place.",
         "sourceParagraph": 6283
       },
       {
-        "text": "Clarify needs, strengthen capability, execute work, and achieve consistent results — all in one intelligent portal.",
+        "text": "LAMID ONE is an intelligent operating environment that empowers people and organizations to access trusted expertise, execute projects, deliver results and achieve growth through continuous intelligence, decentralized decision-making, and structured delivery. LAMID ONE updates as your reality changes — with you in control always.",
         "sourceParagraph": 6287
       },
       {
@@ -317,7 +336,7 @@
           "sourceParagraph": 6321
         },
         {
-          "text": "Everything begins in a single intelligent portal. You access clarity, capability-building, and execution support without switching tools or environments.",
+          "text": "Everything begins in a single intelligent portal. You access clarity, capability-building, and execution support without switching apps or environments.",
           "sourceParagraph": 6323
         },
         {
@@ -383,11 +402,11 @@
           "sourceParagraph": 13923
         },
         {
-          "text": "No noise. No overwhelm. No fragmented tools.",
+          "text": "A calm, focused space keeps attention on the work that matters.",
           "sourceParagraph": 13925
         },
         {
-          "text": "Just a calm, intelligent space that helps you grow with intention.",
+          "text": "Move forward with intention, one clear step at a time.",
           "sourceParagraph": 13927
         }
       ],
@@ -402,11 +421,11 @@
           "sourceParagraph": 13947
         },
         {
-          "text": "LAMID ONE is not a dashboard. Not a workspace. Not a learning platform.",
+          "text": "LAMID ONE brings guidance, decision engines, and executive advisory support into one connected platform.",
           "sourceParagraph": 13949
         },
         {
-          "text": "It is a guided environment — a calm, structured space that adapts to your goals and helps you move forward with clarity.",
+          "text": "One calm, structured place helps you see what matters and move forward with clarity.",
           "sourceParagraph": 13951
         },
         {
@@ -488,7 +507,7 @@
           "sourceParagraph": 6343
         },
         {
-          "text": "LAMID ONE gives people and organizations a single guided environment to grow with confidence. It brings clarity to what matters, strengthens capability, organizes execution, and supports consistent results — without navigating multiple tools or complex systems. Everything needed for growth is unified, structured, and guided in one intelligent portal.",
+          "text": "LAMID ONE gives people and organizations a single guided environment to grow with confidence. It brings clarity to what matters, strengthens capability, organizes execution, and supports consistent results — without navigating multiple apps or complex systems. Everything needed for growth is unified, structured, and guided in one intelligent portal.",
           "sourceParagraph": 6345
         },
         {

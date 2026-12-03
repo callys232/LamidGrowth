@@ -13,13 +13,12 @@ import { formatMinor, type Billables, type Bundle } from './usePublicBillables';
  * invented here — the tier cards point to the live prices instead. */
 
 const [, lede, heroActions] = content.hero.paragraphs;
-const tiers = content.sections.slice(0, 3);
 
 export const pricingAnchors = [
   { id: 'plans', label: 'Plans' },
   { id: 'billables', label: 'Prices' },
   { id: 'bundle', label: 'Build a bundle' },
-  { id: 'compare', label: 'Every billable' },
+  { id: 'compare', label: 'All products' },
 ] as const;
 
 export function PricingHero() {
@@ -70,39 +69,101 @@ export function PricingNav() {
   );
 }
 
-/** Tier cards side by side; dots grow with depth, as on HubSpot's Free → Enterprise cards. */
+/** The five plans, mirrored from the billing source of truth (src/app/plans.mjs). */
+const plans = [
+  {
+    name: 'Free',
+    forWho: 'To try LAMID ONE',
+    price: '$0',
+    note: '500-point welcome reward once verified',
+    includes: ['Strategy and decision engines', '1 person'],
+    cta: 'Get started',
+    to: '/signup',
+  },
+  {
+    name: 'Personal',
+    forWho: 'For individuals and creators',
+    price: '$25',
+    note: 'per month, or $250 a year',
+    includes: [
+      'Everything in Free, plus:',
+      'Operations, risk and governance engines',
+      '600 points a month',
+    ],
+    cta: 'Get started',
+    to: '/signup',
+  },
+  {
+    name: 'Professional',
+    forWho: 'For professionals and founders',
+    price: '$39',
+    note: 'per month, or $390 a year',
+    includes: [
+      'Everything in Personal, plus:',
+      'Growth, change and finance engines',
+      '1,500 points a month',
+    ],
+    cta: 'Get started',
+    to: '/signup',
+  },
+  {
+    name: 'Team',
+    forWho: 'For teams and small businesses',
+    price: '$29',
+    note: 'per person a month, for 3 to 10 people',
+    includes: ['Every engine, including people', '1,000 points per person a month'],
+    cta: 'Get started',
+    to: '/signup',
+  },
+  {
+    name: 'Enterprise',
+    forWho: 'For organisations and institutions',
+    price: 'Custom',
+    note: 'by agreement',
+    includes: ['Every engine', 'Up to 200 people or more', 'Expert advisers'],
+    cta: 'Talk to our team',
+    to: '/contact',
+  },
+] as const;
+
+/** Plan cards side by side, each stating who it is for and what it adds, as on HubSpot's tiers. */
 export function PricingTiers() {
   return (
     <section className="pricing-block" id="plans" aria-label="Plans">
       <div className="pricing-tiers">
-        {tiers.map((tier, index) => {
-          const [name, line] = tier.paragraphs;
-          const team = index === tiers.length - 1;
-          return (
-            <article
-              key={tier.label}
-              className="pricing-tier"
-              id={`section-${name.sourceParagraph}`}
+        {plans.map((plan, index) => (
+          <article key={plan.name} className="pricing-tier">
+            <span className="pricing-tier-dots" aria-hidden="true">
+              {Array.from({ length: index + 1 }, (_, i) => (
+                <span key={i} />
+              ))}
+            </span>
+            <h2>{plan.name}</h2>
+            <p className="pricing-tier-for">{plan.forWho}</p>
+            <p className="pricing-tier-price">
+              <strong>{plan.price}</strong>
+              <small>{plan.note}</small>
+            </p>
+            <ul className="pricing-tier-list">
+              {plan.includes.map((item) => {
+                const lead = item.startsWith('Everything in ');
+                const points = /points/i.test(item);
+                return (
+                  <li key={item} className={lead ? 'is-lead' : points ? 'is-points' : undefined}>
+                    {item.replace(/, plus:$/, '')}
+                    {lead && <span aria-hidden="true"> +</span>}
+                  </li>
+                );
+              })}
+            </ul>
+            <Link
+              className={`button ${index === plans.length - 1 ? 'button-primary' : 'button-secondary'}`}
+              to={plan.to}
             >
-              <span className="pricing-tier-dots" aria-hidden="true">
-                {Array.from({ length: index + 1 }, (_, i) => (
-                  <span key={i} />
-                ))}
-              </span>
-              <h2 data-source-paragraph={name.sourceParagraph}>{tier.title}</h2>
-              <p data-source-paragraph={line.sourceParagraph}>{line.text}</p>
-              {team ? (
-                <Link className="button button-primary" to="/enterprise/contact">
-                  Talk to Our Team
-                </Link>
-              ) : (
-                <a className="button button-secondary" href="#billables">
-                  View Pricing
-                </a>
-              )}
-            </article>
-          );
-        })}
+              {plan.cta}
+            </Link>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -121,13 +182,13 @@ export function PricingCards({
   return (
     <section className="pricing-block" id="billables" aria-labelledby="pricing-prices-title">
       <header className="pricing-block-head">
-        <h2 id="pricing-prices-title">Every billable, in the open</h2>
+        <h2 id="pricing-prices-title">Every product, in the open</h2>
         <p>
           {billables ? (
             <>
-              Points cover every tool and engine call — 1 point costs{' '}
-              {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}. No hidden tiers:
-              this is the same price list the app bills against.
+              Points cover every engine call — 1 point costs{' '}
+              {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}. Engine access and
+              points are separate: check that your plan or bundle includes the engine you want.
             </>
           ) : (
             <SkeletonLine width={320} height={12} />
@@ -144,7 +205,10 @@ export function PricingCards({
         <div className="pricing-cards">
           <article className="pricing-card">
             <h3>Pay as you go</h3>
-            <p>Buy only the points you need, whenever you need them. No subscription required.</p>
+            <p>
+              Top up usage for engines you already have access to. This points purchase is one-time
+              and does not unlock excluded engines.
+            </p>
             <div className="pricing-card-price">
               {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}
               <span>/point</span>
@@ -201,21 +265,21 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
   }, [billables, filter]);
   const shown = open ? rows : rows.slice(0, PREVIEW_ROWS);
   const filters = [
-    { id: 'all', label: 'All billables' },
-    { id: 'free', label: 'Free tools' },
+    { id: 'all', label: 'All products' },
+    { id: 'free', label: 'Free engines' },
     ...engines.map((e) => ({ id: e, label: e })),
   ];
 
   return (
     <section className="pricing-block" id="compare" aria-labelledby="pricing-compare-title">
       <header className="pricing-block-head">
-        <h2 id="pricing-compare-title">All billables</h2>
+        <h2 id="pricing-compare-title">All products</h2>
       </header>
       {!billables ? (
         <SkeletonCards count={2} />
       ) : (
         <>
-          <div className="pricing-filters" role="group" aria-label="Filter billables">
+          <div className="pricing-filters" role="group" aria-label="Filter products">
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -234,8 +298,8 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
             <table className="pricing-table">
               <thead>
                 <tr>
-                  <th>Tool</th>
                   <th>Engine</th>
+                  <th>Suite</th>
                   <th>Oversight</th>
                   <th>Cost</th>
                 </tr>
@@ -245,11 +309,7 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
                   <tr key={tool.id}>
                     <td>{tool.name}</td>
                     <td>{tool.home_engine}</td>
-                    <td>
-                      {tool.human_gate === 'none'
-                        ? 'Runs autonomously'
-                        : `Human ${tool.human_gate}`}
-                    </td>
+                    <td>100% Human (Human controlled)</td>
                     <td>
                       {tool.points_cost === 0
                         ? 'Free'

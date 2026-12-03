@@ -560,8 +560,36 @@ function computeEngineRun(ref, input, kindOverride) {
     }
 
     case 'financial': {
-      if (!input.periods)
-        throw new EngineInputError('`periods` is required for a financial module.');
+      if (!Array.isArray(input.periods) || input.periods.length === 0)
+        throw new EngineInputError(
+          'Add at least one financial period with revenue, COGS and operating costs.',
+        );
+      for (const [index, period] of input.periods.entries()) {
+        if (!period || typeof period !== 'object' || Array.isArray(period))
+          throw new EngineInputError(
+            `Period ${index + 1} must contain revenue, COGS and operating costs.`,
+          );
+        for (const field of ['revenue', 'cogs', 'opex']) {
+          const value = period[field];
+          if (
+            !['number', 'string'].includes(typeof value) ||
+            String(value).trim() === '' ||
+            !Number.isFinite(Number(value))
+          )
+            throw new EngineInputError(`Period ${index + 1}: ${field} must be a finite number.`);
+        }
+      }
+      for (const field of ['cashBalance', 'headcount']) {
+        const value = input[field];
+        if (
+          value !== undefined &&
+          (!['number', 'string'].includes(typeof value) ||
+            String(value).trim() === '' ||
+            !Number.isFinite(Number(value)) ||
+            Number(value) < 0)
+        )
+          throw new EngineInputError(`${field} must be a finite, non-negative number.`);
+      }
       summary = computeFinancials(input);
       working = financialsToPrompt(summary);
       break;
@@ -668,11 +696,33 @@ export function resolve(code) {
       status: 410,
       error: r?.replacedBy
         ? `${r.reason} Use ${r.replacedBy.name} (${r.replacedBy.code}) instead.`
-        : (r?.reason ?? 'This tool is no longer offered.'),
+        : (r?.reason ?? 'This engine is no longer offered.'),
       retired: r,
     };
   }
   return { ref, toolId, primary: parseEngineCode(PRIMARY[toolId]) };
+}
+
+/** The public 63-tool catalog (GET /api/engines/catalog). Also snapshotted for the demo sandbox by
+ * scripts/engine-catalog-snapshot.mjs. */
+export function catalogSummary() {
+  const engines = CATALOG_CODES.map(manifestSummary).filter(Boolean);
+  return { engines, count: engines.length };
+}
+
+/** Tools per form and validation evidence (GET /api/engines/catalog/coverage). */
+export function catalogCoverage() {
+  const summaries = CATALOG_CODES.map(manifestSummary).filter(Boolean);
+  const byKind = {};
+  for (const entry of summaries) byKind[entry.kind] = (byKind[entry.kind] || 0) + 1;
+  return {
+    totalEntries: summaries.length,
+    // Tools with current evidence for each validation state (not a single "verified" flag).
+    validation: validationCoverage(),
+    byArchetype: byKind,
+    originalCodes: REGISTERED_CODES.length,
+    stillRunning: Object.keys(CODE_TO_TOOL).length,
+  };
 }
 
 function manifestSummary(code) {
@@ -728,7 +778,7 @@ function toolAccessible(accessibleCodes, purchased, toolId) {
 
 /** Catalog reads only — id/purpose/dimensions/points-cost, no workspace or user data anywhere in
  * this response. Mounted before the session gate (like mountPublicPricing) so the public
- * marketing pages (e.g. /product/intelligence) can show the real, full 248-tool catalog to a
+ * marketing pages (e.g. /product/intelligence) can show the real, full 63-tool catalog to a
  * logged-out visitor — "a user only learns of all the tools from the public-facing pages." The
  * in-app /os/engines catalog is a separate, authenticated, per-workspace-filtered route — see
  * mountEngines below — so a signed-in workspace only ever sees what its context/tier/bundles
@@ -743,27 +793,14 @@ function toolAccessible(accessibleCodes, purchased, toolId) {
 export function mountPublicEngines(app) {
   app.get('/api/engines/catalog', async (req, res) => {
     const filter = typeof req.query.engine === 'string' ? req.query.engine : null;
-    const list = CATALOG_CODES.map(manifestSummary).filter(Boolean);
-    res.json({
-      engines: filter ? list.filter((m) => m.homeEngine === filter) : list,
-      count: list.length,
-    });
+    const { engines: list, count } = catalogSummary();
+    res.json({ engines: filter ? list.filter((m) => m.homeEngine === filter) : list, count });
   });
 
   // Coverage report: tools per form (schema calculator/register, anchored questionnaire, or an
   // original archetype) and how many are built on a named method — all 63, by construction.
   app.get('/api/engines/catalog/coverage', async (req, res) => {
-    const summaries = CATALOG_CODES.map(manifestSummary).filter(Boolean);
-    const byKind = {};
-    for (const entry of summaries) byKind[entry.kind] = (byKind[entry.kind] || 0) + 1;
-    res.json({
-      totalEntries: summaries.length,
-      // Tools with current evidence for each validation state (not a single "verified" flag).
-      validation: validationCoverage(),
-      byArchetype: byKind,
-      originalCodes: REGISTERED_CODES.length,
-      stillRunning: Object.keys(CODE_TO_TOOL).length,
-    });
+    res.json(catalogCoverage());
   });
 
   app.post('/api/engines/:code/demo-run', async (req, res) => {
@@ -777,34 +814,42 @@ export function mountPublicEngines(app) {
   });
 
   app.get('/api/engines/:code', async (req, res) => {
-    const r = resolve(req.params.code);
-    if (r.error) return res.status(r.status).json({ error: r.error, retired: r.retired });
-    const summary = manifestSummary(r.primary.code);
-    const kind = TOOLS[r.toolId].engine === 'existing' ? TOOLS[r.toolId].kind : null;
-    // A tool on an original archetype keeps that archetype's form spec (periods, metrics…).
-    const config = configFor(r.primary);
-    const inputs = kind ? { ...(config.inputs ?? {}), kind } : inputSpecFor(r.toolId);
-    res.json({
-      ...summary,
-      ...(r.ref.code !== r.primary.code ? { requestedCode: r.ref.code } : {}),
-      driverContext: null,
-      correctionProtocols: [],
-      inputs,
-      // A worked example (illustrative figures) the form can load so the tool opens in a working state.
-      example: EXAMPLES[r.toolId] ?? null,
-      // The fixed question bank Q44 (decision-quality) is scored against — the frontend needs
-      // this to render the form at all, since it isn't user-defined like the other archetypes.
-      ...(kind === 'decision-quality'
-        ? { decisionQuality: { requirements: REQUIREMENTS, questions: DQ_QUESTIONS } }
-        : {}),
-    });
+    const detail = demoEngineDetail(req.params.code);
+    if (detail.error)
+      return res.status(detail.status).json({ error: detail.error, retired: detail.retired });
+    res.json(detail);
   });
+}
+
+/** Shared public manifest, also used by verified demo tool execution. */
+export function demoEngineDetail(code) {
+  const r = resolve(code);
+  if (r.error) return r;
+  const summary = manifestSummary(r.primary.code);
+  const kind = TOOLS[r.toolId].engine === 'existing' ? TOOLS[r.toolId].kind : null;
+  // A tool on an original archetype keeps that archetype's form spec (periods, metrics…).
+  const config = configFor(r.primary);
+  const inputs = kind ? { ...(config.inputs ?? {}), kind } : inputSpecFor(r.toolId);
+  return {
+    ...summary,
+    ...(r.ref.code !== r.primary.code ? { requestedCode: r.ref.code } : {}),
+    driverContext: null,
+    correctionProtocols: [],
+    inputs,
+    // A worked example (illustrative figures) the form can load so the tool opens in a working state.
+    example: EXAMPLES[r.toolId] ?? null,
+    // The fixed question bank Q44 (decision-quality) is scored against — the frontend needs
+    // this to render the form at all, since it isn't user-defined like the other archetypes.
+    ...(kind === 'decision-quality'
+      ? { decisionQuality: { requirements: REQUIREMENTS, questions: DQ_QUESTIONS } }
+      : {}),
+  };
 }
 
 export function mountEngines(app, store) {
   // Authenticated and per-workspace filtered — see accessibleEngineCodes in entitlements.mjs.
   // Distinct from the public /api/engines/catalog route (mountPublicEngines above), which always
-  // returns the full 248-tool list for marketing/education purposes.
+  // returns the full 63-tool list for marketing/education purposes.
   app.get('/api/engines', async (req, res) => {
     const filter = typeof req.query.engine === 'string' ? req.query.engine : null;
     const accessible = await accessibleEngineCodes(store, req.workspace);

@@ -8,7 +8,9 @@ import {
 } from 'node:crypto';
 import { z } from 'zod';
 import { hashPassword, verifyPassword, seedWorkspace } from '../../server/store.mjs';
-import { createMailOutbox, defaultMailer } from './mail.mjs';
+import { createMailOutbox, defaultMailer, mailFrontendOrigin } from './mail.mjs';
+import { accountAccessEmail } from './emails/accountAccess.mjs';
+import { mountDemoAccess } from './demoAccess.mjs';
 import { createRateLimiter } from './ratelimit.mjs';
 import { welcomeRewardPoints } from './rewards.mjs';
 import {
@@ -20,6 +22,9 @@ import {
   encryptSecret,
   decryptSecret,
 } from './mfa.mjs';
+import { findOrCreateGlobalIdentity, queueOutboundSync } from './groupware/index.mjs';
+import { validatePasswordSecurity } from './passwordSecurity.mjs';
+import { recordSecurityAlert } from './securityAlerts.mjs';
 
 const emailSchema = z
   .string()
@@ -51,6 +56,9 @@ export async function mountAccounts(
     mailProvider = defaultMailer(),
     securityKey = process.env.ACCOUNT_SECURITY_KEY,
     publicOrigin = process.env.PUBLIC_ORIGIN || 'http://localhost:3000',
+    accountPublicOrigin = process.env.ACCOUNT_PUBLIC_ORIGIN ||
+      process.env.FRONTEND_ORIGINS?.split(',')[0]?.trim() ||
+      publicOrigin,
     welcomeIpVelocityLimit = 3,
     errorLogger,
     ecosystemAdminEmails = [],
@@ -72,7 +80,9 @@ export async function mountAccounts(
   const key = Buffer.from(securityKey, 'hex');
   const sign = (s) => createHmac('sha256', key).update(s).digest('hex');
   const mail = createMailOutbox(store, mailProvider, key, errorLogger);
+  const mailWorkerId = `${process.pid}:${randomUUID()}`;
   const origin = new URL(publicOrigin);
+  const accountOrigin = mailFrontendOrigin({ origin: accountPublicOrigin, production });
   if (production && (origin.protocol !== 'https:' || origin.username || origin.password))
     throw new Error('PUBLIC_ORIGIN must be an HTTPS origin in production.');
   // Preserve established accounts and balances; never give them a second signup reward.
@@ -125,6 +135,13 @@ export async function mountAccounts(
     if (production && !mail.configured)
       fail('Account email delivery is temporarily unavailable. Please try again later.', 503);
   }
+  const demo = mountDemoAccess(app, store, {
+    provider: mailProvider,
+    key,
+    origin: origin.origin,
+    production,
+    errorLogger,
+  });
   function device(req, res) {
     const raw = (req.headers.cookie || '')
       .split(';')
@@ -171,7 +188,7 @@ export async function mountAccounts(
     // An older queued email must not arrive after a new challenge was issued.
     await db
       .prepare(
-        "UPDATE mail_outbox SET status = 'superseded', payload = '' WHERE user_id = ? AND status = 'pending'",
+        "UPDATE mail_outbox SET status = 'superseded', payload = '', lease_until = NULL WHERE user_id = ? AND status IN ('pending', 'sending')",
       )
       .run(user.id);
     await db
@@ -181,20 +198,13 @@ export async function mountAccounts(
       .prepare('INSERT INTO account_tokens VALUES (?, ?, ?, ?, ?, NULL, ?)')
       .run(id, user.id, purpose, digest(token), expires, Date.now());
     const path = purpose === 'verification' ? '/verify' : '/reset-password';
-    const link = `${origin.origin}${path}?token=${token}`;
+    const link = `${accountOrigin.origin}${path}?token=${token}`;
     await mail.enqueue(
       id,
       user.id,
       {
         to: user.email,
-        subject:
-          purpose === 'verification'
-            ? 'Verify your LAMID ONE account'
-            : 'Reset your LAMID ONE password',
-        text:
-          purpose === 'verification'
-            ? `Your verification code is ${code}. It expires in 10 minutes.\n\nYou can also verify here: ${link}\n\nIf you did not request this, ignore this email.`
-            : `Reset your password using this single-use link, valid for 10 minutes:\n${link}\n\nIf you did not request this, ignore this email.`,
+        ...accountAccessEmail({ purpose, code, link }),
       },
       expires,
     );
@@ -332,6 +342,11 @@ export async function mountAccounts(
       })
       .strict()
       .parse(req.body);
+    await validatePasswordSecurity(input.password);
+    if (ecosystemAdminEmails.some((email) => email.toLowerCase() === input.email))
+      return res
+        .status(409)
+        .json({ error: 'Unable to create this account. Contact support for account access.' });
     const password = await hashPassword(input.password),
       user = randomUUID(),
       workspace = randomUUID();
@@ -344,6 +359,7 @@ export async function mountAccounts(
             'INSERT INTO users (id,email,password,name,demo,created_at,verified_at,disabled_at,points_balance) VALUES (?,?,?,?,0,?,NULL,NULL,0)',
           )
           .run(user, input.email, password, input.name, new Date().toISOString());
+        await db.prepare('INSERT INTO user_guide_onboarding (user_id) VALUES (?)').run(user);
         // AU-03 fix: `context` is a self-described audience label used only for onboarding/UX
         // tailoring — it must never itself confer a paid/verified entitlement tier. Every new
         // workspace starts at the lowest tier regardless of which audience the signer-upper
@@ -353,7 +369,14 @@ export async function mountAccounts(
           .prepare(
             'INSERT INTO workspaces (id,user_id,name,context,tier,member_limit) VALUES (?,?,?,?,?,?)',
           )
-          .run(workspace, user, `${input.name.split(' ')[0]}'s workspace`, input.context, 'individual', 1);
+          .run(
+            workspace,
+            user,
+            `${input.name.split(' ')[0]}'s workspace`,
+            input.context,
+            'individual',
+            1,
+          );
         await db
           .prepare('INSERT INTO workspace_members VALUES (?,?,?,?,?)')
           .run(workspace, user, 'owner', 'active', Date.now());
@@ -366,6 +389,32 @@ export async function mountAccounts(
             sign(`ip:${req.ip}`),
             Date.now(),
           );
+        // Shared user identity mapping for Groupware integration (Rule 03 & Rule 07)
+        try {
+          await findOrCreateGlobalIdentity(store, {
+            email: input.email,
+            lamidOneUserId: user,
+            registrationSource: 'lamid_one',
+            isClient: false,
+            metadata: { name: input.name, context: input.context, workspaceId: workspace },
+          });
+          await queueOutboundSync(store, {
+            eventId: `evt_reg_${randomUUID().replaceAll('-', '')}`,
+            entityType: 'user',
+            entityId: user,
+            action: 'create',
+            payload: {
+              lamidOneUserId: user,
+              email: input.email,
+              name: input.name,
+              context: input.context,
+              isClient: false,
+              registrationSource: 'lamid_one',
+            },
+          });
+        } catch (gwErr) {
+          errorLogger('groupware_identity_init_error', { error: errorDetails(gwErr) });
+        }
         await log(
           workspace,
           input.name,
@@ -457,6 +506,18 @@ export async function mountAccounts(
       await db
         .prepare('UPDATE users SET verified_at = COALESCE(verified_at, ?) WHERE id = ?')
         .run(Date.now(), userId);
+      const verifiedUser = await db.prepare('SELECT email FROM users WHERE id = ?').get(userId);
+      const converted = await db
+        .prepare(
+          'UPDATE demo_registrations SET converted_at = COALESCE(converted_at, ?) WHERE email = ? RETURNING id',
+        )
+        .get(Date.now(), verifiedUser.email);
+      if (converted)
+        await db
+          .prepare(
+            "UPDATE demo_mail_outbox SET status = 'cancelled', payload = '', lease_until = NULL WHERE id = ? AND status IN ('pending', 'sending')",
+          )
+          .run(`demo-followup:${converted.id}`);
       return award(userId);
     });
     if (!result)
@@ -480,13 +541,14 @@ export async function mountAccounts(
       .object({ token: z.string().regex(/^[a-f0-9]{64}$/), password: passwordSchema })
       .strict()
       .parse(req.body);
+    await validatePasswordSecurity(input.password);
     const password = await hashPassword(input.password);
     const success = await transaction(async () => {
       const row = await finish(input.token, 'recovery');
       if (!row) return false;
       await db
         .prepare(
-          'UPDATE users SET password = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?',
+          'UPDATE users SET password = ?, verified_at = COALESCE(verified_at, ?), failed_login_attempts = 0, locked_until = NULL WHERE id = ?',
         )
         .run(password, Date.now(), row.user_id);
       await db.prepare('DELETE FROM sessions WHERE user_id = ?').run(row.user_id);
@@ -505,12 +567,46 @@ export async function mountAccounts(
     const user = await db
       .prepare('SELECT * FROM users WHERE email = ? AND demo = 0')
       .get(input.email);
+
+    // Progressive lockout check: reject if locked
+    if (user?.locked_until && Number(user.locked_until) > Date.now()) {
+      const minutesLeft = Math.ceil((Number(user.locked_until) - Date.now()) / 60_000);
+      return res.status(423).json({
+        error: `Account is temporarily locked due to repeated failed login attempts. Please try again in ${minutesLeft} minute(s) or reset your password.`,
+      });
+    }
+
     const valid = await verifyPassword(
       input.password,
       user?.password || `${'00'.repeat(16)}:${'00'.repeat(64)}`,
     );
-    if (!user || !valid || user.disabled_at)
+    if (!user || !valid || user.disabled_at) {
+      if (user && !user.disabled_at) {
+        const attempts = (Number(user.failed_login_attempts) || 0) + 1;
+        const lockedUntil = attempts >= 5 ? Date.now() + 15 * 60_000 : null;
+        await db
+          .prepare('UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?')
+          .run(attempts, lockedUntil, user.id);
+        if (lockedUntil) {
+          await recordSecurityAlert(store, {
+            userId: user.id,
+            alertType: 'account_locked',
+            severity: 'warning',
+            details: 'Account temporarily locked for 15 minutes after 5 consecutive failed login attempts.',
+            ipAddress: req.ip,
+            errorLogger,
+          });
+        }
+      }
       return res.status(401).json({ error: 'Email or password is incorrect.' });
+    }
+
+    // Reset failed login count and lockout on successful authentication
+    if (user.failed_login_attempts > 0 || user.locked_until) {
+      await db
+        .prepare('UPDATE users SET failed_login_attempts = 0, locked_until = NULL WHERE id = ?')
+        .run(user.id);
+    }
     // SEC-01: a confirmed MFA enrollment gates session issuance behind a second factor — the
     // password alone only unlocks a short-lived step-up challenge, not the session itself.
     const mfa = await db
@@ -545,7 +641,10 @@ export async function mountAccounts(
   }
   app.post('/api/auth/mfa/verify', async (req, res) => {
     const input = z
-      .object({ challengeToken: z.string().regex(/^[a-f0-9]{64}$/), code: z.string().min(6).max(64) })
+      .object({
+        challengeToken: z.string().regex(/^[a-f0-9]{64}$/),
+        code: z.string().min(6).max(64),
+      })
       .strict()
       .parse(req.body);
     const tokenHash = digest(input.challengeToken);
@@ -559,9 +658,9 @@ export async function mountAccounts(
       )
       .get(tokenHash, Date.now());
     if (!pending)
-      return res
-        .status(400)
-        .json({ error: 'This verification challenge is invalid or expired. Please sign in again.' });
+      return res.status(400).json({
+        error: 'This verification challenge is invalid or expired. Please sign in again.',
+      });
     const secretRow = await db
       .prepare('SELECT secret_encrypted FROM mfa_secrets WHERE user_id = ?')
       .get(pending.user_id);
@@ -619,12 +718,18 @@ export async function mountAccounts(
     },
     async enroll(userId, email) {
       const secret = generateTotpSecret();
-      await db
+      const enrolled = await db
         .prepare(
           `INSERT INTO mfa_secrets (user_id, secret_encrypted, confirmed_at, created_at) VALUES (?, ?, NULL, ?)
-           ON CONFLICT (user_id) DO UPDATE SET secret_encrypted = EXCLUDED.secret_encrypted, confirmed_at = NULL, created_at = EXCLUDED.created_at`,
+           ON CONFLICT (user_id) DO UPDATE SET secret_encrypted = EXCLUDED.secret_encrypted, confirmed_at = NULL, created_at = EXCLUDED.created_at
+           WHERE mfa_secrets.confirmed_at IS NULL RETURNING user_id`,
         )
-        .run(userId, encryptSecret(key, secret), Date.now());
+        .get(userId, encryptSecret(key, secret), Date.now());
+      if (!enrolled)
+        throw Object.assign(
+          new Error('Authentication is already enabled. Disable it before replacing it.'),
+          { status: 409 },
+        );
       return { secret, otpauthUrl: otpauthUrl(secret, email) };
     },
     async confirm(userId, code) {
@@ -665,5 +770,32 @@ export async function mountAccounts(
     },
   };
 
-  return { mail, credit, mfa };
+  return {
+    resendDemoWelcome: demo.resendWelcome,
+    mail: {
+      configured: mail.configured,
+      async tick() {
+        await db
+          .prepare(
+            'INSERT INTO mail_worker_health (worker_id, started_at) VALUES (?, ?) ON CONFLICT (worker_id) DO UPDATE SET started_at = EXCLUDED.started_at',
+          )
+          .run(mailWorkerId, Date.now());
+        try {
+          await mail.tick();
+          await demo.mail.tick();
+          await db
+            .prepare('UPDATE mail_worker_health SET completed_at = ? WHERE worker_id = ?')
+            .run(Date.now(), mailWorkerId);
+        } catch (error) {
+          await db
+            .prepare('UPDATE mail_worker_health SET failed_at = ? WHERE worker_id = ?')
+            .run(Date.now(), mailWorkerId)
+            .catch(() => {});
+          throw error;
+        }
+      },
+    },
+    credit,
+    mfa,
+  };
 }

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { DocumentPageLayout } from '../DocumentPageLayout';
 import { DocumentHeroSlide } from '../slides/DocumentHeroSlide';
 import { DocumentSectionSlide } from '../slides/DocumentSectionSlide';
@@ -51,7 +52,6 @@ export function EngineDocumentPage({
     <div className="engine-page" data-source-page={content.page}>
       <section className="engine-hero">
         <div className="engine-container">
-          {content.hero.label && <span className="engine-eyebrow">{content.hero.label}</span>}
           <h1 data-source-paragraph={title.sourceParagraph}>
             {content.route.startsWith('/product') ? <TwoLineTitle text={title.text} /> : title.text}
           </h1>
@@ -62,6 +62,9 @@ export function EngineDocumentPage({
             {description.text}
           </p>
           <CopyLine text={actions.text} paragraph={actions.sourceParagraph} />
+          <Link className="button button-secondary" to="/demo#all-engine-demos">
+            Explore engine demos
+          </Link>
         </div>
       </section>
       <section className="engine-tools">

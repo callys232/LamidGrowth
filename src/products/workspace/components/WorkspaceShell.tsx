@@ -1,33 +1,18 @@
 import {
   ArrowUpRight,
-  BarChart3,
   Bell,
-  CalendarDays,
+  BookOpen,
   Check,
   ChevronDown,
   Command,
-  Compass,
-  Cpu,
   GitBranch,
-  GraduationCap,
-  Layers3,
-  LayoutDashboard,
-  ListTodo,
   LogOut,
   Menu,
-  Network,
-  Plug,
   Plus,
   Search,
   Settings2,
   ShieldCheck,
   Sparkles,
-  Sun,
-  Target,
-  TrendingUp,
-  Users,
-  Wallet,
-  Wand2,
   X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
@@ -40,8 +25,16 @@ import {
   useNavigate,
   useOutletContext,
 } from 'react-router-dom';
-import { api, ApiError, setWorkspaceScope } from '../../../api';
+import { api, apiValidated, ApiError, setWorkspaceScope } from '../../../api';
+import { PROFILES, TIERS, type DemoProfile, type DemoTier } from '../demo/personaList';
+import { endDemoSession, readDemoSession, startDemoSession } from '../sandbox/demoSession';
+import { trackDemo } from '../sandbox/demoAccess';
+import { DemoProgressNotice } from '../../website/pages/demo/DemoProgressNotice';
+import { FirstSignupGuide } from '../../accounts/components/FirstSignupGuide';
+import { useWorkspaceActivity } from '../hooks/useWorkspaceActivity';
 import { pageTheme } from '../../../pageThemes';
+import { domainForPath } from '../../../shared/workspace/domains';
+import { buildNav, NAV_SECTIONS, type NavItem } from '../../../shared/workspace/navigation';
 import { CanonicalCopy } from '../../../shared/content/CanonicalCopy';
 import { Brand } from '../../../shared/ui/Brand';
 import { Button } from '../../../shared/ui/Button';
@@ -50,7 +43,7 @@ import { Empty } from '../../../shared/ui/Empty';
 import { Field } from '../../../shared/ui/Field';
 import { Loading } from '../../../shared/ui/Loading';
 import { Modal } from '../../../shared/ui/Modal';
-import type { Action, Context, Status, WorkspaceState } from '../../../types';
+import type { Action, Context, Objective, Status, WorkspaceState } from '../../../types';
 
 export interface WorkspaceContext {
   state: WorkspaceState;
@@ -63,29 +56,10 @@ export interface WorkspaceContext {
 export function useWorkspace() {
   return useOutletContext<WorkspaceContext>();
 }
-const navigation = [
-  ['Overview', '/os', LayoutDashboard],
-  ['AI Settings', '/os/settings/ai', Settings2],
-  ['Today', '/os/today', Sun],
-  ['Clarity', '/os/clarity', Compass],
-  ['Capability', '/os/capability', Layers3],
-  ['Consistency', '/os/consistency', ListTodo],
-  ['Progress', '/os/progress', TrendingUp],
-  ['Rhythm', '/os/rhythm', CalendarDays],
-  ['Commercial', '/os/commercial', GitBranch],
-  ['Opportunities', '/os/opportunities', Target],
-  ['Growth', '/os/growth', BarChart3],
-  ['Knowledge', '/os/knowledge', Layers3],
-  ['Talent', '/os/talent', Users],
-  ['Teams', '/os/teams', Users],
-  ['Finance', '/os/finance', Wallet],
-  ['People', '/os/people', Network],
-  ['Engines', '/os/engines', Cpu],
-  ['Integrations', '/os/integrations', Plug],
-  ['Guided Scoping', '/os/scoping/new', Wand2],
-  ['Learning', '/os/learning', GraduationCap],
-  ["What's new", '/os/whats-new', Bell],
-] as const;
+/** Flat [title, path, icon] list of every workspace tool, for search and the page title. */
+const navigation = NAV_SECTIONS.flatMap((section) => section.items).map(
+  (entry) => [entry.title, entry.to, entry.icon] as const,
+);
 export function WorkspaceShell() {
   const [state, setState] = useState<WorkspaceState | null>(null);
   const [error, setError] = useState('');
@@ -94,14 +68,30 @@ export function WorkspaceShell() {
   const [objectiveId, setObjectiveId] = useState('');
   const [mobile, setMobile] = useState(false);
   const [query, setQuery] = useState('');
+  const activity = useWorkspaceActivity(state?.workspace.id);
   const navigate = useNavigate();
+  // Demo visitors: which sample persona this tab is showing (null for real accounts).
+  const demoSession = readDemoSession();
   const location = useLocation();
+  useEffect(() => {
+    const demo = readDemoSession();
+    if (demo) void trackDemo('page_viewed', location.pathname, demo.profile, demo.tier);
+  }, [location.pathname]);
+  // Switching persona re-enters the demo in-app (no page reload, which a static host would answer
+  // with its own 404 on a deep link) and returns to the same page on the new persona's sandbox.
+  const switchDemo = (profile: DemoProfile, tier: DemoTier) => {
+    startDemoSession(profile, tier);
+    navigate(`/demo/workspace?${new URLSearchParams({ profile, tier, next: location.pathname })}`, {
+      replace: true,
+    });
+  };
   const refreshSequence = useRef(0);
   const displayedWorkspace = useRef<string | null>(null);
   const refresh = useCallback(async () => {
     const sequence = ++refreshSequence.current;
     try {
-      const next = await api<WorkspaceState>('/state');
+      const { workspaceStateSchema } = await import('../../../contracts/workspace.mjs');
+      const next = await apiValidated('/state', workspaceStateSchema);
       if (sequence !== refreshSequence.current) return;
       if (displayedWorkspace.current && displayedWorkspace.current !== next.workspace.id) {
         setModal(null);
@@ -113,11 +103,14 @@ export function WorkspaceShell() {
       setError('');
     } catch (e) {
       if (sequence !== refreshSequence.current) return;
-      if (e instanceof ApiError && e.status === 401) navigate('/login', { replace: true });
+      if (e instanceof ApiError && e.status === 401)
+        navigate(`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`, {
+          replace: true,
+        });
       else setError((e as Error).message);
       throw e;
     }
-  }, [navigate]);
+  }, [navigate, location.pathname, location.search]);
   useEffect(() => {
     void refresh().catch(() => {});
     const poll = () => {
@@ -175,6 +168,24 @@ export function WorkspaceShell() {
       <Loading />
     );
   const pending = state.actions.filter((a) => a.status === 'Needs review').length;
+  const nav = buildNav(activity);
+  const link = (entry: NavItem) => {
+    const Icon = entry.icon;
+    const count = entry.title === 'Today' ? pending : (entry.badge ?? 0);
+    return (
+      <NavLink
+        key={entry.to}
+        to={entry.to}
+        end
+        data-domain={entry.domain}
+        className={({ isActive }) => (isActive ? 'sidebar-link active' : 'sidebar-link')}
+      >
+        <Icon size={18} strokeWidth={1.6} />
+        {entry.title}
+        {count > 0 && <span className="nav-count">{count}</span>}
+      </NavLink>
+    );
+  };
   const current =
     [
       ...navigation,
@@ -210,7 +221,7 @@ export function WorkspaceShell() {
     ...navigation.map(([title, path]) => ({ id: path, title, type: 'Page', path })),
   ].filter((x) => x.title.toLowerCase().includes(query.toLowerCase()));
   return (
-    <div className="workspace-layout">
+    <div className="workspace-layout" data-domain={domainForPath(location.pathname)}>
       <a className="skip-link" href="#workspace-main">
         Skip to workspace
       </a>
@@ -266,18 +277,20 @@ export function WorkspaceShell() {
         </label>
         <div className="sidebar-label">YOUR OPERATING SPACE</div>
         <nav aria-label="Workspace navigation">
-          {navigation.map(([title, to, Icon]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end
-              className={({ isActive }) => (isActive ? 'sidebar-link active' : 'sidebar-link')}
-            >
-              <Icon size={18} strokeWidth={1.6} />
-              {title}
-              {title === 'Today' && pending > 0 && <span className="nav-count">{pending}</span>}
-            </NavLink>
+          {nav.sections.map((section) => (
+            <div className="ws-nav-section" data-domain={section.domain} key={section.label}>
+              <div className="ws-nav-heading">{section.label}</div>
+              {section.items.map(link)}
+            </div>
           ))}
+          {nav.more.length > 0 && (
+            <details className="ws-nav-more">
+              <summary>
+                More features <span className="ws-nav-more-count">{nav.more.length}</span>
+              </summary>
+              {nav.more.map(link)}
+            </details>
+          )}
           <div className="sidebar-divider" />
           <NavLink to="/os/companion" className="sidebar-link companion-link">
             <Sparkles size={18} />
@@ -293,6 +306,10 @@ export function WorkspaceShell() {
           </NavLink>
         </nav>
         <div className="sidebar-bottom">
+          <Link to="/guides#user-guide-title" className="sidebar-link">
+            <BookOpen size={18} />
+            User guide
+          </Link>
           <div className="control-note">
             <ShieldCheck size={16} />
             <span>
@@ -322,6 +339,11 @@ export function WorkspaceShell() {
               aria-label="Sign out"
               onClick={async () => {
                 try {
+                  if (readDemoSession()) {
+                    endDemoSession();
+                    navigate('/demo');
+                    return;
+                  }
                   await api('/auth/logout', {});
                   navigate('/');
                 } catch (e) {
@@ -349,7 +371,11 @@ export function WorkspaceShell() {
             <span>{String(current)}</span>
           </div>
           <div>
-            <button className="search-button" onClick={() => setModal('search')}>
+            <button
+              className="search-button"
+              aria-label="Search workspace"
+              onClick={() => setModal('search')}
+            >
               <Search size={16} />
               <span>Search your workspace</span>
               <kbd>
@@ -365,24 +391,74 @@ export function WorkspaceShell() {
               {pending > 0 && <span />}
             </Link>
             <span className="topbar-divider" />
+            {state.user.ecosystemAdmin && <Link to="/os/settings/demo-leads">Demo leads</Link>}
             <span className="avatar avatar-small">{state.user.name[0]}</span>
           </div>
         </header>
         {state.user.demo && (
-          <div className="demo-banner">
+          <div className="demo-banner" role="region" aria-label="Demo controls">
             <span>
               <span className="gold-dot" /> Your own sample workspace. Explore freely; changes are
-              saved in this session.
+              saved for your next visit. Keep your personal email link to return.
             </span>
-            <Link to="/signup">
+            {demoSession && (
+              <span className="demo-banner-controls">
+                <select
+                  name="demo-profile"
+                  aria-label="Sample persona"
+                  value={demoSession.profile}
+                  onChange={(e) => switchDemo(e.target.value as DemoProfile, demoSession.tier)}
+                >
+                  {PROFILES.map((profile) => (
+                    <option key={profile}>{profile}</option>
+                  ))}
+                </select>
+                <select
+                  name="demo-tier"
+                  aria-label="Sample tier"
+                  value={demoSession.tier}
+                  onChange={(e) => switchDemo(demoSession.profile, e.target.value as DemoTier)}
+                >
+                  {TIERS.map((tier) => (
+                    <option key={tier}>{tier}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    endDemoSession();
+                    navigate('/demo');
+                  }}
+                >
+                  Exit demo
+                </button>
+              </span>
+            )}
+            <Link
+              to="/signup"
+              onClick={() => {
+                if (demoSession)
+                  void trackDemo(
+                    'signup_clicked',
+                    '/signup',
+                    demoSession.profile,
+                    demoSession.tier,
+                  );
+                endDemoSession();
+              }}
+            >
               Create your workspace <ArrowUpRight size={13} />
             </Link>
           </div>
         )}
+        {state.user.demo && <DemoProgressNotice />}
         <main
           id="workspace-main"
           className="workspace-main"
           data-page-theme={pageTheme(location.pathname)}
+          // Workspace tools own their hover and active states; the reading tint is for public pages.
+          data-scroll-feedback="off"
           tabIndex={-1}
         >
           {error && (
@@ -415,6 +491,7 @@ export function WorkspaceShell() {
           </button>
         </div>
       )}
+      <FirstSignupGuide userId={state.user.id} demo={state.user.demo} />
       {modal === 'objective' && (
         <ObjectiveForm
           context={state.workspace.context}
@@ -482,12 +559,14 @@ export function WorkspaceShell() {
     </div>
   );
 }
-function ObjectiveForm({
+export function ObjectiveForm({
   context,
+  objective,
   onSaved,
   onClose,
 }: {
   context: Context;
+  objective?: Objective;
   onSaved: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -496,9 +575,15 @@ function ObjectiveForm({
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    data.title = String(data.title).toUpperCase();
     setBusy(true);
+    setError('');
     try {
-      await api('/objectives', data);
+      await api(
+        objective ? `/objectives/${objective.id}` : '/objectives',
+        objective ? { ...data, version: objective.version } : data,
+        objective ? 'PATCH' : 'POST',
+      );
       await onSaved();
     } catch (e) {
       setError((e as Error).message);
@@ -507,7 +592,7 @@ function ObjectiveForm({
     }
   }
   return (
-    <Modal title="What do you want to move forward?" onClose={onClose}>
+    <Modal title={objective ? 'Edit goal' : 'What do you want to move forward?'} onClose={onClose}>
       <p className="modal-description">Start with an outcome. You can build the work around it.</p>
       <form onSubmit={submit}>
         <Field label="Your objective">
@@ -515,12 +600,30 @@ function ObjectiveForm({
             name="title"
             required
             maxLength={500}
+            defaultValue={objective?.title.toUpperCase()}
+            autoCapitalize="characters"
+            onChange={(e) => {
+              const input = e.currentTarget;
+              const start = input.selectionStart;
+              const end = input.selectionEnd;
+              const value = input.value;
+              const upper = value.toUpperCase();
+              if (upper !== value) {
+                input.value = upper;
+                if (start !== null && end !== null)
+                  input.setSelectionRange(
+                    value.slice(0, start).toUpperCase().length,
+                    value.slice(0, end).toUpperCase().length,
+                  );
+              }
+            }}
             placeholder="e.g. Launch a focused advisory service"
           />
         </Field>
         <Field label="Why it matters">
           <textarea
             name="description"
+            defaultValue={objective?.description}
             maxLength={5000}
             rows={3}
             placeholder="Describe the situation and the change you want to make."
@@ -534,7 +637,7 @@ function ObjectiveForm({
             </div>
           </Field>
           <Field label="Priority">
-            <select name="priority" defaultValue="Medium">
+            <select name="priority" defaultValue={objective?.priority ?? 'Medium'}>
               <option>High</option>
               <option>Medium</option>
               <option>Low</option>
@@ -544,6 +647,7 @@ function ObjectiveForm({
         <Field label="What does success look like?">
           <input
             name="success"
+            defaultValue={objective?.success}
             maxLength={5000}
             placeholder="An observable result, in your own words"
           />
@@ -551,12 +655,13 @@ function ObjectiveForm({
         <Field label="Constraints to keep in view">
           <input
             name="constraints"
+            defaultValue={objective?.constraints}
             maxLength={5000}
             placeholder="Time, resources, assumptions, or boundaries"
           />
         </Field>
         <Field label="Target date (optional)">
-          <DatePicker name="targetDate" />
+          <DatePicker name="targetDate" defaultValue={objective?.targetDate} />
         </Field>
         {error && (
           <p className="form-error" role="alert">
@@ -568,7 +673,7 @@ function ObjectiveForm({
             Cancel
           </Button>
           <Button type="submit" disabled={busy}>
-            {busy ? 'Saving…' : 'Create objective'}
+            {busy ? 'Saving…' : objective ? 'Save changes' : 'Create objective'}
             <Plus size={16} />
           </Button>
         </div>

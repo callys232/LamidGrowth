@@ -1,18 +1,90 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { UpdatedDocumentPage } from '../../../../shared/content/UpdatedDocumentPage';
 import type { DocumentPageProps } from '../../../../shared/content/types';
 import content from './content.json';
 import { HomeFooter } from './components/HomeFooter';
-import { HomeVideoHero } from './components/HomeVideoHero';
-import { HomeHeroSlide } from './slides/HomeHeroSlide';
-import { HomeExperienceSlide } from './slides/HomeExperienceSlide';
-import { HomeOutcomesSlide } from './slides/HomeOutcomesSlide';
-import { HomeRhythmSlide } from './slides/HomeRhythmSlide';
-import { HomeExpansionSlide } from './slides/HomeExpansionSlide';
-import { HomePillarsSlide } from './slides/HomePillarsSlide';
-import { HomeHowItWorksSlide } from './slides/HomeHowItWorksSlide';
-import { HomeNarrativeSlide } from './slides/HomeNarrativeSlide';
-import { HomeLongFormSlide } from './slides/HomeLongFormSlide';
+import {
+  LandingAi,
+  LandingClose,
+  LandingHero,
+  LandingProducts,
+  LandingProofBar,
+  LandingResults,
+} from './landing/Landing';
 import './home.css';
+
+const outcomeSteps = [
+  {
+    title: 'Start with what matters',
+    text: 'Bring a decision, opportunity, challenge or plan. Your Companion helps you find the next step.',
+  },
+  {
+    title: 'Work toward the outcome',
+    text: 'Connect the context, capability and action required to move the work forward.',
+  },
+  {
+    title: 'Build a useful rhythm',
+    text: 'Keep progress visible today, this week and over time—without losing control.',
+  },
+] as const;
+
+function HomeOutcomeSummary() {
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setInView(true);
+        observer.disconnect();
+      },
+      { threshold: 0.15, rootMargin: '0px 0px 40px 0px' },
+    );
+    observer.observe(el);
+    const timer = setTimeout(() => setInView(true), 1200);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      className={`home-outcome-summary ${inView ? 'is-in-view' : ''}`}
+      aria-labelledby="home-outcome-title"
+    >
+      <div className="home-outcome-summary-inner">
+        <h2 id="home-outcome-title">From your objective to steady progress.</h2>
+        <div className="home-outcome-progress-track" aria-hidden="true">
+          <div className="home-outcome-progress-bar" />
+        </div>
+        <div className="home-outcome-summary-grid">
+          {outcomeSteps.map((step, index) => (
+            <article
+              key={step.title}
+              style={{ '--step-i': index } as CSSProperties}
+              className="home-outcome-step-card"
+            >
+              <div className="home-outcome-step-badge">
+                <span className="home-outcome-step-num">0{index + 1}</span>
+                <span className="home-outcome-step-dot" />
+              </div>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /** Preserve the GitHub homepage's original section components and reading order.
  * The approved video hero and document additions use homepage-owned presentation. Three original
@@ -22,16 +94,13 @@ export function HomeDocumentPage({ embedded = false }: DocumentPageProps) {
   if (embedded) return <UpdatedDocumentPage content={content} embedded />;
   return (
     <div className="lamid-home" data-source-page={content.page}>
-      <HomeVideoHero />
-      <HomeHeroSlide />
-      <HomeExperienceSlide />
-      <HomeOutcomesSlide />
-      <HomeRhythmSlide />
-      <HomeExpansionSlide />
-      <HomePillarsSlide />
-      <HomeHowItWorksSlide />
-      <HomeLongFormSlide />
-      <HomeNarrativeSlide />
+      <LandingHero />
+      <LandingProofBar />
+      <LandingProducts />
+      <LandingAi />
+      <LandingResults />
+      <HomeOutcomeSummary />
+      <LandingClose />
       <HomeFooter />
     </div>
   );

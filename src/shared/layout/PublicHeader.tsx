@@ -1,10 +1,13 @@
-import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Brand } from '../ui/Brand';
 import { Cta } from '../ui/Cta';
 import { MotionSurface } from '../visuals/Motion';
-import { applyTheme, getStoredTheme } from '../lib/theme';
+import { PublicUtilityBar, type SearchEntry } from './PublicUtilityBar';
+import { api } from '../../api';
+
+type Session = { user: { name: string } | null };
 
 type Entry = [string, string, string?];
 const menus: {
@@ -154,28 +157,51 @@ const menus: {
   },
 ];
 
+// Everything the utility-bar search can find: every mega-menu destination plus the top-level pages.
+const searchIndex: SearchEntry[] = [
+  { label: 'Home', description: 'The LAMID ONE operating system.', to: '/' },
+  ...menus.flatMap((menu) =>
+    menu.groups.flatMap((group) =>
+      group.entries
+        .filter((entry): entry is [string, string, string] => Boolean(entry[2]))
+        .map(([label, description, to]) => ({ label, description, to })),
+    ),
+  ),
+  { label: 'Pricing', description: 'Plans and pricing.', to: '/pricing' },
+  { label: 'Demo', description: 'See LAMID ONE in action.', to: '/demo#demo-player' },
+  { label: 'Customer support', description: 'Get help from the team.', to: '/support' },
+  {
+    label: 'Contact sales',
+    description: 'Talk to us about your organization.',
+    to: '/enterprise/contact',
+  },
+  { label: 'Enterprise', description: 'LAMID ONE for large organizations.', to: '/enterprise' },
+  { label: 'About', description: 'Who we are and why we built LAMID ONE.', to: '/about' },
+  { label: 'Our story', description: 'How LAMID ONE came to be.', to: '/about/story' },
+  { label: 'Leadership', description: 'The people behind LAMID ONE.', to: '/about/leadership' },
+  { label: 'Careers', description: 'Join the team.', to: '/careers' },
+  { label: 'Press', description: 'News and media resources.', to: '/press' },
+  { label: 'Contact', description: 'Get in touch.', to: '/contact' },
+  { label: 'Accessibility', description: 'Our accessibility commitments.', to: '/accessibility' },
+  { label: 'Privacy policy', description: 'How we handle your data.', to: '/legal/privacy' },
+  { label: 'Terms of service', description: 'The terms that govern use.', to: '/legal/terms' },
+  { label: 'Log in', description: 'Sign in to your workspace.', to: '/login' },
+  { label: 'Start', description: 'Get Started.', to: '/start' },
+];
+
 export function PublicHeader() {
-  const [dark, setDark] = useState(
-    () =>
-      getStoredTheme() === 'dark' ||
-      (getStoredTheme() === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches),
-  );
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  // Signed-in state: unknown (null) until the session check resolves, so the header keeps showing
+  // the signed-out actions rather than flashing between the two. Any failure reads as signed out.
+  const [signedInAs, setSignedInAs] = useState<string | null>(null);
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const sync = () =>
-      setDark(
-        document.documentElement.dataset.theme === 'dark' ||
-          (!document.documentElement.dataset.theme && media.matches),
-      );
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    media.addEventListener('change', sync);
+    let live = true;
+    api<Session>('/auth/session')
+      .then((session) => live && setSignedInAs(session.user?.name ?? null))
+      .catch(() => {});
     return () => {
-      observer.disconnect();
-      media.removeEventListener('change', sync);
+      live = false;
     };
   }, []);
   const [mobile, setMobile] = useState(false);
@@ -198,7 +224,24 @@ export function PublicHeader() {
       setHoverEnabled(false);
     }, 160);
   };
-  const navigate = () => {
+  const [lastVisitedLink, setLastVisitedLink] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem('lg_last_visited_nav_link');
+      if (saved) setLastVisitedLink(saved);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+  const navigate = (to?: string) => {
+    if (to) {
+      setLastVisitedLink(to);
+      try {
+        window.sessionStorage.setItem('lg_last_visited_nav_link', to);
+      } catch {
+        // Ignore storage errors
+      }
+    }
     close();
     setMobile(false);
   };
@@ -226,6 +269,7 @@ export function PublicHeader() {
   }, []);
   return (
     <>
+      <PublicUtilityBar searchIndex={searchIndex} signedIn={Boolean(signedInAs)} />
       {active && !mobile && (
         <div className="mega-backdrop" aria-hidden="true" onPointerDown={close} />
       )}
@@ -242,7 +286,7 @@ export function PublicHeader() {
         }}
       >
         <div className="header-container">
-          <Brand logo />
+          <Brand full={isHome} compact />
           <button
             className="mobile-menu icon-button"
             aria-label={mobile ? 'Close navigation' : 'Open navigation'}
@@ -260,7 +304,7 @@ export function PublicHeader() {
             aria-label="Main navigation"
             className={mobile ? 'public-nav is-open' : 'public-nav'}
           >
-            <Link to="/" onPointerEnter={close} onClick={navigate}>
+            <Link to="/" onPointerEnter={close} onClick={() => navigate()}>
               Home
             </Link>
             {menus.map((menu) => (
@@ -320,6 +364,35 @@ export function PublicHeader() {
                     role="region"
                     aria-labelledby={`trigger-${menu.title}`}
                   >
+                    <svg
+                      className="mega-vector-bg"
+                      aria-hidden="true"
+                      viewBox="0 0 1200 360"
+                      fill="none"
+                      preserveAspectRatio="xMidYMid slice"
+                    >
+                      <path
+                        d="M-60 280 C 220 140, 520 340, 860 170 T 1280 90"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                      />
+                      <path
+                        d="M-40 330 C 280 210, 600 360, 940 210 T 1260 150"
+                        stroke="currentColor"
+                        strokeWidth="0.9"
+                        strokeDasharray="6 6"
+                      />
+                      <circle cx="860" cy="170" r="3.5" fill="currentColor" />
+                      <circle cx="1060" cy="128" r="140" stroke="currentColor" strokeWidth="0.9" />
+                      <circle
+                        cx="1060"
+                        cy="128"
+                        r="210"
+                        stroke="currentColor"
+                        strokeWidth="0.8"
+                        strokeDasharray="4 8"
+                      />
+                    </svg>
                     <div className="mega-inner">
                       <div className="mega-intro">
                         <h2>
@@ -341,11 +414,13 @@ export function PublicHeader() {
                               {group.entries.map(([label, description, to]) => (
                                 <li key={label}>
                                   {to ? (
-                                    <Link to={to} onClick={navigate}>
-                                      <span className="mega-link-title">
-                                        {label}
-                                        <ArrowUpRight size={15} />
-                                      </span>
+                                    <Link
+                                      to={to}
+                                      className={lastVisitedLink === to ? 'is-last-visited' : undefined}
+                                      data-last-visited={lastVisitedLink === to ? 'true' : undefined}
+                                      onClick={() => navigate(to)}
+                                    >
+                                      <span className="mega-link-title">{label}</span>
                                       <span className="mega-description">{description}</span>
                                     </Link>
                                   ) : (
@@ -368,24 +443,24 @@ export function PublicHeader() {
                 )}
               </div>
             ))}
-            <Link to="/pricing" onPointerEnter={close} onClick={navigate}>
+            <Link to="/pricing" onPointerEnter={close} onClick={() => navigate()}>
               Pricing
+            </Link>
+            <Link to="/demo#demo-player" onPointerEnter={close} onClick={() => navigate()}>
+              Demo
             </Link>
           </nav>
           <div className="header-actions">
-            <button
-              type="button"
-              className="theme-toggle icon-button"
-              aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
-              title={`Switch to ${dark ? 'light' : 'dark'} mode`}
-              onClick={() => applyTheme(dark ? 'light' : 'dark')}
-            >
-              {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-            </button>
-            <Link to="/login" className="sign-in" onClick={navigate}>
-              Sign in
-            </Link>
-            <Cta to="/start">Experience LAMID ONE</Cta>
+            {signedInAs ? (
+              <>
+                <span className="sign-in signed-in-as" title={`Signed in as ${signedInAs}`}>
+                  {signedInAs.split(/\s+/)[0]}
+                </span>
+                <Cta to="/os">Open workspace</Cta>
+              </>
+            ) : (
+              <Cta to="/start">Get Started</Cta>
+            )}
           </div>
         </div>
       </header>
