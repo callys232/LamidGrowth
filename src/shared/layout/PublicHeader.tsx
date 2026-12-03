@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Brand } from '../ui/Brand';
@@ -224,7 +224,24 @@ export function PublicHeader() {
       setHoverEnabled(false);
     }, 160);
   };
-  const navigate = () => {
+  const [lastVisitedLink, setLastVisitedLink] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem('lg_last_visited_nav_link');
+      if (saved) setLastVisitedLink(saved);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+  const navigate = (to?: string) => {
+    if (to) {
+      setLastVisitedLink(to);
+      try {
+        window.sessionStorage.setItem('lg_last_visited_nav_link', to);
+      } catch {
+        // Ignore storage errors
+      }
+    }
     close();
     setMobile(false);
   };
@@ -287,7 +304,7 @@ export function PublicHeader() {
             aria-label="Main navigation"
             className={mobile ? 'public-nav is-open' : 'public-nav'}
           >
-            <Link to="/" onPointerEnter={close} onClick={navigate}>
+            <Link to="/" onPointerEnter={close} onClick={() => navigate()}>
               Home
             </Link>
             {menus.map((menu) => (
@@ -347,6 +364,35 @@ export function PublicHeader() {
                     role="region"
                     aria-labelledby={`trigger-${menu.title}`}
                   >
+                    <svg
+                      className="mega-vector-bg"
+                      aria-hidden="true"
+                      viewBox="0 0 1200 360"
+                      fill="none"
+                      preserveAspectRatio="xMidYMid slice"
+                    >
+                      <path
+                        d="M-60 280 C 220 140, 520 340, 860 170 T 1280 90"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                      />
+                      <path
+                        d="M-40 330 C 280 210, 600 360, 940 210 T 1260 150"
+                        stroke="currentColor"
+                        strokeWidth="0.9"
+                        strokeDasharray="6 6"
+                      />
+                      <circle cx="860" cy="170" r="3.5" fill="currentColor" />
+                      <circle cx="1060" cy="128" r="140" stroke="currentColor" strokeWidth="0.9" />
+                      <circle
+                        cx="1060"
+                        cy="128"
+                        r="210"
+                        stroke="currentColor"
+                        strokeWidth="0.8"
+                        strokeDasharray="4 8"
+                      />
+                    </svg>
                     <div className="mega-inner">
                       <div className="mega-intro">
                         <h2>
@@ -368,11 +414,13 @@ export function PublicHeader() {
                               {group.entries.map(([label, description, to]) => (
                                 <li key={label}>
                                   {to ? (
-                                    <Link to={to} onClick={navigate}>
-                                      <span className="mega-link-title">
-                                        {label}
-                                        <ArrowUpRight size={15} />
-                                      </span>
+                                    <Link
+                                      to={to}
+                                      className={lastVisitedLink === to ? 'is-last-visited' : undefined}
+                                      data-last-visited={lastVisitedLink === to ? 'true' : undefined}
+                                      onClick={() => navigate(to)}
+                                    >
+                                      <span className="mega-link-title">{label}</span>
                                       <span className="mega-description">{description}</span>
                                     </Link>
                                   ) : (
@@ -395,10 +443,10 @@ export function PublicHeader() {
                 )}
               </div>
             ))}
-            <Link to="/pricing" onPointerEnter={close} onClick={navigate}>
+            <Link to="/pricing" onPointerEnter={close} onClick={() => navigate()}>
               Pricing
             </Link>
-            <Link to="/demo#demo-player" onPointerEnter={close} onClick={navigate}>
+            <Link to="/demo#demo-player" onPointerEnter={close} onClick={() => navigate()}>
               Demo
             </Link>
           </nav>

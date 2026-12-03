@@ -27,12 +27,12 @@ export const HERO_TOOL: FeaturedTool = {
       body: 'Six checks: the right question, real options, solid facts, clear criteria, sound logic and a committed owner. You’ll see which one is letting the decision down.',
     },
     {
-      title: 'A score a strong pitch can’t inflate',
+      title: 'Get a score a strong pitch can’t inflate',
       body: 'Your score is capped by the weakest check, so one fatal gap can’t hide behind five good answers.',
     },
     {
       title: 'Bigger stakes, higher bar',
-      body: 'Say what’s riding on it and how hard it is to undo. A costly, one-way call has to clear a higher bar before it counts as ready.',
+      body: 'Every decision is scrutinized by a high verification stake before it counts as ready.',
     },
     {
       title: 'Leave with clear next steps',

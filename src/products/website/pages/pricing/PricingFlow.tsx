@@ -18,7 +18,7 @@ export const pricingAnchors = [
   { id: 'plans', label: 'Plans' },
   { id: 'billables', label: 'Prices' },
   { id: 'bundle', label: 'Build a bundle' },
-  { id: 'compare', label: 'Every billable' },
+  { id: 'compare', label: 'All products' },
 ] as const;
 
 export function PricingHero() {
@@ -182,7 +182,7 @@ export function PricingCards({
   return (
     <section className="pricing-block" id="billables" aria-labelledby="pricing-prices-title">
       <header className="pricing-block-head">
-        <h2 id="pricing-prices-title">Every billable, in the open</h2>
+        <h2 id="pricing-prices-title">Every product, in the open</h2>
         <p>
           {billables ? (
             <>
@@ -265,7 +265,7 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
   }, [billables, filter]);
   const shown = open ? rows : rows.slice(0, PREVIEW_ROWS);
   const filters = [
-    { id: 'all', label: 'All billables' },
+    { id: 'all', label: 'All products' },
     { id: 'free', label: 'Free engines' },
     ...engines.map((e) => ({ id: e, label: e })),
   ];
@@ -273,13 +273,13 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
   return (
     <section className="pricing-block" id="compare" aria-labelledby="pricing-compare-title">
       <header className="pricing-block-head">
-        <h2 id="pricing-compare-title">All billables</h2>
+        <h2 id="pricing-compare-title">All products</h2>
       </header>
       {!billables ? (
         <SkeletonCards count={2} />
       ) : (
         <>
-          <div className="pricing-filters" role="group" aria-label="Filter billables">
+          <div className="pricing-filters" role="group" aria-label="Filter products">
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -309,11 +309,7 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
                   <tr key={tool.id}>
                     <td>{tool.name}</td>
                     <td>{tool.home_engine}</td>
-                    <td>
-                      {tool.human_gate === 'none'
-                        ? 'Runs autonomously'
-                        : `Human ${tool.human_gate}`}
-                    </td>
+                    <td>100% Human (Human controlled)</td>
                     <td>
                       {tool.points_cost === 0
                         ? 'Free'

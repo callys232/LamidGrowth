@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ProductSuiteConfig } from '../ProductSuitePage';
 import './heroes.css';
@@ -106,13 +107,101 @@ const suiteLayoutMap: Record<string, string> = {
   advisory: 'executive-rail',
 };
 
+const suiteTitleAnimationMap: Record<string, string> = {
+  advisory: 'typewriter',
+  strategy: 'word-cascade',
+  decisions: 'clip-wipe',
+  people: 'kerning-settle',
+  operations: 'word-wave',
+  finance: 'mask-rise',
+  'risk-governance': 'blur-focus',
+  'growth-change': 'split-shift',
+};
+
 export function SuiteHeroDispatcher({ config }: SuiteHeroProps) {
   const visual = suiteVisualCopy[config.id] || suiteVisualCopy.strategy;
   const artSrc = suite3dArt[config.id] || suite3dArt.strategy;
   const layout = suiteLayoutMap[config.id] || 'split';
+  const titleAnim = suiteTitleAnimationMap[config.id] || 'word-cascade';
+  const isTypewriterSuite = titleAnim === 'typewriter';
+  const [typedLength, setTypedLength] = useState(config.title.length);
+
+  useEffect(() => {
+    if (!isTypewriterSuite) {
+      setTypedLength(config.title.length);
+      return;
+    }
+
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setTypedLength(config.title.length);
+      return;
+    }
+
+    let cancelled = false;
+    let timerId: number | undefined;
+    let intervalId: number | undefined;
+
+    const clearTimers = () => {
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+        timerId = undefined;
+      }
+      if (intervalId !== undefined) {
+        window.clearInterval(intervalId);
+        intervalId = undefined;
+      }
+    };
+
+    const runCycle = () => {
+      if (cancelled) return;
+      clearTimers();
+      setTypedLength(0);
+      let current = 0;
+
+      timerId = window.setTimeout(() => {
+        if (cancelled) return;
+        intervalId = window.setInterval(() => {
+          if (cancelled) return;
+          current += 1;
+          setTypedLength(current);
+
+          if (current >= config.title.length) {
+            clearTimers();
+            timerId = window.setTimeout(() => {
+              if (cancelled) return;
+              intervalId = window.setInterval(() => {
+                if (cancelled) return;
+                current -= 1;
+                setTypedLength(current);
+
+                if (current <= 0) {
+                  clearTimers();
+                  timerId = window.setTimeout(runCycle, 600);
+                }
+              }, 55);
+            }, 10000);
+          }
+        }, 85);
+      }, 280);
+    };
+
+    runCycle();
+
+    return () => {
+      cancelled = true;
+      clearTimers();
+    };
+  }, [config.id, config.title, isTypewriterSuite]);
+
+  const isTyping = isTypewriterSuite && typedLength < config.title.length;
+  const titleWords = config.title.split(' ');
 
   return (
     <section
+      key={config.id}
       className="airy-hero-wrap"
       data-pillar={config.pillar}
       data-suite={config.id}
@@ -131,7 +220,35 @@ export function SuiteHeroDispatcher({ config }: SuiteHeroProps) {
             <span className="airy-hero-eyebrow">{config.eyebrow}</span>
           </div>
 
-          <h1 className="suite-title">{config.title}</h1>
+          <h1 className="suite-title" data-title-anim={titleAnim} aria-label={config.title}>
+            {isTypewriterSuite ? (
+              <>
+                <span className="airy-typewriter-typed">
+                  {config.title.slice(0, typedLength)}
+                  {isTyping && <span className="airy-typewriter-caret" aria-hidden="true" />}
+                </span>
+                {isTyping && (
+                  <span className="airy-typewriter-ghost" aria-hidden="true">
+                    {config.title.slice(typedLength)}
+                  </span>
+                )}
+              </>
+            ) : titleAnim === 'clip-wipe' || titleAnim === 'kerning-settle' || titleAnim === 'blur-focus' ? (
+              <span className="airy-title-phrase">{config.title}</span>
+            ) : (
+              titleWords.map((word, wordIdx) => (
+                <span key={`${word}-${wordIdx}`} className="airy-title-word-wrap">
+                  {wordIdx > 0 ? ' ' : ''}
+                  <span
+                    className="airy-title-word"
+                    style={{ ['--word-i' as string]: wordIdx }}
+                  >
+                    {word}
+                  </span>
+                </span>
+              ))
+            )}
+          </h1>
           <p className="suite-lede">{config.lede}</p>
 
           <div className="prod-actions suite-actions">
@@ -148,19 +265,56 @@ export function SuiteHeroDispatcher({ config }: SuiteHeroProps) {
           <div className="airy-visual-card">
             <div className="airy-visual-3d-frame">
               <img src={artSrc} alt="" loading="eager" decoding="async" />
+              <div className="airy-visual-sheen" />
+              <svg
+                className="airy-visual-hud"
+                viewBox="0 0 360 180"
+                fill="none"
+                preserveAspectRatio="xMidYMid slice"
+              >
+                <circle
+                  className="airy-hud-ring airy-hud-ring-outer"
+                  cx="180"
+                  cy="90"
+                  r="68"
+                  stroke="currentColor"
+                  strokeWidth="0.75"
+                  strokeDasharray="6 8"
+                />
+                <circle
+                  className="airy-hud-ring airy-hud-ring-inner"
+                  cx="180"
+                  cy="90"
+                  r="46"
+                  stroke="currentColor"
+                  strokeWidth="0.75"
+                  strokeDasharray="24 14 4 14"
+                />
+                <circle className="airy-hud-node" cx="248" cy="90" r="3" fill="currentColor" />
+                <circle className="airy-hud-node" cx="134" cy="90" r="2.5" fill="currentColor" />
+              </svg>
             </div>
             <div className="airy-visual-body">
-              <span className="airy-visual-kicker">{visual.kicker}</span>
+              <span className="airy-visual-kicker">
+                <span className="airy-live-dot" />
+                {visual.kicker}
+              </span>
               <p className="airy-visual-headline">{visual.headline}</p>
               <div className="airy-visual-bars">
-                {visual.bars.map((bar) => (
+                {visual.bars.map((bar, barIdx) => (
                   <div key={bar.label} className="airy-visual-bar-row">
                     <div className="airy-visual-bar-meta">
                       <span>{bar.label}</span>
                       <strong>{bar.value}</strong>
                     </div>
                     <div className="airy-visual-bar-track">
-                      <div className="airy-visual-bar-fill" style={{ width: `${bar.pct}%` }} />
+                      <div
+                        className="airy-visual-bar-fill"
+                        style={{
+                          width: `${bar.pct}%`,
+                          ['--bar-i' as string]: barIdx,
+                        }}
+                      />
                     </div>
                   </div>
                 ))}

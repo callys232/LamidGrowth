@@ -4,6 +4,7 @@
   color: var(--prod-navy);
   font-family: 'DM Sans', sans-serif;
 }
+
 .prod-hero,
 .prod-steps,
 .prod-tour,
@@ -12,10 +13,12 @@
   width: min(1200px, 100% - 48px);
   margin-inline: auto;
 }
+
 .prod-hero {
   text-align: center;
   padding: 96px 0 56px;
 }
+
 .prod-eyebrow,
 .prod-kicker {
   font:
@@ -26,6 +29,7 @@
   color: var(--prod-muted);
   margin: 0 0 20px;
 }
+
 .prod-hero h1 {
   font-family: 'Instrument Serif', Georgia, serif;
   font-weight: 400;
@@ -35,12 +39,15 @@
   max-width: 32ch;
   margin: 0 auto;
 }
+
 .prod-hero h1 span {
   display: block;
 }
+
 .prod-hero h1 br {
   display: none;
 }
+
 .prod-lede {
   font-size: 1.2rem;
   line-height: 1.5;
@@ -48,6 +55,7 @@
   max-width: 40rem;
   margin: 24px auto 32px;
 }
+
 .prod-human-control {
   max-width: 42rem;
   margin: 22px auto 0;
@@ -55,12 +63,14 @@
   font-size: 0.98rem;
   line-height: 1.55;
 }
+
 .prod-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
 }
+
 .prod-btn {
   display: inline-block;
   padding: 16px 30px;
@@ -75,37 +85,46 @@
     color 0.2s,
     transform 0.2s;
 }
+
 .prod-btn:hover {
   transform: translateY(-2px);
 }
+
 .prod-btn-solid {
   background: var(--prod-navy);
   color: light-dark(#fff, #0d1a2b);
 }
+
 .prod-btn-solid:hover {
   background: light-dark(#1d3350, #d8e1ee);
   border-color: light-dark(#1d3350, #d8e1ee);
 }
+
 .prod-btn-outline {
   color: var(--prod-navy);
 }
+
 .prod-btn-outline:hover {
   background: var(--prod-navy);
   color: light-dark(#fff, #0d1a2b);
 }
+
 .prod-btn-light {
   background: #fff;
   border-color: #fff;
   color: #0d1a2b;
 }
+
 .prod-btn-light:hover {
   background: #efeeeb;
   border-color: #efeeeb;
 }
+
 .prod-btn-ghost {
   color: #fff;
   border-color: #fff;
 }
+
 .prod-btn-ghost:hover {
   background: #fff;
   color: var(--prod-navy);
@@ -117,14 +136,17 @@
   gap: 24px;
   padding: 24px 0 56px;
 }
+
 .prod-step {
   border-top: 4px solid var(--prod-navy);
   padding-top: 20px;
 }
+
 .prod-step .prod-kicker {
   display: block;
   margin-bottom: 10px;
 }
+
 .prod-step h2 {
   font:
     400 2rem/1.1 'Instrument Serif',
@@ -132,6 +154,7 @@
     serif;
   margin: 0 0 8px;
 }
+
 .prod-step p {
   margin: 0;
   color: var(--prod-muted);
@@ -142,7 +165,8 @@
   border-radius: 16px;
   padding: 64px 48px;
 }
-.prod-tour > h2 {
+
+.prod-tour>h2 {
   font:
     400 clamp(1.8rem, 3.4vw, 2.8rem) / 1.1 'Instrument Serif',
     Georgia,
@@ -151,12 +175,14 @@
   max-width: 24ch;
   margin: 0 auto 40px;
 }
+
 .prod-tour-body {
   display: grid;
   grid-template-columns: 240px 1fr;
   gap: 32px;
   align-items: start;
 }
+
 .prod-jobs {
   list-style: none;
   margin: 0;
@@ -165,6 +191,7 @@
   flex-direction: column;
   gap: 4px;
 }
+
 .prod-jobs button {
   width: 100%;
   display: flex;
@@ -185,20 +212,24 @@
     background 0.2s,
     color 0.2s;
 }
+
 .prod-jobs button small {
   font-weight: 500;
   font-size: 0.8rem;
 }
+
 .prod-jobs button:hover {
   color: var(--prod-navy);
   background: rgba(255, 255, 255, 0.6);
 }
+
 .prod-jobs button.is-active {
   background: #fff;
   color: var(--prod-navy);
   border-left-color: var(--prod-navy);
   font-weight: 700;
 }
+
 .prod-panel {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -209,18 +240,21 @@
   border-radius: 12px;
   padding: 24px;
 }
+
 .prod-media {
   aspect-ratio: 16 / 10;
   border-radius: 8px;
   overflow: hidden;
   background: #0d1a2b;
 }
+
 .prod-media video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
+
 .prod-copy h3 {
   font:
     400 1.7rem/1.2 'Instrument Serif',
@@ -228,12 +262,14 @@
     serif;
   margin: 0 0 16px;
 }
+
 .prod-copy ul {
   margin: 0 0 20px;
   padding-left: 18px;
   color: var(--prod-muted);
   line-height: 1.7;
 }
+
 .prod-copy a {
   color: var(--prod-navy);
   font-weight: 700;
@@ -245,6 +281,7 @@
   max-width: 760px;
   padding: 24px 0 56px;
 }
+
 .prod-faq h2 {
   font:
     600 13px/1 'DM Sans',
@@ -254,14 +291,17 @@
   color: var(--prod-muted);
   margin: 0 0 16px;
 }
+
 .prod-faq details {
   border-top: 1px solid #dcd8cd;
   padding: 18px 0;
 }
+
 .prod-faq summary {
   font-weight: 700;
   cursor: pointer;
 }
+
 .prod-faq p {
   margin: 12px 0 0;
   line-height: 1.55;
@@ -269,7 +309,7 @@
 }
 
 .prod-close {
-  background: #0d1a2b;
+  background: var(--prod-navy);
   color: #fff;
   border-radius: 16px;
   text-align: center;
@@ -278,6 +318,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 20px 48px rgba(13, 26, 43, 0.22);
 }
+
 .prod-close h2 {
   font:
     400 clamp(1.9rem, 3.6vw, 3rem) / 1.1 'Instrument Serif',
@@ -286,6 +327,7 @@
   margin: 0 0 20px;
   color: #ffffff !important;
 }
+
 .prod-close p {
   color: #cbd5e1 !important;
   font-size: 1.12rem;
@@ -299,74 +341,93 @@
     padding: 56px 0 32px;
     text-align: center;
   }
+
   .prod-hero h1 {
     font-size: clamp(1.65rem, 6.2vw, 2.4rem);
     line-height: 1.15;
     text-align: center;
   }
+
   .prod-lede,
   .prod-human-control {
     text-align: center;
   }
+
   .prod-steps,
   .prod-tour-body,
   .prod-panel {
     grid-template-columns: 1fr;
   }
+
   .prod-steps {
     text-align: center;
   }
+
   .prod-step {
     text-align: center;
   }
+
   .prod-step h2,
   .prod-step p,
   .prod-step .prod-kicker {
     text-align: center;
   }
+
   .prod-tour {
     padding: 40px 20px;
   }
-  .prod-tour > h2 {
+
+  .prod-tour>h2 {
     text-align: center;
   }
+
   .prod-copy {
     text-align: center;
   }
+
   .prod-copy h3 {
     text-align: center;
   }
+
   .prod-copy ul {
     text-align: left;
     display: inline-block;
   }
+
   .prod-jobs {
     flex-direction: row;
     overflow-x: auto;
     gap: 0;
   }
+
   .prod-jobs li {
     flex: 0 0 auto;
   }
+
   .prod-jobs button {
     border-left: 0;
     border-bottom: 4px solid transparent;
     white-space: nowrap;
   }
+
   .prod-jobs button small {
     display: none;
   }
+
   .prod-jobs button.is-active {
     border-bottom-color: var(--prod-navy);
   }
+
   .prod-faq {
     text-align: center;
   }
+
   .prod-faq h2,
   .prod-faq details,
   .prod-faq p {
     text-align: center;
   }
+
   .prod-faq summary {
     text-align: center;
     list-style-position: inside;
@@ -450,10 +511,12 @@
 }
 
 @keyframes ps-thumb-float {
+
   0%,
   100% {
     transform: scale(1.01) translateY(0px);
   }
+
   50% {
     transform: scale(1.05) translateY(-4px);
   }

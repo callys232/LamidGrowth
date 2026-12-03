@@ -39,7 +39,7 @@ export function DemoToolsPage() {
         name: String(data.get('name') ?? '').trim(),
         email,
         tier: String(data.get('size') ?? '1-10'),
-        followup: data.get('followup') === 'on',
+        followup: false,
       });
       setRequestedEmail(email);
       setRequestStatus('sent');
@@ -59,23 +59,36 @@ export function DemoToolsPage() {
         <div className="demo-tools-container demo-hero-grid">
           <div className="demo-hero-copy">
             <span className="demo-tools-eyebrow">Free product demo</span>
-            <h1>Get a free demo of LAMID ONE.</h1>
+            <h1 className="demo-brand-h1">
+              <span className="demo-brand-mark">
+                <img
+                  className="brand-full-logo-img brand-full-logo-light"
+                  src="/brand/lamidone-full-logo.png"
+                  alt="LAMID ONE"
+                  width={958}
+                  height={182}
+                />
+                <img
+                  className="brand-full-logo-img brand-full-logo-dark"
+                  src="/brand/lamidone-full-logo-dark.png"
+                  alt="LAMID ONE"
+                  width={958}
+                  height={182}
+                />
+              </span>
+              <span>Free Demo</span>
+            </h1>
             <p>
-              See how our connected growth engines, live diagnostics, and human advisory workflows
-              help you make clearer decisions and execute faster.
+              See how connected growth engines help you make clearer decisions and execute faster:
             </p>
             <ul className="demo-hero-benefits">
               <li>
                 <Check aria-hidden="true" size={16} />
-                <span>Run live diagnostics right away with zero setup or account required</span>
+                <span>Live diagnostics right away with zero setup or account required</span>
               </li>
               <li>
                 <Check aria-hidden="true" size={16} />
-                <span>Explore real workflows tailored to your team size and role</span>
-              </li>
-              <li>
-                <Check aria-hidden="true" size={16} />
-                <span>Get a personal demo link delivered straight to your inbox</span>
+                <span>Human advisory workflows tailored to your team size and role</span>
               </li>
             </ul>
             <div className="demo-hero-actions">
@@ -86,7 +99,7 @@ export function DemoToolsPage() {
                   heroToolRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
               >
-                Try a live engine now <ArrowDown aria-hidden="true" size={16} />
+                Try live engine FREE <ArrowDown aria-hidden="true" size={16} />
               </button>
               <a className="demo-hero-link" href="#profile-demos">
                 Or explore by role
@@ -95,10 +108,8 @@ export function DemoToolsPage() {
           </div>
 
           <div className="demo-request-card" aria-labelledby="demo-request-heading">
-            <h2 id="demo-request-heading">Get your personal demo link</h2>
-            <p className="demo-request-sub">
-              Enter your details to receive a direct link you can revisit anytime.
-            </p>
+            <h2 id="demo-request-heading">Your demo link</h2>
+            <p className="demo-request-sub">Enter your details.</p>
 
             {requestStatus === 'sent' ? (
               <div className="demo-request-sent" role="status">
@@ -124,12 +135,12 @@ export function DemoToolsPage() {
                     name="name"
                     type="text"
                     autoComplete="name"
-                    placeholder="Adaeze Okafor"
+                    placeholder="John Doe"
                     required
                   />
                 </div>
                 <div className="demo-request-field">
-                  <label htmlFor="demo-req-email">Business email</label>
+                  <label htmlFor="demo-req-email">Email</label>
                   <input
                     id="demo-req-email"
                     name="email"
@@ -148,10 +159,6 @@ export function DemoToolsPage() {
                     <option value="251+">251+ people</option>
                   </select>
                 </div>
-                <label className="demo-request-check">
-                  <input type="checkbox" name="followup" />
-                  <span>Send me a 2-day reminder if I do not finish</span>
-                </label>
                 {requestStatus === 'error' && requestError && (
                   <p className="demo-request-error" role="alert">
                     {requestError}
@@ -181,16 +188,16 @@ export function DemoToolsPage() {
             <span>Decades of real-world advisory frameworks</span>
           </div>
           <div className="demo-trust-item">
+            <strong>100% Human</strong>
+            <span>Real advisers alongside clear systems</span>
+          </div>
+          <div className="demo-trust-item">
             <strong>Live Intelligence</strong>
             <span>Interactive diagnostics you can test today</span>
           </div>
           <div className="demo-trust-item">
             <strong>Escrow Advisory</strong>
             <span>Built-in accountability for every milestone</span>
-          </div>
-          <div className="demo-trust-item">
-            <strong>100% Human</strong>
-            <span>Real advisers alongside clear systems</span>
           </div>
         </div>
       </section>

@@ -328,7 +328,7 @@ export function SuiteSimulator({ suiteId }: { suiteId: string }) {
             <p>{cfg.subtitle}</p>
           </div>
           <Link to="/demo" className="suite-inspector-btn">
-            Open Full Sandbox <ChevronRight size={14} aria-hidden="true" />
+            Open Demo <ChevronRight size={14} aria-hidden="true" />
           </Link>
         </div>
 

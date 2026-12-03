@@ -11,6 +11,8 @@ import {
 } from './demoVideos/ToolVideos';
 import type { VideoProps } from './demoVideos/timeline';
 
+const PLAYBACK_RATE = 0.42;
+
 type Chapter = {
   key: string;
   label: string;
@@ -97,7 +99,7 @@ export function DemoVideoPlayer({
     let frame: number;
     let last = performance.now();
     const tick = (now: number) => {
-      time.current += now - last;
+      time.current += (now - last) * PLAYBACK_RATE;
       last = now;
       if (time.current >= chapter.duration) {
         time.current = 0;

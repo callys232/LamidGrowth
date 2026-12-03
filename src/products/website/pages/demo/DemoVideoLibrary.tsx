@@ -104,6 +104,12 @@ export function DemoVideoLibrary({ primary = false }: { primary?: boolean }) {
               playsInline
               preload="auto"
               aria-label={`${selected.tool} sample video demo`}
+              onLoadedMetadata={(e) => {
+                e.currentTarget.playbackRate = 0.6;
+              }}
+              onPlay={(e) => {
+                e.currentTarget.playbackRate = 0.6;
+              }}
               onError={() => setFailed(true)}
             >
               <source src={`/videos/${selected.id}-demo.webm`} type="video/webm" />

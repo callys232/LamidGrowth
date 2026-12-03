@@ -642,7 +642,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
 
                 <div className="suite-pb-modal-foot">
                   <Link className="suite-pb-btn-outline" to="/demo">
-                    Open live sandbox
+                    Open demo
                   </Link>
                   <button
                     type="button"

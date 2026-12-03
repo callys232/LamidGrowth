@@ -5,7 +5,7 @@ export function AuthIntroductionSlide() {
   return (
     <>
       <aside className="auth-aside">
-        <Eyebrow>PROGRESS, WITH INTENTION.</Eyebrow>
+        <Eyebrow>PROGRESS WITH INTENTION.</Eyebrow>
         <OrbitVisual small />
         <blockquote>
           “A clearer view.

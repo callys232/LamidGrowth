@@ -185,7 +185,15 @@ export function LandingHero() {
               <span>Power Intelligent Decisions.</span>
               <span className="lg-hero-accent-row">
                 <span>Build Capabilities.</span>{' '}
-                <span className="lg-hero-accent">Accelerate Growth</span>
+                <span className="lg-hero-accent">
+                  Accelerate{' '}
+                  <span className="lg-hero-swap">
+                    <span className="lg-hero-word lg-hero-word-a">Growth</span>
+                    <span className="lg-hero-word lg-hero-word-b" aria-hidden="true">
+                      Impact
+                    </span>
+                  </span>
+                </span>
               </span>
               <span className="lg-hero-sub-suffix">— all in one place.</span>
             </h1>
@@ -328,9 +336,32 @@ const areaStyle: Record<string, { pillar: string; icon: LucideIcon }> = {
   'Expert advisory': { pillar: 'consistency', icon: MessagesSquare },
 };
 
+const LAST_VISITED_SUITE_STORAGE_KEY = 'lg_last_visited_suite';
+
 export function LandingProducts() {
   const [cardsVisible, setCardsVisible] = useState(false);
+  const [lastVisitedSuite, setLastVisitedSuite] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(LAST_VISITED_SUITE_STORAGE_KEY);
+      if (saved) {
+        setLastVisitedSuite(saved);
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, []);
+
+  const markVisited = (href: string) => {
+    setLastVisitedSuite(href);
+    try {
+      window.sessionStorage.setItem(LAST_VISITED_SUITE_STORAGE_KEY, href);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  };
 
   useEffect(() => {
     const el = gridRef.current;
@@ -378,12 +409,17 @@ export function LandingProducts() {
           {products.map((product, index) => {
             const style = areaStyle[product.name];
             const Icon = style.icon;
+            const suite = product.href.replace('/product/', '');
+            const isVisited = lastVisitedSuite === product.href;
             return (
               <Link
                 key={product.name}
-                className="lg-card"
+                className={`lg-card${isVisited ? ' is-visited' : ''}`}
                 to={product.href}
                 data-pillar={style.pillar}
+                data-suite={suite}
+                data-visited={isVisited ? 'true' : undefined}
+                onClick={() => markVisited(product.href)}
                 style={{ '--card-i': index } as CSSProperties}
               >
                 <div className="lg-card-head">

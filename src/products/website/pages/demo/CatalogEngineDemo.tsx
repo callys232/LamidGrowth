@@ -14,17 +14,17 @@ const TOPIC_META: Record<string, { label: string; prompt: string; thumb: string 
     thumb: '/media/suites/strategy-3d.jpg',
   },
   Decisions: {
-    label: 'Making big calls',
+    label: 'Making decisions',
     prompt: 'Compare options clearly before you commit time or money',
     thumb: '/media/suites/decisions-3d.jpg',
   },
   Operations: {
-    label: 'Fixing delivery & flow',
+    label: 'Delivery Impact',
     prompt: 'Spot bottlenecks, balance workloads, and keep projects moving',
     thumb: '/media/suites/operations-3d.jpg',
   },
   Risk: {
-    label: 'Protecting your business',
+    label: 'Protecting your organization',
     prompt: 'Catch early warning signs before small issues become costly',
     thumb: '/media/suites/risk-governance-3d.jpg',
   },
@@ -39,7 +39,7 @@ const TOPIC_META: Record<string, { label: string; prompt: string; thumb: string 
     thumb: '/media/suites/people-3d.jpg',
   },
   Change: {
-    label: 'Leading change',
+    label: 'Leading Innovation',
     prompt: 'Get your team ready so new plans and systems actually stick',
     thumb: '/media/suites/growth-change-3d.jpg',
   },
@@ -122,6 +122,12 @@ export function CatalogEngineDemo({
                   loop
                   playsInline
                   aria-label={`${engine.engineName}: inputs, analysis and scope walkthrough`}
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.playbackRate = 0.6;
+                  }}
+                  onPlay={(e) => {
+                    e.currentTarget.playbackRate = 0.6;
+                  }}
                   onError={() => setFailed(true)}
                 />
               )}

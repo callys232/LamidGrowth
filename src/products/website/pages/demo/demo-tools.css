@@ -1134,3 +1134,22 @@
     padding: 22px 18px;
   }
 }
+
+.demo-brand-h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: clamp(1.45rem, 2.8vw, 2.45rem);
+}
+.demo-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.demo-brand-mark img {
+  height: clamp(24px, 2.6vw, 32px);
+  width: auto;
+  object-fit: contain;
+}

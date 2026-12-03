@@ -79,7 +79,7 @@ export function AuthMainSlide({
               <Button className="full-width" onClick={() => setStep(1)}>
                 Continue <ArrowRight size={16} />
               </Button>
-              <p className="auth-footnote">Your context can change as your work grows.</p>
+              <p className="auth-footnote">Swap between roles and context flexibly.</p>
               <div className="auth-divider">
                 <span>or take a look first</span>
               </div>
