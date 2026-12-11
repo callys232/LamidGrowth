@@ -720,17 +720,7 @@
   color: var(--text-secondary, #4a5560);
 }
 
-/* Hero extra CTAs and per-section help lines */
-.pricing-hero-more {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-.pricing-hero-more .button {
-  text-decoration: none;
-}
+/* Per-section help lines */
 .content-page .canonical-copy p.pricing-assist,
 .pricing-assist {
   display: flex;

@@ -492,7 +492,21 @@ test('13. Admin retry endpoint re-dispatches a previously failed event', async (
     next();
   });
 
-  mountGroupwareAdmin(app, store, { ecosystemAdminEmails: ['admin@lamid.com'] });
+  // Local stand-in for the Groupware API so the retry never touches the network.
+  const upstreamCalls = [];
+  const upstream = express();
+  upstream.use(express.json());
+  upstream.post('/api/v1/integration/sync/user', (req, res) => {
+    upstreamCalls.push(req.body);
+    res.json({ ok: true, synced: req.body.email });
+  });
+  const upstreamServer = upstream.listen(0);
+  const upstreamUrl = `http://127.0.0.1:${upstreamServer.address().port}`;
+
+  mountGroupwareAdmin(app, store, {
+    ecosystemAdminEmails: ['admin@lamid.com'],
+    baseUrl: upstreamUrl,
+  });
 
   // Seed a failed event
   store.tables.groupware_sync_events.push({
@@ -525,8 +539,10 @@ test('13. Admin retry endpoint re-dispatches a previously failed event', async (
     const updated = store.tables.groupware_sync_events.find((e) => e.id === 'sync_failed_row_1');
     assert.equal(updated.status, 'completed');
     assert.equal(updated.last_error, null);
+    assert.deepEqual(upstreamCalls, [{ email: 'retried@test.com' }]);
   } finally {
     server.close();
+    upstreamServer.close();
   }
 });
 

@@ -17,6 +17,7 @@ import '../product.css';
 import '../product-suite.css';
 import { SuiteVector } from './SuiteVector';
 import './engine-library.css';
+import '../../../../../shared/ui/brand-logo.css';
 
 /**
  * /product/engines — every suite, engine and tool in LAMID ONE: what each does, how to use it,
@@ -39,9 +40,7 @@ function GroupGlance({ group }: { group: LibraryGroup }) {
       </div>
       <div>
         <dt>Open on {tier?.name}</dt>
-        <dd>
-          {open.map((s) => s.name).join(' · ')}
-        </dd>
+        <dd>{open.map((s) => s.name).join(' · ')}</dd>
       </div>
       <div>
         <dt>Price</dt>
@@ -53,6 +52,26 @@ function GroupGlance({ group }: { group: LibraryGroup }) {
   );
 }
 
+/** Brand-red accent phrase: letters write in one by one, a pen-stroke underline sweeps under
+ * them, then a soft wave ripples through the letters on a loop. Screen readers get the plain
+ * phrase; the per-letter spans and the stroke are decorative. */
+function AccentText({ text }: { text: string }) {
+  return (
+    <em className="elib-accent" aria-label={text}>
+      <span className="elib-accent-letters" aria-hidden="true">
+        {Array.from(text).map((ch, i) => (
+          <span key={i} style={{ '--l': i } as CSSProperties}>
+            {ch === ' ' ? '\u00a0' : ch}
+          </span>
+        ))}
+      </span>
+      <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M3 9.5C38 4.5 92 3 197 7.5" pathLength={1} />
+      </svg>
+    </em>
+  );
+}
+
 export function EngineLibraryPage() {
   return (
     <div className="prod-page elib-page" data-scroll-feedback="off">
@@ -61,7 +80,9 @@ export function EngineLibraryPage() {
       <SuiteStack />
       <GroupDeck />
       <section className="prod-close">
-        <h2>Start with the engines that fit your work.</h2>
+        <h2>
+          Start with the <span className="elib-key">dashboards</span> that fit your work.
+        </h2>
         <div className="prod-actions">
           <Link className="prod-btn prod-btn-light" to="/signup">
             Get Started Free
@@ -87,21 +108,48 @@ function LibraryHero() {
       <nav className="ps-crumbs" aria-label="Breadcrumb">
         <Link to="/">Home</Link> <span aria-hidden="true">›</span>{' '}
         <Link to="/product">Product</Link> <span aria-hidden="true">›</span>{' '}
-        <span>Engine library</span>
+        <span>LAMID ONE Suite</span>
       </nav>
       <div className="elib-hero-grid">
         <div>
-          <p className="prod-eyebrow">The engine library</p>
-          <h1>Every engine, what it does, and how to use it.</h1>
+          {/* Same wordmark files as the navbar (Brand full), light/dark swapped by brand-logo.css. */}
+          <div className="elib-brand-eyebrow" role="img" aria-label="LAMID ONE Suite">
+            <img
+              className="brand-full-logo-img brand-full-logo-light"
+              src="/brand/lamidone-full-logo.png"
+              alt="LAMID ONE"
+              width={958}
+              height={182}
+            />
+            <img
+              className="brand-full-logo-img brand-full-logo-dark"
+              src="/brand/lamidone-full-logo-dark.png"
+              alt="LAMID ONE"
+              width={958}
+              height={182}
+            />
+            <span className="elib-suite-word">Suite</span>
+          </div>
+          <h1>
+            Each <span className="elib-key">Dashboard</span>, what it does, and{' '}
+            <span className="elib-nowrap">
+              <AccentText text="how to use it" />.
+            </span>
+          </h1>
           <p className="prod-lede">
-            Each engine does one job — score a decision, find a skills gap, project cash — and shows
-            the method it used. Browse them by suite, see which plan opens each one, and how your
-            kind of work puts them to use. You stay in control of every result.
+            Each module does one job — score a decision, find a skills gap, project cash — and shows
+            the method it used. Browse them by dashboard, see which plan opens each one, and how
+            your kind of work puts them to use. You stay in control of every result.
           </p>
         </div>
         <div className="elib-hero-art" aria-hidden="true">
           {HERO_SUITES.map((id, i) => (
-            <div key={id} className="elib-hero-tile" style={{ '--i': i } as CSSProperties} data-suite={id}>
+            <div
+              key={id}
+              className="elib-hero-tile"
+              style={{ '--i': i } as CSSProperties}
+              data-suite={id}
+            >
               <SuiteVector suite={id} />
             </div>
           ))}
@@ -136,10 +184,13 @@ function TierLadder() {
     <section className="elib-section" aria-labelledby="elib-tiers-title">
       <header className="elib-head">
         <p className="prod-eyebrow">Plans</p>
-        <h2 id="elib-tiers-title">Each plan opens more suites.</h2>
+        <h2 id="elib-tiers-title">
+          Each <span className="elib-key">plan</span> opens more{' '}
+          <span className="elib-key">dashboards</span>.
+        </h2>
         <p>
           Every plan includes everything in the plan before it. Runs use points: {ENGINE_POINTS} per
-          engine run.
+          module run.
         </p>
       </header>
       <ol ref={ladder} className={`elib-ladder${inView ? ' is-in-view' : ''}`}>
@@ -163,7 +214,9 @@ function TierLadder() {
                     <s.icon size={14} aria-hidden="true" /> {s.name}
                   </li>
                 ))}
-                {added.length === 0 && <li className="is-muted">Every suite, for 3–10 people</li>}
+                {added.length === 0 && (
+                  <li className="is-muted">Every dashboard, for 3–10 people</li>
+                )}
               </ul>
             </li>
           );
@@ -178,34 +231,70 @@ function TierLadder() {
 }
 
 function SuiteStack() {
+  const [active, setActive] = useState(LIBRARY_SUITES[0]?.id);
   return (
     <section className="elib-section" aria-labelledby="elib-suites-title">
       <header className="elib-head">
-        <p className="prod-eyebrow">Suites and engines</p>
-        <h2 id="elib-suites-title">What every engine does, and how to use it.</h2>
+        <p className="prod-eyebrow">Dashboards</p>
+        <h2 id="elib-suites-title">
+          What each <span className="elib-key">dashboard</span> does, and{' '}
+          <span className="elib-nowrap">
+            <AccentText text="how to use it" />.
+          </span>
+        </h2>
         <p>
-          Scroll through the suites. In each one, pick an engine to see its method, the steps to run
-          it, and a worked example.
+          Scroll through the dashboards. In each one, pick a module to see its method, the steps to
+          run it, and a worked example.
         </p>
       </header>
+      {/* Phones: pick a dashboard from the chip strip and see one card at a time, instead of
+          scrolling nine full cards. Desktop keeps the sticky stack and hides the strip. */}
+      <div className="elib-stack-chips" role="tablist" aria-label="Dashboards">
+        {LIBRARY_SUITES.map((suite) => {
+          const Icon = suite.icon;
+          return (
+            <button
+              key={suite.id}
+              type="button"
+              role="tab"
+              data-suite={suite.id}
+              aria-selected={suite.id === active}
+              onClick={() => setActive(suite.id)}
+            >
+              <Icon size={15} aria-hidden="true" />
+              {suite.name}
+            </button>
+          );
+        })}
+      </div>
       <div className="elib-stack">
         {LIBRARY_SUITES.map((suite, i) => (
-          <SuiteCard key={suite.id} suite={suite} index={i} />
+          <SuiteCard key={suite.id} suite={suite} index={i} active={suite.id === active} />
         ))}
       </div>
     </section>
   );
 }
 
-function SuiteCard({ suite, index }: { suite: LibrarySuite; index: number }) {
+function SuiteCard({
+  suite,
+  index,
+  active,
+}: {
+  suite: LibrarySuite;
+  index: number;
+  active: boolean;
+}) {
   const [code, setCode] = useState(suite.engines[0]?.code);
+  // Phones fold the steps and worked example behind a toggle; desktop always shows them.
+  const [expanded, setExpanded] = useState(false);
   const engine = suite.engines.find((e) => e.code === code) ?? suite.engines[0];
   const guide = engine ? getEngineGuide(engine) : null;
   const engineIndex = suite.engines.indexOf(engine);
   const Icon = suite.icon;
   return (
     <article
-      className="elib-card"
+      className={`elib-card${active ? ' is-active' : ''}`}
       data-suite={suite.id}
       style={{ '--card-i': index } as CSSProperties}
       aria-labelledby={`elib-${suite.id}`}
@@ -222,23 +311,23 @@ function SuiteCard({ suite, index }: { suite: LibrarySuite; index: number }) {
         </div>
         <SuiteVector suite={suite.id} />
         <p className="elib-card-line">{suite.config.thesis.description}</p>
-        <div className="elib-card-tiers" aria-label="Plans that include this suite">
+        <div className="elib-card-tiers" aria-label="Plans that include this dashboard">
           {tiersFor(suite).map((t) => (
             <span key={t.id}>{t.name}</span>
           ))}
         </div>
         <Link className="elib-card-more" to={`/product/${suite.id}`}>
-          Explore the {suite.name} suite <ArrowRight size={14} aria-hidden="true" />
+          Explore the {suite.name} dashboard <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </aside>
 
       <div className="elib-card-body">
         <div className="elib-engine-nav">
-          <p className="elib-engine-nav-label">{suite.service ? 'Services' : 'Engines'}</p>
+          <p className="elib-engine-nav-label">{suite.service ? 'Services' : 'Modules'}</p>
           <div
             className="elib-engine-list"
             role="listbox"
-            aria-label={`${suite.name} ${suite.service ? 'services' : 'engines'}`}
+            aria-label={`${suite.name} ${suite.service ? 'services' : 'modules'}`}
           >
             {suite.engines.map((e) => (
               <button
@@ -283,25 +372,36 @@ function SuiteCard({ suite, index }: { suite: LibrarySuite; index: number }) {
                 </dd>
               </div>
             </dl>
-            <h5>How to use it</h5>
-            <ol className="elib-steps">
-              {guide.playbookSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <h5>Worked example</h5>
-            <div className="elib-sample">
-              <span className="elib-sample-in">
-                <small>You enter</small>
-                {guide.sampleRun.inputs}
-              </span>
-              <span className="elib-sample-arrow" aria-hidden="true">
-                <ArrowRight size={16} />
-              </span>
-              <span className="elib-sample-out">
-                <small>You get</small>
-                {guide.sampleRun.output}
-              </span>
+            <button
+              type="button"
+              className="elib-more-toggle"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {expanded ? 'Hide steps and example' : 'Steps and worked example'}
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+            <div className={`elib-engine-more${expanded ? ' is-open' : ''}`}>
+              <h5>How to use it</h5>
+              <ol className="elib-steps">
+                {guide.playbookSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <h5>Worked example</h5>
+              <div className="elib-sample">
+                <span className="elib-sample-in">
+                  <small>You enter</small>
+                  {guide.sampleRun.inputs}
+                </span>
+                <span className="elib-sample-arrow" aria-hidden="true">
+                  <ArrowRight size={16} />
+                </span>
+                <span className="elib-sample-out">
+                  <small>You get</small>
+                  {guide.sampleRun.output}
+                </span>
+              </div>
             </div>
             <div className="elib-engine-cta">
               {suite.service ? (
@@ -348,10 +448,12 @@ function GroupDeck() {
     <section className="elib-section" aria-labelledby="elib-groups-title">
       <header className="elib-head">
         <p className="prod-eyebrow">User groups</p>
-        <h2 id="elib-groups-title">How each user group uses the engines.</h2>
+        <h2 id="elib-groups-title">
+          How each user group uses the <span className="elib-key">dashboards</span>.
+        </h2>
         <p>
-          Pick who you are. The card in front shows the suites to start with, the plan that fits,
-          and how to use any engine on your own work.
+          Pick who you are. The card in front shows the dashboards to start with, the plan that
+          fits, and how to use any module on your own work.
         </p>
       </header>
 
@@ -409,7 +511,7 @@ function GroupDeck() {
                 <div className="elib-deck-body">
                   <span className="elib-card-eyebrow">For {g.name}</span>
                   <h3>{g.lead}</h3>
-                  <div className="elib-chips" role="group" aria-label="Start with these suites">
+                  <div className="elib-chips" role="group" aria-label="Start with these dashboards">
                     {groupSuites.map((s) => (
                       <button
                         key={s.id}
@@ -426,7 +528,7 @@ function GroupDeck() {
                     ))}
                   </div>
                   <label className="elib-select">
-                    <span>Engine</span>
+                    <span>Module</span>
                     <select value={engine.code} onChange={(e) => setEngineCode(e.target.value)}>
                       {suite.engines.map((e) => (
                         <option key={e.code} value={e.code}>

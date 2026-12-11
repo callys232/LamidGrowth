@@ -2378,7 +2378,7 @@ small {
   color: var(--text-muted);
 }
 .activity-feed-error {
-  color: #b3261e;
+  color: #c12129;
 }
 .status-pill {
   display: inline-flex;
@@ -2731,7 +2731,7 @@ small {
   color: #fff;
 }
 .date-picker-grid button.is-selected:hover {
-  background: #9c161d;
+  background: #c12129;
 }
 .date-picker-clear {
   display: flex;

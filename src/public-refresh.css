@@ -19,8 +19,8 @@
   --text-secondary: #4f545a;
 
   --pr-cta: var(--signature-red);
-  --pr-cta-hover: #a51c23;
-  --pr-cta-active: #8a1820;
+  --pr-cta-hover: #c12129;
+  --pr-cta-active: #c12129;
   --pr-cta-shadow: 0 1px 0 rgb(13 26 43 / 6%), 0 10px 22px -12px rgb(193 33 41 / 60%);
   --pr-card-shadow: 0 1px 2px rgb(13 26 43 / 6%), 0 14px 32px -20px rgb(13 26 43 / 28%);
   --pr-focus: var(--capability-purple);

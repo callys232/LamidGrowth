@@ -61,8 +61,8 @@ export const ROLE_VISUALS: Record<string, RoleVisualConfig> = {
     characterVariant: 'solo',
   },
   creators: {
-    accent: '#e11d48',
-    tint: 'light-dark(#fff1f2, rgba(225, 29, 72, 0.14))',
+    accent: '#c12129',
+    tint: 'light-dark(#fff1f2, rgba(193, 33, 41, 0.14))',
     photo: '/media/people/creators.jpg',
     photoAlt: 'An African fashion designer sewing vibrant fabric on a sewing machine in her Lagos studio',
     sceneAlt: 'Illustration: a creator at an easel whose artwork connects to priced products and sales growth',

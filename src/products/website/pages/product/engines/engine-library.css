@@ -19,8 +19,8 @@
   --card-tint: light-dark(#edf2ff, rgba(116, 143, 252, 0.14));
 }
 [data-suite='decisions'] {
-  --card-accent: light-dark(#c81e28, #f87171);
-  --card-tint: light-dark(#fef2f2, rgba(248, 113, 113, 0.14));
+  --card-accent: light-dark(#c12129, #c12129);
+  --card-tint: light-dark(#fef2f2, rgba(193, 33, 41, 0.14));
 }
 [data-suite='people'] {
   --card-accent: light-dark(#0f766e, #2dd4bf);
@@ -65,6 +65,142 @@
 .elib-hero .prod-lede {
   margin: 0;
   font-size: 1.1rem;
+}
+.elib-brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  /* Logo ≈ 8.2em wide + "SUITE": 7.2vw keeps the whole wordmark on one line down to 320px. */
+  font-size: clamp(20px, 7.2vw, 34px);
+  line-height: 1;
+}
+@media (min-width: 900px) {
+  .elib-hero .elib-brand-eyebrow {
+    font-size: 36px;
+  }
+}
+/* "LAMID ONE SUITE" reads as one wordmark: the navbar logo, then "SUITE" set like the logo's
+   lettering — bold red capitals sized to match. */
+.elib-brand-eyebrow .brand-full-logo-img {
+  height: 1.55em;
+  max-width: none;
+}
+.elib-suite-word {
+  color: #c12129;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: elib-suite-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+@keyframes elib-suite-in {
+  from {
+    opacity: 0;
+    translate: -0.3em 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-suite-word {
+    animation: none;
+  }
+}
+.elib-nowrap {
+  white-space: nowrap; /* the full stop stays with "how to use it" */
+}
+/* "how to use it" — letters write in one by one, a pen-stroke underline sweeps under them,
+   then a soft wave ripples through the letters every few seconds. All #c12129. */
+.elib-accent {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.06em;
+  font-style: italic;
+  color: #c12129;
+}
+.elib-accent-letters > span {
+  display: inline-block;
+  animation:
+    elib-letter-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(0.25s + var(--l) * 0.045s) both,
+    elib-letter-wave 4s ease-in-out calc(2.4s + var(--l) * 0.05s) infinite;
+}
+.elib-accent svg {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.16em;
+  width: calc(100% + 0.08em);
+  height: 0.32em;
+  overflow: visible;
+}
+.elib-accent path {
+  fill: none;
+  stroke: #c12129;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    elib-stroke-in 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.95s forwards,
+    elib-stroke-redraw 5.4s cubic-bezier(0.65, 0, 0.35, 1) 6s infinite;
+}
+@keyframes elib-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(-8deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+/* The wave only plays for the first sixth of each cycle, so letters rest between ripples. */
+@keyframes elib-letter-wave {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  8% {
+    translate: 0 -0.12em;
+  }
+  16% {
+    translate: 0 0;
+  }
+}
+@keyframes elib-stroke-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes elib-stroke-redraw {
+  0%,
+  70% {
+    stroke-dashoffset: 0;
+  }
+  82% {
+    stroke-dashoffset: -1;
+  }
+  83% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-accent-letters > span,
+  .elib-accent path {
+    animation: none;
+  }
+  .elib-accent path {
+    stroke-dashoffset: 0;
+  }
 }
 .elib-hero h1 {
   margin: 8px 0 16px;
@@ -1159,7 +1295,9 @@
 .elib-hero-tile {
   overflow: hidden;
   background: var(--elib-surface);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
 }
 .elib-hero-tile .sv {
   height: 100%;
@@ -1220,7 +1358,9 @@
   font-weight: 600;
   opacity: 0;
   transform: translateY(-4px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
 }
 .elib-ladder > li:hover .elib-ladder-inherit {
   opacity: 1;
@@ -1251,13 +1391,26 @@
   animation: elib-nudge 0.5s ease;
 }
 @keyframes elib-chip-in {
-  from { transform: translateX(-6px); opacity: 0.6; }
-  to { transform: none; opacity: 1; }
+  from {
+    transform: translateX(-6px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 @keyframes elib-nudge {
-  0%, 100% { transform: none; }
-  30% { transform: rotate(-14deg) scale(1.15); }
-  60% { transform: rotate(10deg); }
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-14deg) scale(1.15);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .elib-ladder > li,
@@ -1336,4 +1489,183 @@
     justify-content: center;
     text-align: center;
   }
+}
+
+/* ── Desktop: the dashboards heading sits on one line ─────────────────── */
+@media (min-width: 1100px) {
+  .elib-head:has(#elib-suites-title) {
+    max-width: none;
+  }
+  #elib-suites-title {
+    white-space: nowrap;
+  }
+}
+
+/* The phone-only controls are hidden on wider screens. */
+.elib-stack-chips,
+.elib-more-toggle {
+  display: none;
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  /* Hero: the fanned art box had no width (all tiles are absolute), so its clip hid them. */
+  .elib-hero {
+    padding-top: 20px;
+  }
+  .elib-hero-grid {
+    gap: 8px;
+  }
+  .elib-hero h1 {
+    margin: 14px 0 12px;
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    line-height: 1.08;
+  }
+  .elib-hero .prod-lede {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .elib-hero-art {
+    width: 100%;
+    justify-self: stretch;
+    height: 210px;
+  }
+  .elib-hero-tile {
+    top: 18px;
+    width: 140px;
+    transform: translateX(calc(-50% + (var(--i) - 1.5) * 52px))
+      rotate(calc((var(--i) - 1.5) * 6deg));
+  }
+
+  /* Plans: a swipeable row instead of five stacked cards. */
+  .elib-ladder {
+    display: flex;
+    gap: 12px;
+    margin-inline: -24px;
+    padding: 4px 24px 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+  .elib-ladder::-webkit-scrollbar {
+    display: none;
+  }
+  .elib-ladder > li {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+
+  /* Dashboards: chip strip + one card at a time. */
+  .elib-stack-chips {
+    display: flex;
+    gap: 8px;
+    margin: 0 -24px 16px;
+    padding: 4px 24px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+  .elib-stack-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .elib-stack-chips button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--elib-line);
+    border-radius: 999px;
+    background: var(--elib-surface);
+    color: var(--elib-ink);
+    font:
+      600 14px/1 var(--font-ui),
+      sans-serif;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .elib-stack-chips button svg {
+    color: var(--card-accent);
+  }
+  .elib-stack-chips button[aria-selected='true'] {
+    border-color: var(--card-accent);
+    background: var(--card-accent);
+    color: #fff;
+  }
+  .elib-stack-chips button[aria-selected='true'] svg {
+    color: #fff;
+  }
+  .elib-stack .elib-card:not(.is-active) {
+    display: none;
+  }
+  .elib-stack .elib-card.is-active {
+    animation: elib-card-swap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .elib-card .sv,
+  .elib-card-art {
+    max-height: 130px;
+  }
+
+  /* Inside a card: steps and worked example fold behind one toggle. */
+  .elib-more-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 0 16px;
+    border: 1px solid var(--elib-line);
+    border-radius: 12px;
+    background: var(--elib-soft);
+    color: var(--elib-ink);
+    font:
+      600 15px/1.2 var(--font-ui),
+      sans-serif;
+    text-align: left;
+  }
+  .elib-more-toggle svg {
+    transition: rotate 0.25s ease;
+  }
+  .elib-more-toggle[aria-expanded='true'] svg {
+    rotate: 90deg;
+  }
+  .elib-engine-more {
+    display: none;
+  }
+  .elib-engine-more.is-open {
+    display: block;
+    animation: elib-card-swap 0.3s ease;
+  }
+}
+@keyframes elib-card-swap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-stack .elib-card.is-active,
+  .elib-engine-more.is-open {
+    animation: none;
+  }
+}
+
+/* Key words in the headings ("plan", "dashboard") set a size up so they carry the line. */
+.elib-key {
+  font-size: 1.2em;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
 }

@@ -308,7 +308,7 @@
 }
 
 .suite-sim-metric strong.tone-bad {
-  color: light-dark(#c12129, #f87171);
+  color: light-dark(#c12129, #c12129);
 }
 
 .suite-sim-insight {
@@ -830,7 +830,7 @@
 }
 
 .dec-big-metric.is-bad {
-  color: #ef4444;
+  color: #c12129;
 }
 
 .dec-metric-change {

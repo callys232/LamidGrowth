@@ -64,8 +64,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .mega-header .mega-group:nth-child(1) {
-  --group-accent: light-dark(#c81e28, #f87171);
-  --group-tint: light-dark(rgba(200, 30, 40, 0.08), rgba(248, 113, 113, 0.14));
+  --group-accent: light-dark(#c12129, #c12129);
+  --group-tint: light-dark(rgba(193, 33, 41, 0.08), rgba(193, 33, 41, 0.14));
 }
 .mega-header .mega-group:nth-child(2) {
   --group-accent: light-dark(#0f766e, #2dd4bf);

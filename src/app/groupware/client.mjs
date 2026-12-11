@@ -49,10 +49,9 @@ export class GroupwareClient {
 
     while (attempt < this.config.maxRetries) {
       attempt++;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), this.config.timeoutMs);
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), this.config.timeoutMs);
-
         const response = await fetch(url, {
           method,
           headers: reqHeaders,
@@ -85,6 +84,9 @@ export class GroupwareClient {
         lastError = new Error(`Groupware API Server Error (${status}): ${errText.slice(0, 300)}`);
         lastError.status = status;
       } catch (err) {
+        clearTimeout(timeoutId);
+        // Non-retryable client errors (4xx except 429) surface immediately.
+        if (err.status >= 400 && err.status < 500 && err.status !== 429) throw err;
         lastError = err;
         if (err.name === 'AbortError') {
           lastError = new Error(`Groupware API Timeout after ${this.config.timeoutMs}ms on ${path}`);

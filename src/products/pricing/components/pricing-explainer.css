@@ -189,6 +189,34 @@
 .px-price-calc span {
   color: rgb(255 255 255 / 75%);
 }
+.px-buy {
+  margin-top: 18px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #c12129;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.px-buy:hover:not(:disabled) {
+  background: #c12129;
+}
+.px-buy:focus-visible {
+  outline: 2px solid #c9dcf7;
+  outline-offset: 3px;
+}
+.px-buy:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.px-buy-error {
+  margin: 10px 0 0;
+  color: #ffb4b4;
+  font-size: 14px;
+}
 .px-price input[type='range'] {
   width: 100%;
   accent-color: #c9dcf7;

@@ -7,7 +7,7 @@
   color: #fff;
 }
 .demo-motion .demo-tools-eyebrow {
-  color: #f08a8f;
+  color: #c12129;
 }
 .dv-player {
   max-width: 980px;
@@ -105,7 +105,7 @@
     transform 120ms ease;
 }
 .dv-button.is-pressed {
-  background: #8a1820;
+  background: #c12129;
   transform: translateY(1px);
 }
 .dv-button-sm {

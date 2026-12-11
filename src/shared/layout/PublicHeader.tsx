@@ -23,7 +23,7 @@ const menus: {
         title: 'Discover LAMID ONE',
         entries: [
           ['Overview', 'Meet your operating system.', '/product'],
-          ['Engine library', 'Every engine, what it does and who it suits.', '/product/engines'],
+          ['Engine library', 'Every suite, what it does and who it suits.', '/product/engines'],
           ['Companion', 'Work through the decisions that matter.', '/product/companion'],
           ['Continuous Intelligence', 'Bring relevant context into view.', '/product/intelligence'],
         ],

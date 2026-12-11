@@ -398,7 +398,7 @@
 }
 
 .suite-dash-bar-fill.tone-accent {
-  background: light-dark(#c12129, #ef4444);
+  background: light-dark(#c12129, #c12129);
 }
 
 .suite-dash-bar-fill.tone-warn {
@@ -455,8 +455,8 @@
 }
 
 .suite-dash-pill.status-alert {
-  background: light-dark(#fee2e2, rgba(239, 68, 68, 0.18));
-  color: light-dark(#991b1b, #fca5a5);
+  background: light-dark(#fee2e2, rgba(193, 33, 41, 0.18));
+  color: light-dark(#c12129, #fca5a5);
 }
 
 .suite-dash-foot {

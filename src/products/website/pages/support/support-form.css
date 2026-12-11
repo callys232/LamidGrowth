@@ -301,7 +301,7 @@
     box-shadow 160ms ease;
 }
 .sf-submit:hover:not(:disabled) {
-  background: var(--pr-cta-hover, #a51c23);
+  background: var(--pr-cta-hover, #c12129);
 }
 .sf-submit:active:not(:disabled) {
   transform: translateY(1px);

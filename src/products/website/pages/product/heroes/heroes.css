@@ -617,7 +617,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: light-dark(#c12129, #f87171);
+  color: light-dark(#c12129, #c12129);
 }
 
 .airy-visual-headline {

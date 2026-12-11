@@ -72,7 +72,7 @@
   white-space: nowrap;
   font-family: inherit;
   font-style: italic;
-  color: light-dark(#c12129, #f87171);
+  color: light-dark(#c12129, #c12129);
   font-weight: 500;
 }
 
@@ -500,7 +500,7 @@
 }
 
 .ps-dir-card:hover {
-  border-color: light-dark(#c12129, #ef4444);
+  border-color: light-dark(#c12129, #c12129);
   transform: translateY(-2px);
   box-shadow: light-dark(0 10px 24px rgba(13, 26, 43, 0.08), 0 10px 24px rgba(0, 0, 0, 0.35));
 }
@@ -599,5 +599,5 @@
   gap: 4px;
   font-size: 0.88rem;
   font-weight: 700;
-  color: light-dark(#c12129, #f87171);
+  color: light-dark(#c12129, #c12129);
 }

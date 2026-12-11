@@ -20,7 +20,7 @@
 }
 .engine-catalog-error {
   text-align: center;
-  color: var(--danger, #b3261e);
+  color: var(--danger, #c12129);
 }
 .engine-catalog-loading {
   text-align: center;

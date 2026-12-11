@@ -31,10 +31,15 @@ function isSeatBundle(name: string) {
  * whether or not they actually buy — it's a one-time handoff, not something to keep re-surfacing. */
 export function PricingBillablesPage() {
   const page = usePricingPage();
-  const [pendingBundle, setPendingBundle] = useState(readPendingBundle);
-  const [customPoints, setCustomPoints] = useState(() => pendingBundle?.totalPoints ?? 100);
-  const [tab, setTab] = useState<'points' | 'bundle'>('points');
   const [searchParams] = useSearchParams();
+  // ?points= arrives from the public pricing slider after sign-in, so the amount the visitor
+  // chose is waiting for them here, ready to buy.
+  const requestedPoints = Number(searchParams.get('points')) || undefined;
+  const [pendingBundle, setPendingBundle] = useState(readPendingBundle);
+  const [customPoints, setCustomPoints] = useState(
+    () => pendingBundle?.totalPoints ?? requestedPoints ?? 100,
+  );
+  const [tab, setTab] = useState<'points' | 'bundle'>('points');
 
   function dismissPendingBundle() {
     clearPendingBundle();
@@ -51,6 +56,7 @@ export function PricingBillablesPage() {
       <PricingExplainer
         unitPriceMinor={page.billables?.pointsUnitPriceMinor}
         currency={page.billables?.currency}
+        initialPoints={requestedPoints}
       />
       <section className="panel">
         <div className="panel-heading">

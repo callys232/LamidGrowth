@@ -4,7 +4,7 @@
   --home-muted: light-dark(#53616a, #bac8d2);
   --home-paper: light-dark(#f7f6f2, #1a2029);
   --home-line: light-dark(#e0e4e2, #536474);
-  --home-red: #b52c33;
+  --home-red: #c12129;
   color: var(--home-ink);
   background: light-dark(#fff, #1a2029);
   font-family: var(--font-ui);
@@ -95,8 +95,8 @@
     border-color 0.15s;
 }
 .lamid-home .canonical-ctas .button:hover {
-  background: #942029;
-  border-color: #942029;
+  background: #c12129;
+  border-color: #c12129;
   transform: none;
 }
 .lamid-home .canonical-ctas .button + .button {
@@ -927,7 +927,7 @@
   border: 0;
 }
 .lamid-home :is(button, a, summary, [tabindex]):focus-visible {
-  outline: 3px solid #b52c33;
+  outline: 3px solid #c12129;
   outline-offset: 4px;
 }
 .lamid-home .home-governance-section a:focus-visible {
@@ -2887,7 +2887,7 @@
    colour from the brand palette (lighter variants on the dark theme). */
 .lamid-home .home-mechanics-list li:nth-child(1) {
   --icon-l: #c12129;
-  --icon-d: #f2777c;
+  --icon-d: #c12129;
 }
 .lamid-home .home-mechanics-list li:nth-child(2) {
   --icon-l: #13757c;
@@ -3659,7 +3659,7 @@
 }
 .lamid-home .home-pillar-grid > li:nth-child(1) {
   --pillar-l: #c12129;
-  --pillar-d: #f2777c;
+  --pillar-d: #c12129;
 }
 .lamid-home .home-pillar-grid > li:nth-child(2) {
   --pillar-l: #13757c;
@@ -3808,7 +3808,7 @@
 }
 .lamid-home .home-rhythm-steps > li:nth-child(1) {
   --cadence-l: #c12129;
-  --cadence-d: #f2777c;
+  --cadence-d: #c12129;
 }
 .lamid-home .home-rhythm-steps > li:nth-child(2) {
   --cadence-l: #13757c;

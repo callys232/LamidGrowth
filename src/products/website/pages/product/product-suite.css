@@ -1192,7 +1192,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: light-dark(#c12129, #f87171);
+  color: light-dark(#c12129, #c12129);
 }
 
 .suite-lib-card h3 {
@@ -1298,7 +1298,7 @@
 }
 
 .suite-asset-item:hover {
-  border-color: light-dark(#c12129, #ef4444);
+  border-color: light-dark(#c12129, #c12129);
   transform: translateY(-1px);
 }
 

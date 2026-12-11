@@ -79,7 +79,7 @@ export function DemoToolsPage() {
               <span>Free Demo</span>
             </h1>
             <p>
-              See how connected growth engines help you make clearer decisions and execute faster:
+              Make clearer decisions and execute faster with a connected growth operating system:
             </p>
             <ul className="demo-hero-benefits">
               <li>
@@ -99,7 +99,7 @@ export function DemoToolsPage() {
                   heroToolRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
               >
-                Try live engine FREE <ArrowDown aria-hidden="true" size={16} />
+                Try free <ArrowDown aria-hidden="true" size={16} />
               </button>
               <a className="demo-hero-link" href="#profile-demos">
                 Or explore by role

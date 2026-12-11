@@ -307,26 +307,26 @@
 
 .lg-brand-mark-light {
   font-weight: 600;
-  color: #d82b33 !important;
-  -webkit-text-fill-color: #d82b33 !important;
+  color: #c12129 !important;
+  -webkit-text-fill-color: #c12129 !important;
   transition: color 0.3s ease;
 }
 
 :root[data-theme='dark'] .lg-brand-mark-bold,
 :root:not([data-theme='light']) .lg-brand-mark-bold {
-  color: #ff3843 !important;
-  -webkit-text-fill-color: #ff3843 !important;
+  color: #c12129 !important;
+  -webkit-text-fill-color: #c12129 !important;
 }
 
 :root[data-theme='dark'] .lg-brand-mark-light,
 :root:not([data-theme='light']) .lg-brand-mark-light {
-  color: #ff606a !important;
-  -webkit-text-fill-color: #ff606a !important;
+  color: #c12129 !important;
+  -webkit-text-fill-color: #c12129 !important;
 }
 
 :root[data-theme='dark'] .lg-brand-mark-icon,
 :root:not([data-theme='light']) .lg-brand-mark-icon {
-  filter: drop-shadow(0 2px 8px rgba(255, 56, 67, 0.45));
+  filter: drop-shadow(0 2px 8px rgba(193, 33, 41, 0.45));
 }
 
 /* Hover effect: dynamic flowing red gradient */
@@ -334,11 +334,11 @@
 .lg-split-title:hover .lg-brand-mark .lg-brand-mark-text {
   background: linear-gradient(
     135deg,
-    #9b141b 0%,
+    #c12129 0%,
     #c12129 25%,
-    #ff4d58 50%,
-    #d82b33 75%,
-    #9b141b 100%
+    #c12129 50%,
+    #c12129 75%,
+    #c12129 100%
   ) !important;
   background-size: 200% auto !important;
   -webkit-background-clip: text !important;
@@ -362,17 +362,17 @@
 :root:not([data-theme='light']) .lg-split-title:hover .lg-brand-mark .lg-brand-mark-text {
   background: linear-gradient(
     135deg,
-    #ff3843 0%,
-    #ff6b74 25%,
+    #c12129 0%,
+    #c12129 25%,
     #ffffff 50%,
-    #ff3843 75%,
-    #ff858c 100%
+    #c12129 75%,
+    #c12129 100%
   ) !important;
   background-size: 200% auto !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 2px 10px rgba(255, 56, 67, 0.55));
+  filter: drop-shadow(0 2px 10px rgba(193, 33, 41, 0.55));
 }
 
 @keyframes lg-brand-red-gradient {
@@ -490,9 +490,9 @@
   --card-border: light-dark(#bac8ff, rgba(116, 143, 252, 0.35));
 }
 .lg-card[data-suite='decisions'] {
-  --card-accent: light-dark(#c81e28, #f87171);
-  --card-tint: light-dark(#fef2f2, rgba(248, 113, 113, 0.14));
-  --card-border: light-dark(#fecaca, rgba(248, 113, 113, 0.35));
+  --card-accent: light-dark(#c12129, #c12129);
+  --card-tint: light-dark(#fef2f2, rgba(193, 33, 41, 0.14));
+  --card-border: light-dark(#fecaca, rgba(193, 33, 41, 0.35));
 }
 .lg-card[data-suite='people'] {
   --card-accent: light-dark(#0f766e, #2dd4bf);
@@ -1259,7 +1259,7 @@
   display: inline-block;
   width: 24px;
   height: 1.5px;
-  background: #d92d38;
+  background: #c12129;
 }
 
 .lg-hero-editorial h1,
@@ -1294,8 +1294,8 @@
 }
 
 .lg-hero-editorial .lg-hero-accent {
-  color: light-dark(#c81e28, #e12d39) !important;
-  -webkit-text-fill-color: light-dark(#c81e28, #e12d39) !important;
+  color: light-dark(#c12129, #c12129) !important;
+  -webkit-text-fill-color: light-dark(#c12129, #c12129) !important;
 }
 
 .lg-hero-swap {
@@ -1465,7 +1465,7 @@
 .lg-hero-editorial .lg-sub .lg-sub-closer-accent {
   font-family: inherit;
   font-style: italic;
-  color: light-dark(#c81e28, #f87171);
+  color: light-dark(#c12129, #c12129);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -1484,14 +1484,14 @@
   gap: 7px;
   padding: 9px 20px;
   border-radius: 999px;
-  background: #c81e28;
+  background: #c12129;
   color: #ffffff;
   font-family: 'Inter', var(--font-ui), system-ui, sans-serif;
   font-size: 0.86rem;
   font-weight: 600;
   text-decoration: none;
-  border: 1px solid #d92d38;
-  box-shadow: 0 4px 14px rgba(200, 30, 40, 0.28);
+  border: 1px solid #c12129;
+  box-shadow: 0 4px 14px rgba(193, 33, 41, 0.28);
   transition:
     transform 0.2s ease,
     background 0.2s ease,
@@ -1500,8 +1500,8 @@
 
 .lg-btn-crimson:hover {
   transform: translateY(-2px);
-  background: #dc2626;
-  box-shadow: 0 8px 20px rgba(200, 30, 40, 0.36);
+  background: #c12129;
+  box-shadow: 0 8px 20px rgba(193, 33, 41, 0.36);
 }
 
 .lg-btn-overview {
@@ -1585,7 +1585,7 @@
   font-family: 'Inter', var(--font-ui), system-ui, sans-serif;
   font-size: 0.86rem;
   font-weight: 700;
-  color: #e12d39;
+  color: #c12129;
   letter-spacing: 0.04em;
 }
 
@@ -1622,7 +1622,7 @@
 }
 
 .lg-bento-link span {
-  color: #e12d39;
+  color: #c12129;
   transition: transform 0.2s ease;
 }
 

@@ -1,5 +1,17 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api, ApiError } from '../../../api';
 import './pricing-explainer.css';
+
+const MIN_POINTS = 10;
+const MAX_POINTS = 1000;
+const POINTS_STEP = 10;
+
+/** Snap a requested amount (e.g. ?points= after sign-in) onto the slider's range and step. */
+const clampPoints = (value: number | undefined) =>
+  value && Number.isFinite(value)
+    ? Math.min(MAX_POINTS, Math.max(MIN_POINTS, Math.round(value / POINTS_STEP) * POINTS_STEP))
+    : 100;
 
 const items = [
   {
@@ -13,7 +25,8 @@ const items = [
     title: 'Points',
     gives:
       'A balance used by billable engine runs. Buying points alone does not unlock an excluded engine.',
-    check: 'The engine shows its points cost before submission. Repeat charged runs use more points.',
+    check:
+      'The engine shows its points cost before submission. Repeat charged runs use more points.',
   },
   {
     id: 'bundle',
@@ -60,14 +73,40 @@ const Check = () => (
 export function PricingExplainer({
   unitPriceMinor,
   currency = 'USD',
+  initialPoints,
 }: {
   unitPriceMinor?: number;
   currency?: string;
+  /** Amount to preselect, e.g. carried through sign-in from the public pricing page. */
+  initialPoints?: number;
 }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(0);
-  const [points, setPoints] = useState(100);
+  const [points, setPoints] = useState(() => clampPoints(initialPoints));
+  const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState('');
   const format = (n: number) =>
     new Intl.NumberFormat('en', { style: 'currency', currency }).format(n / 100);
+
+  /** Start checkout for the slider amount. Signed-out visitors (401) go to log in — the login
+   * page links on to sign-up keeping returnTo — and come back to /os/pricing with the same
+   * amount preselected, so they confirm it there and pay. The server re-prices at checkout. */
+  async function buyPoints() {
+    setBuying(true);
+    setBuyError('');
+    try {
+      const result = await api<{ authorizationUrl: string }>('/points/purchase', { points });
+      window.location.href = result.authorizationUrl;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        navigate(`/login?returnTo=${encodeURIComponent(`/os/pricing?points=${points}`)}`);
+        return;
+      }
+      setBuyError((e as Error).message);
+    } finally {
+      setBuying(false);
+    }
+  }
 
   return (
     <section className="px" aria-labelledby="pricing-explained-title">
@@ -128,14 +167,30 @@ export function PricingExplainer({
                 for {points} points, at {format(unitPriceMinor)} per point
               </span>
             </div>
+            <button
+              type="button"
+              className="px-buy"
+              disabled={buying}
+              aria-busy={buying}
+              onClick={() => void buyPoints()}
+            >
+              {buying
+                ? 'Starting checkout…'
+                : `Buy ${points} points · ${format(points * unitPriceMinor)}`}
+            </button>
+            {buyError && (
+              <p className="px-buy-error" role="alert">
+                {buyError}
+              </p>
+            )}
           </div>
           <div>
             <input
               id="px-points"
               type="range"
-              min={10}
-              max={1000}
-              step={10}
+              min={MIN_POINTS}
+              max={MAX_POINTS}
+              step={POINTS_STEP}
               value={points}
               aria-label="Points to buy"
               onChange={(e) => setPoints(Number(e.target.value))}

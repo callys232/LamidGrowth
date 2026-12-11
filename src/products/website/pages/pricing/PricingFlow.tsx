@@ -31,14 +31,6 @@ export function PricingHero() {
       </h1>
       <p data-source-paragraph={lede.sourceParagraph}>{lede.text}</p>
       <CopyLine text={heroActions.text} paragraph={heroActions.sourceParagraph} />
-      <div className="pricing-hero-more">
-        <Link className="button button-secondary" to="/signup">
-          Get Started Free
-        </Link>
-        <Link className="button button-secondary" to="/demo">
-          Get a Demo
-        </Link>
-      </div>
       <PricingAssist
         lead="Not sure where to start?"
         links={[
