@@ -1,4 +1,5 @@
 import './workflow-art.css';
+import { LamidSignature } from '../../../../shared/brand/LamidSignature';
 
 interface NodeProps {
   x: number;
@@ -169,6 +170,7 @@ export function WorkflowArt() {
         <rect x="184" y="388" width="140" height="4" fill="#2f6f73" />
         <rect x="324" y="388" width="164" height="4" rx="2" fill="#b8923a" />
       </g>
+      <LamidSignature width={520} height={420} corner="br" />
     </svg>
   );
 }

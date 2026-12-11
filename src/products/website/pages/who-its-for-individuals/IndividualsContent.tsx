@@ -3,6 +3,7 @@ import { Compass, Layers, CalendarCheck } from 'lucide-react';
 import { CopyLine } from '../../../../shared/content/CopyLine';
 import content from './content.json';
 import './individuals.css';
+import { LamidSignature } from '../../../../shared/brand/LamidSignature';
 
 export function IndividualsContent() {
   const [active, setActive] = useState<number | null>(null);
@@ -74,6 +75,7 @@ export function IndividualsContent() {
                 </text>
               </g>
             ))}
+            <LamidSignature width={440} height={340} corner="br" />
           </svg>
         </div>
         <div className="individuals-personal-copy">

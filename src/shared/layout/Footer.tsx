@@ -35,6 +35,9 @@ export function Footer() {
         <div>
           <Brand light logo />
           <p>Think clearly. Build capability. Make consistent progress.</p>
+          <p className="footer-heritage">
+            LAMID ONE is the digital LAMID Consulting, advising leaders since 1988.
+          </p>
           <a className="footer-email" href={`mailto:${SUPPORT_EMAIL}`}>
             <Mail size={15} aria-hidden="true" />
             {SUPPORT_EMAIL}

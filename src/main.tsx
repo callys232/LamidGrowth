@@ -17,6 +17,7 @@ import { installSessionLinkFeedback } from './shared/lib/sessionLinkFeedback';
 import { MotionProvider } from './shared/visuals/Motion';
 import { InteractionFeedback } from './shared/visuals/InteractionFeedback';
 import { ScrollPop } from './shared/visuals/ScrollPop';
+import { TextReveal } from './shared/visuals/TextReveal';
 import { reportClientError } from './errorReporting';
 import { readDemoSession } from './products/workspace/sandbox/demoSession';
 import { endDemoSession } from './products/workspace/sandbox/demoSession';
@@ -36,6 +37,7 @@ import './public-refresh.css';
 import './workspace-ui.css';
 import './workspace-legacy.css';
 import './contrast.css';
+import './mobile-polish.css';
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -76,6 +78,7 @@ function start() {
           <BrowserRouter>
             <InteractionFeedback />
             <ScrollPop />
+            <TextReveal />
             <App />
           </BrowserRouter>
         </MotionProvider>

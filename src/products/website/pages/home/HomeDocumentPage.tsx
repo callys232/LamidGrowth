@@ -12,6 +12,7 @@ import {
   LandingResults,
 } from './landing/Landing';
 import './home.css';
+import './home-outcome-steps.css';
 
 const outcomeSteps = [
   {

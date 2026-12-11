@@ -26,7 +26,11 @@ const suiteDirectory = [
     thumb: '/media/suites/strategy-3d.jpg',
     icon: Compass,
     line: 'Set a clear direction and verify active initiatives and spend follow it.',
-    highlights: ['Purpose & Strategic Direction', 'Strategy Alignment Matrix', 'Strategic Priority Ranking'],
+    highlights: [
+      'Purpose & Strategic Direction',
+      'Strategy Alignment Matrix',
+      'Strategic Priority Ranking',
+    ],
   },
   {
     name: 'Decisions',
@@ -62,7 +66,11 @@ const suiteDirectory = [
     thumb: '/media/suites/finance-3d.jpg',
     icon: ChartNoAxesCombined,
     line: 'Project 13-week cash runway, model valuation, and trace ROE drivers.',
-    highlights: ['13-Week Direct Cash Forecast', 'KPI Driver Tree (DuPont)', 'DCF Business Valuation'],
+    highlights: [
+      '13-Week Direct Cash Forecast',
+      'KPI Driver Tree (DuPont)',
+      'DCF Business Valuation',
+    ],
   },
   {
     name: 'Risk & Governance',
@@ -71,7 +79,11 @@ const suiteDirectory = [
     thumb: '/media/suites/risk-governance-3d.jpg',
     icon: ShieldCheck,
     line: 'Spot KRI breaches early, govern risk appetite, and verify continuity controls.',
-    highlights: ['Early Warning Indicators', 'ISO 31000 Risk Register', 'Business Continuity (BIA)'],
+    highlights: [
+      'Early Warning Indicators',
+      'ISO 31000 Risk Register',
+      'Business Continuity (BIA)',
+    ],
   },
   {
     name: 'Growth & Change',
@@ -89,14 +101,18 @@ const suiteDirectory = [
     thumb: '/media/suites/advisory-3d.jpg',
     icon: MessagesSquare,
     line: 'Engage vetted fractional executives with milestone escrow governance.',
-    highlights: ['Fractional C-Suite Leadership', 'Milestone Escrow Governance', 'Independent Peer Review'],
+    highlights: [
+      'Fractional C-Suite Leadership',
+      'Milestone Escrow Governance',
+      'Independent Peer Review',
+    ],
   },
 ] as const;
 
 const faqs = [
   {
     q: 'What is an engine?',
-    a: 'A guided decision engine for one job, such as comparing options or checking skills gaps. You answer structured questions and it scores them, then shows you the auditable math it used.',
+    a: 'A guided decision engine for one job, such as comparing options or checking skills gaps. You answer structured questions and it scores them, then shows you the auditable computation it used.',
   },
   {
     q: 'Does the platform make decisions for me?',
@@ -124,6 +140,10 @@ export function ProductPage() {
           <span>Deliver the work.</span>
         </h1>
         <p className="prod-lede">{platformMessaging.description}</p>
+        <p className="prod-roles-line">
+          {platformMessaging.rolesLine.lead}{' '}
+          <span className="prod-roles-accent">{platformMessaging.rolesLine.accent}</span>
+        </p>
         <div className="prod-actions">
           <Link className="prod-btn prod-btn-solid" to={platformMessaging.visitorPaths[0].href}>
             {platformMessaging.visitorPaths[0].label}
@@ -132,7 +152,6 @@ export function ProductPage() {
             {platformMessaging.visitorPaths[1].label}
           </Link>
         </div>
-        <p className="prod-human-control">{platformMessaging.humanControl}</p>
       </section>
 
       <section className="ps-intro" aria-labelledby="ps-intro-title">
@@ -158,7 +177,10 @@ export function ProductPage() {
       <section className="ps-directory" aria-labelledby="ps-directory-title">
         <div className="ps-directory-head">
           <h2 id="ps-directory-title">Explore each suite in depth.</h2>
-          <p>Pick a suite to explore live dashboards, simulators, and playbooks.</p>
+          <p>
+            Pick a suite to explore live dashboards, simulators, and playbooks, or{' '}
+            <Link to="/product/engines">browse every engine in the engine library</Link>.
+          </p>
         </div>
         <div className="ps-directory-grid">
           {suiteDirectory.map((suite) => {

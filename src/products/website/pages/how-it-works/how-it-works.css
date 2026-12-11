@@ -29,7 +29,7 @@
   --hx-line: #d5dce6;
   --hx-ghost: #dbe2ec;
   color: var(--hx-ink);
-  font-family: 'Inter Variable', 'DM Sans', sans-serif;
+  font-family: 'Inter Variable', var(--font-ui), sans-serif;
   padding-bottom: 40px;
 }
 .hx-nav,
@@ -137,11 +137,24 @@
   .hx-hero.has-art {
     grid-template-columns: 1fr;
   }
-  .hx-hero.has-art > .wf-art {
+  .hx-hero.has-art > .wf-art,
+  .hx-hero.has-art > .hx-hero-3d {
     grid-column: 1;
     grid-row: auto;
     order: 5;
     margin-top: 40px;
+  }
+  .hx-hero.has-art > .hx-hero-3d {
+    width: min(100%, 320px);
+    justify-self: center;
+  }
+}
+@media (max-width: 640px) {
+  .hx-hero .hx-eyebrow {
+    justify-content: center;
+  }
+  .hx-hero.has-art .hx-hero-foot {
+    justify-items: center;
   }
 }
 .hx-eyebrow {
@@ -334,7 +347,7 @@
   color: var(--hx-ink);
   font:
     500 1.3rem/1.25 'Inter Variable',
-    'DM Sans',
+    var(--font-ui),
     sans-serif;
   letter-spacing: -0.01em;
   text-align: left;

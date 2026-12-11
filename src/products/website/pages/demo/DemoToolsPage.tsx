@@ -185,7 +185,7 @@ export function DemoToolsPage() {
         <div className="demo-tools-container demo-trust-grid">
           <div className="demo-trust-item">
             <strong>Since 1988</strong>
-            <span>Decades of real-world advisory frameworks</span>
+            <span>Decades of LAMID Consulting advisory frameworks</span>
           </div>
           <div className="demo-trust-item">
             <strong>100% Human</strong>

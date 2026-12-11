@@ -43,7 +43,7 @@ export const outcome: Pillar = {
 
 export const brandTaglines = {
   primary: 'Decide. Build. Deliver. Grow.',
-  authority: 'Continuous intelligence. Human control.',
+  authority: 'Continuous intelligence. You in control.',
   support: 'One place for growth.',
   heritage: 'Advising businesses since 1988.',
   closing: 'Start with what matters.',

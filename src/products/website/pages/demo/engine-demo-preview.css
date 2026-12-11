@@ -422,3 +422,28 @@
     align-items: stretch;
   }
 }
+
+/* The engine a visitor came to see (/demo#engine-CODE), shown first */
+.demo-requested {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin: 12px auto 48px;
+  padding: 20px 20px 22px;
+  border: 1px solid #c9dfdf;
+  border-radius: 18px;
+  background: light-dark(#f2f8f8, #13272a);
+  scroll-margin-top: 96px;
+}
+.demo-requested-label {
+  margin: 0;
+  color: #2f6f73;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.demo-requested + * {
+  margin-top: 8px;
+}

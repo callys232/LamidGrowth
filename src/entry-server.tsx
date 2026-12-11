@@ -6,6 +6,7 @@ import { App } from './App';
 import { MotionProvider } from './shared/visuals/Motion';
 import { InteractionFeedback } from './shared/visuals/InteractionFeedback';
 import { ScrollPop } from './shared/visuals/ScrollPop';
+import { TextReveal } from './shared/visuals/TextReveal';
 
 class SsrErrorBoundary extends React.Component<{ children: React.ReactNode }> {
   render() {
@@ -23,6 +24,7 @@ export function renderRoute(route: string): Promise<string> {
             <MemoryRouter initialEntries={[route]}>
               <InteractionFeedback />
               <ScrollPop />
+              <TextReveal />
               <App />
             </MemoryRouter>
           </MotionProvider>

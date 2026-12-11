@@ -1367,6 +1367,21 @@ small {
 .full-width {
   width: 100%;
 }
+/* Roles line: same serif as the "Welcome back." heading */
+.auth-content .auth-roles-line {
+  margin: -4px 0 24px;
+  padding-left: 14px;
+  border-left: 2px solid #2f6f73;
+  color: var(--text);
+  font-family: var(--font-editorial, var(--serif), Georgia, serif);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.45;
+}
+.auth-content .auth-roles-accent {
+  color: #c12129;
+  font-weight: 500;
+}
 .auth-content .auth-footnote {
   font-size: 9px;
   color: var(--text-muted);

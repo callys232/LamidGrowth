@@ -469,7 +469,7 @@
   max-width: 19ch;
   margin: 0 auto;
   color: #0d1a2b;
-  font-family: var(--font-editorial, 'Instrument Serif', Georgia, serif);
+  font-family: var(--font-editorial, var(--font-editorial), Georgia, serif);
   font-size: clamp(2.8rem, 6vw, 5rem);
   font-weight: 400;
   letter-spacing: -0.035em;
@@ -537,7 +537,7 @@
 .prod-page .ps-pillars h3 {
   margin: 0;
   color: #0d1a2b;
-  font-family: var(--font-editorial, 'Instrument Serif', Georgia, serif);
+  font-family: var(--font-editorial, var(--font-editorial), Georgia, serif);
   font-size: clamp(1.8rem, 2.5vw, 2.25rem);
   font-weight: 400;
   letter-spacing: -0.02em;

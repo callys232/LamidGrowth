@@ -34,7 +34,7 @@
 .rs-hero h1 {
   max-width: 14em;
   margin: 0;
-  font-family: 'Newsreader Variable', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(2.6rem, 6.4vw, 5.4rem);
   font-weight: 300;
   letter-spacing: -0.035em;

@@ -87,7 +87,7 @@
 }
 
 .suite-title {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-weight: 400;
   font-size: clamp(2.4rem, 5vw, 4rem);
   line-height: 1.1;
@@ -206,7 +206,7 @@
 }
 
 .suite-thesis-text h2 {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(1.8rem, 2.8vw, 2.4rem);
   font-weight: 400;
   line-height: 1.2;
@@ -262,7 +262,7 @@
 }
 
 .suite-catalog-header h2 {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(2.2rem, 3.8vw, 3rem);
   font-weight: 400;
   color: light-dark(#0d1a2b, #f8fafc);
@@ -587,7 +587,7 @@
 }
 
 .suite-advisory-header h2 {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(2rem, 3.5vw, 2.7rem);
   font-weight: 400;
   color: light-dark(#0d1a2b, #f8fafc);
@@ -665,7 +665,7 @@
 
 .suite-close h2,
 .prod-close.suite-close h2 {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(2.1rem, 4.5vw, 3.4rem);
   font-weight: 400;
   line-height: 1.15;

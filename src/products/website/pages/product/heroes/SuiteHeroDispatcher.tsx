@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ProductSuiteConfig } from '../ProductSuitePage';
 import './heroes.css';
@@ -233,19 +233,21 @@ export function SuiteHeroDispatcher({ config }: SuiteHeroProps) {
                   </span>
                 )}
               </>
-            ) : titleAnim === 'clip-wipe' || titleAnim === 'kerning-settle' || titleAnim === 'blur-focus' ? (
+            ) : titleAnim === 'clip-wipe' ||
+              titleAnim === 'kerning-settle' ||
+              titleAnim === 'blur-focus' ? (
               <span className="airy-title-phrase">{config.title}</span>
             ) : (
               titleWords.map((word, wordIdx) => (
-                <span key={`${word}-${wordIdx}`} className="airy-title-word-wrap">
-                  {wordIdx > 0 ? ' ' : ''}
-                  <span
-                    className="airy-title-word"
-                    style={{ ['--word-i' as string]: wordIdx }}
-                  >
-                    {word}
+                <Fragment key={`${word}-${wordIdx}`}>
+                  {/* The space sits between wrappers so a wrapped line never starts with one. */}
+                  {wordIdx > 0 && ' '}
+                  <span className="airy-title-word-wrap">
+                    <span className="airy-title-word" style={{ ['--word-i' as string]: wordIdx }}>
+                      {word}
+                    </span>
                   </span>
-                </span>
+                </Fragment>
               ))
             )}
           </h1>

@@ -8,10 +8,10 @@
   "canonical": "/developers/changelog",
   "seo_title": "Developer Changelog | LAMID ONE",
   "meta_description": "Follow API, SDK, schema, integration, and platform updates.",
-  "title": "Know What Changed.",
+  "title": "Know what changed.",
   "description": "Follow API, SDK, schema, integration, and platform updates.",
   "hero": {
-    "title": "Know What Changed.",
+    "title": "Know what changed.",
     "paragraphs": [
       {
         "text": "Know What Changed.",
@@ -30,7 +30,7 @@
   "sections": [
     {
       "label": "Each Entry Includes",
-      "title": "Each Entry Includes",
+      "title": "Each entry includes",
       "paragraphs": [
         {
           "text": "Each Entry Includes",

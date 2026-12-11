@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { CopyLine } from '../../../../shared/content/CopyLine';
 import { SkeletonCards, SkeletonLine } from '../../../../shared/ui/Skeleton';
 import content from './content.json';
-import { formatMinor, type Billables, type Bundle } from './usePublicBillables';
+import { formatMinor, type Billable, type Billables, type Bundle } from './usePublicBillables';
 
 /** HubSpot-style pricing flow for /pricing: light centred hero → sticky plan bar → tier cards →
  * live price cards → bundle calculator → compare table → closing band. Tier names and lines are
@@ -19,6 +19,7 @@ export const pricingAnchors = [
   { id: 'billables', label: 'Prices' },
   { id: 'bundle', label: 'Build a bundle' },
   { id: 'compare', label: 'All products' },
+  { id: 'help', label: 'Help' },
 ] as const;
 
 export function PricingHero() {
@@ -30,6 +31,21 @@ export function PricingHero() {
       </h1>
       <p data-source-paragraph={lede.sourceParagraph}>{lede.text}</p>
       <CopyLine text={heroActions.text} paragraph={heroActions.sourceParagraph} />
+      <div className="pricing-hero-more">
+        <Link className="button button-secondary" to="/signup">
+          Get Started Free
+        </Link>
+        <Link className="button button-secondary" to="/demo">
+          Get a Demo
+        </Link>
+      </div>
+      <PricingAssist
+        lead="Not sure where to start?"
+        links={[
+          { to: '/help/getting-started', label: 'Getting started' },
+          { to: '/support', label: 'Contact support' },
+        ]}
+      />
     </section>
   );
 }
@@ -69,6 +85,11 @@ export function PricingNav() {
   );
 }
 
+/** Signup that carries the chosen plan through to checkout: after signup (and verification) the
+ * visitor lands on /os/settings/plan with that plan already selected (PlanPicker). */
+const signupFor = (plan: string) =>
+  `/signup?plan=${plan}&returnTo=${encodeURIComponent(`/os/settings/plan?plan=${plan}`)}`;
+
 /** The five plans, mirrored from the billing source of truth (src/app/plans.mjs). */
 const plans = [
   {
@@ -79,6 +100,7 @@ const plans = [
     includes: ['Strategy and decision engines', '1 person'],
     cta: 'Get started',
     to: '/signup',
+    explore: { to: '/product/strategy', label: 'See strategy and decision engines' },
   },
   {
     name: 'Personal',
@@ -91,7 +113,8 @@ const plans = [
       '600 points a month',
     ],
     cta: 'Get started',
-    to: '/signup',
+    to: signupFor('personal'),
+    explore: { to: '/product/operations', label: 'See operations, risk and governance engines' },
   },
   {
     name: 'Professional',
@@ -104,7 +127,8 @@ const plans = [
       '1,500 points a month',
     ],
     cta: 'Get started',
-    to: '/signup',
+    to: signupFor('professional'),
+    explore: { to: '/product/growth-change', label: 'See growth, change and finance engines' },
   },
   {
     name: 'Team',
@@ -113,7 +137,8 @@ const plans = [
     note: 'per person a month, for 3 to 10 people',
     includes: ['Every engine, including people', '1,000 points per person a month'],
     cta: 'Get started',
-    to: '/signup',
+    to: signupFor('team'),
+    explore: { to: '/product/people', label: 'See the people engines' },
   },
   {
     name: 'Enterprise',
@@ -123,6 +148,7 @@ const plans = [
     includes: ['Every engine', 'Up to 200 people or more', 'Expert advisers'],
     cta: 'Talk to our team',
     to: '/contact',
+    explore: { to: '/product/advisory', label: 'See expert advisory' },
   },
 ] as const;
 
@@ -162,9 +188,20 @@ export function PricingTiers() {
             >
               {plan.cta}
             </Link>
+            <Link className="pricing-tier-explore" to={plan.explore.to}>
+              {plan.explore.label} →
+            </Link>
           </article>
         ))}
       </div>
+      <PricingAssist
+        lead="Help choosing a plan?"
+        links={[
+          { to: '/demo', label: 'Get a Demo' },
+          { to: '/contact', label: 'Talk to our team' },
+          { to: '/support', label: 'Contact support' },
+        ]}
+      />
     </section>
   );
 }
@@ -214,7 +251,7 @@ export function PricingCards({
               <span>/point</span>
             </div>
             <Link className="button button-secondary" to="/signup">
-              Get started free
+              Buy points
             </Link>
           </article>
           {bundles?.map((bundle) => (
@@ -241,13 +278,40 @@ export function PricingCards({
               )}
             </article>
           ))}
+          <article className="pricing-card is-bundle">
+            <h3>Build your own bundle</h3>
+            <p>
+              Pick only the engines you need, add points, and pay once. No subscription and no
+              automatic renewal.
+            </p>
+            <a className="button button-primary" href="#bundle">
+              Build a bundle
+            </a>
+          </article>
         </div>
       )}
+      <PricingAssist
+        lead="Questions about points, charges or refunds?"
+        links={[
+          { to: '/help/account', label: 'Billing help' },
+          { to: '/support', label: 'Contact support' },
+        ]}
+      />
     </section>
   );
 }
 
 const PREVIEW_ROWS = 8;
+
+/** Seats the Free plan opens — mirrors PLANS.free.seats in src/app/plans.mjs. */
+const FREE_PLAN_SEATS = new Set(['Clarity']);
+/** Catalog engine ids (s01, Q12…), the only tools the plan's seats open (entitlements.mjs). */
+const ENGINE_CODE = /^[a-z]\d{2,3}$/i;
+
+/** Everything a Free-plan workspace can use: zero-point tools open to everyone, plus every
+ * catalog engine in a Free seat (same rule as hasToolAccess in src/app/entitlements.mjs). */
+const isFreeTool = (tool: Billable) =>
+  tool.points_cost === 0 || (ENGINE_CODE.test(tool.id) && FREE_PLAN_SEATS.has(tool.home_engine));
 
 /** The full line-item list, filtered by engine; the first rows show, the rest open on request. */
 export function PricingCompare({ billables }: { billables: Billables | null }) {
@@ -260,13 +324,13 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
   const rows = useMemo(() => {
     if (!billables) return [];
     if (filter === 'all') return billables.tools;
-    if (filter === 'free') return billables.tools.filter((t) => t.points_cost === 0);
+    if (filter === 'free') return billables.tools.filter(isFreeTool);
     return billables.tools.filter((t) => t.home_engine === filter);
   }, [billables, filter]);
   const shown = open ? rows : rows.slice(0, PREVIEW_ROWS);
   const filters = [
     { id: 'all', label: 'All products' },
-    { id: 'free', label: 'Free engines' },
+    { id: 'free', label: 'FREE' },
     ...engines.map((e) => ({ id: e, label: e })),
   ];
 
@@ -317,7 +381,7 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
                     </td>
                   </tr>
                 ))}
-                {(filter === 'all' || filter === 'free') &&
+                {filter === 'all' &&
                   (open || rows.length <= PREVIEW_ROWS) && (
                     <tr>
                       <td>{billables.deepReview.name}</td>
@@ -336,12 +400,111 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
               aria-expanded={open}
               onClick={() => setOpen((value) => !value)}
             >
-              {open ? 'Show fewer' : `Show all ${rows.length}`}
+              {open ? 'Show fewer' : 'Show all products'}
               <ChevronDown size={16} aria-hidden="true" />
             </button>
           )}
+          <div className="pricing-compare-actions">
+            <Link className="button button-secondary" to="/product">
+              See what each engine does
+            </Link>
+            <Link className="button button-primary" to="/signup">
+              {filter === 'free' ? 'Start free' : 'Create an account'}
+            </Link>
+          </div>
+          <PricingAssist
+            lead="Not sure which engine fits your work?"
+            links={[
+              { to: '/help/product', label: 'Product help' },
+              { to: '/support', label: 'Ask support' },
+            ]}
+          />
         </>
       )}
     </section>
+  );
+}
+
+/** Steps a visitor takes after reading the prices, then where to get help choosing. */
+const steps = [
+  {
+    title: 'Start free',
+    body: 'Create an account and use the strategy and decision engines. Verify it to get 500 welcome points.',
+    link: { to: '/help/getting-started', label: 'Getting started guide' },
+  },
+  {
+    title: 'Run engines with points',
+    body: 'Each engine run uses points. Your plan adds points every month, and you can top up at any time.',
+    link: { to: '/product', label: 'Browse the engines' },
+  },
+  {
+    title: 'Upgrade or build a bundle',
+    body: 'Move to a plan that opens more engines, or buy only the engines you need as a one-time bundle.',
+    link: { to: '#bundle', label: 'Build a bundle' },
+  },
+] as const;
+
+const helpLinks = [
+  { to: '/help', label: 'Help centre', note: 'Answers about accounts, points and billing' },
+  { to: '/support', label: 'Contact support', note: 'Ask about a charge, a plan or an engine' },
+  { to: '/contact', label: 'Talk to our team', note: 'Team, enterprise and custom pricing' },
+  { to: '/demo', label: 'See a demo', note: 'Try LAMID ONE before you sign up' },
+] as const;
+
+export function PricingHelp() {
+  return (
+    <section className="pricing-block" id="help" aria-labelledby="pricing-help-title">
+      <header className="pricing-block-head">
+        <h2 id="pricing-help-title">How it works</h2>
+      </header>
+      <div className="pricing-help">
+        <ol className="pricing-steps">
+          {steps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+              {step.link.to.startsWith('#') ? (
+                <a href={step.link.to}>{step.link.label} →</a>
+              ) : (
+                <Link to={step.link.to}>{step.link.label} →</Link>
+              )}
+            </li>
+          ))}
+        </ol>
+        <aside className="pricing-help-links" aria-labelledby="pricing-help-links-title">
+          <h3 id="pricing-help-links-title">Need help choosing?</h3>
+          <ul>
+            {helpLinks.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to}>
+                  <strong>{item.label}</strong>
+                  <span>{item.note}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+/** One quiet line of help links under a pricing section: where to ask before buying. */
+export function PricingAssist({
+  lead,
+  links,
+}: {
+  lead: string;
+  links: readonly { to: string; label: string }[];
+}) {
+  return (
+    <p className="pricing-assist">
+      <span>{lead}</span>
+      {links.map((link) => (
+        <Link key={link.to} to={link.to}>
+          {link.label}
+        </Link>
+      ))}
+    </p>
   );
 }

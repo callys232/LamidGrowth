@@ -6,7 +6,7 @@ import { InfoPage, fromContent } from '../info/InfoPage';
 
 /** Original homepage slides whose ideas the newer homepage sections now carry ("How It Works",
  * "Human-directed intelligence." and the final call to action). They read here, before the
- * closing "What We Believe", using the homepage copy as written. */
+ * closing "What we believe", using the homepage copy as written. */
 const movedFromHome = [
   "Start With What You're Trying to Achieve",
   'Intelligence That Stays Current With the Work',

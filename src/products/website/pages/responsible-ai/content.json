@@ -7,9 +7,9 @@
   "indexing": "index, follow",
   "canonical": "/responsible-ai",
   "seo_title": "Responsible AI | LAMID ONE",
-  "meta_description": "Every score shows its math, assumptions, and limits—so you always review and decide.",
+  "meta_description": "Every score shows its computation, assumptions, and limits—so you always review and decide.",
   "title": "Technology should strengthen your judgment.",
-  "description": "Every score shows its math, assumptions, and limits—so you always review and decide.",
+  "description": "Every score shows its computation, assumptions, and limits—so you always review and decide.",
   "hero": {
     "title": "Technology should strengthen your judgment.",
     "paragraphs": [
@@ -18,7 +18,7 @@
         "sourceParagraph": 550
       },
       {
-        "text": "Every score shows its math, assumptions, and limits—so you always review and decide.",
+        "text": "Every score shows its computation, assumptions, and limits—so you always review and decide.",
         "sourceParagraph": 551
       },
       {

@@ -363,7 +363,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
                   onClick={() => setActiveEngineCode(engine.code)}
                 >
                   <div className="suite-engine-row-head">
-                    <EngineVectorThumb code={engine.code} index={idx} />
+                    <EngineVectorThumb code={engine.code} index={idx} name={engine.name} />
                     <div className="suite-engine-row-title">
                       <h3 className="suite-engine-name">{engine.name}</h3>
                     </div>
@@ -392,7 +392,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
               >
                 <div className="suite-inspector-header">
                   <div className="suite-inspector-title-row">
-                    <EngineVectorThumb code={activeEngine.code} index={activeIdx} />
+                    <EngineVectorThumb code={activeEngine.code} index={activeIdx} name={activeEngine.name} />
                     <div>
                       <h3 className="suite-inspector-name">{activeEngine.name}</h3>
                       {activeEngine.standard && (
@@ -544,7 +544,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
                       </div>
                       <div>
                         <span>Audit Trail</span>
-                        <strong>Inputs + Math Logged</strong>
+                        <strong>Inputs + Computation Logged</strong>
                       </div>
                       <div>
                         <span>Suite</span>
@@ -689,7 +689,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
           </div>
 
           <div className="suite-assets-copy">
-            <h2 id="suite-assets-title">Clear math you can check.</h2>
+            <h2 id="suite-assets-title">Clear computation you can check.</h2>
             <p>You see every input, assumption, and limit behind every score.</p>
             <Link className="suite-demo-link" to="/demo">
               Try a live check in Sandbox &rarr;

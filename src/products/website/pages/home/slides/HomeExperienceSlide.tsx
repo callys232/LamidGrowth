@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { HomeCopy, HomeSection } from '../components/HomeSection';
 import content from '../content.json';
+import { InstitutionSpot } from '../../../../../shared/brand/institution/InstitutionArt';
 
 // The four contexts in the source copy keep their capability lists (and source paragraph); the
 // rest of the product's contexts (src/shared/lib/contexts.ts) are drawn from their own
@@ -143,6 +144,9 @@ export function HomeExperienceSlide() {
           <p className="home-context-capabilities" data-source-paragraph={context.source}>
             {context.items.join(' · ')}
           </p>
+          {context.name === 'Institution' && (
+            <InstitutionSpot kind="governance" className="home-context-art" />
+          )}
         </div>
         <dl className="home-scenario-steps">
           <div>

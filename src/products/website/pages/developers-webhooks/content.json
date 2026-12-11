@@ -8,10 +8,10 @@
   "canonical": "/developers/webhooks",
   "seo_title": "Webhooks & Events | LAMID ONE",
   "meta_description": "Keep your external systems in sync as objectives, decisions, and milestones change.",
-  "title": "Keep Context Current Through Meaningful Events.",
+  "title": "Keep context current through meaningful events.",
   "description": "Keep your external systems in sync as objectives, decisions, and milestones change.",
   "hero": {
-    "title": "Keep Context Current Through Meaningful Events.",
+    "title": "Keep context current through meaningful events.",
     "paragraphs": [
       {
         "text": "Keep Context Current Through Meaningful Events.",
@@ -52,7 +52,7 @@
     },
     {
       "label": "Notify an External System After Approval",
-      "title": "Notify an External System After Approval",
+      "title": "Notify an external system after approval",
       "paragraphs": [
         {
           "text": "Notify an External System After Approval",
@@ -66,7 +66,7 @@
     },
     {
       "label": "Build for Reliable, Traceable Delivery.",
-      "title": "Build for Reliable, Traceable Delivery.",
+      "title": "Build for reliable, traceable delivery.",
       "paragraphs": [
         {
           "text": "Build for Reliable, Traceable Delivery.",

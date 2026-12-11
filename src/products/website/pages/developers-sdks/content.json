@@ -8,10 +8,10 @@
   "canonical": "/developers/sdks",
   "seo_title": "SDKs | LAMID ONE",
   "meta_description": "Use supported SDKs to work with documented platform interfaces without rebuilding core protocol, authorization, and event handling.",
-  "title": "Build With LAMID ONE Capabilities.",
+  "title": "Build with LAMID ONE capabilities.",
   "description": "Use supported SDKs to work with documented platform interfaces without rebuilding core protocol, authorization, and event handling.",
   "hero": {
-    "title": "Build With LAMID ONE Capabilities.",
+    "title": "Build with LAMID ONE capabilities.",
     "paragraphs": [
       {
         "text": "Build With LAMID ONE Capabilities.",
@@ -52,7 +52,7 @@
     },
     {
       "label": "Listen for Workflow Completion",
-      "title": "Listen for Workflow Completion",
+      "title": "Listen for workflow completion",
       "paragraphs": [
         {
           "text": "Listen for Workflow Completion",

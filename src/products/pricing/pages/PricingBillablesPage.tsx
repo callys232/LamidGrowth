@@ -1,6 +1,6 @@
 import { PageHeading } from '../../../shared/workspace/PageHeading';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../shared/ui/Button';
 import { Empty } from '../../../shared/ui/Empty';
 import { Field } from '../../../shared/ui/Field';
@@ -9,6 +9,8 @@ import { StatusPill } from '../../../shared/workspace/StatusPill';
 import { usePricingPage } from '../hooks/usePricingPage';
 import { clearPendingBundle, readPendingBundle } from '../pendingBundle';
 import { PricingExplainer } from '../components/PricingExplainer';
+import { PlanPicker } from '../components/PlanPicker';
+import '../components/plan-picker.css';
 
 function formatMinor(amountMinor: number, currency: string) {
   return `${(amountMinor / 100).toFixed(2)} ${currency}`;
@@ -32,6 +34,7 @@ export function PricingBillablesPage() {
   const [pendingBundle, setPendingBundle] = useState(readPendingBundle);
   const [customPoints, setCustomPoints] = useState(() => pendingBundle?.totalPoints ?? 100);
   const [tab, setTab] = useState<'points' | 'bundle'>('points');
+  const [searchParams] = useSearchParams();
 
   function dismissPendingBundle() {
     clearPendingBundle();
@@ -88,6 +91,7 @@ export function PricingBillablesPage() {
 
         {tab === 'points' && (
           <>
+            <PlanPicker requested={searchParams.get('plan')} />
             {pendingBundle && (
               <section className="panel settings-card">
                 <h3>Your custom bundle</h3>

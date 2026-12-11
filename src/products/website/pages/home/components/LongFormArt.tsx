@@ -1,3 +1,4 @@
+import { LamidSignature } from '../../../../../shared/brand/LamidSignature';
 /** Animated line illustrations for the homepage long-form cards, drawn in-house (no third-party
  * artwork). Purely decorative: motion is slow and low-contrast so it never competes with the copy,
  * and it holds still with reduced motion (home.css). One per card, in card order. */
@@ -64,6 +65,7 @@ export function LongFormArt({ index }: { index: number }) {
           <circle className="lf-traveller" r="5" style={{ offsetPath: `path('${ORBIT}')` }} />
         </>
       )}
+      <LamidSignature width={320} height={180} corner="br" />
     </svg>
   );
 }

@@ -42,7 +42,7 @@ const initialChainLinks: ChainLink[] = [
   },
   {
     id: 'logic',
-    name: 'Sound Math',
+    name: 'Sound Computation',
     question: 'Do the numbers support your pick?',
     score: 70,
   },

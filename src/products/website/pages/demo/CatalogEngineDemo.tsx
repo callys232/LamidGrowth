@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Play, Search } from 'lucide-react';
 import { Modal } from '../../../../shared/ui/Modal';
@@ -55,8 +55,9 @@ const TOPIC_META: Record<string, { label: string; prompt: string; thumb: string 
   },
 };
 
-function AssetCard({ engine }: { engine: EngineSummary }) {
-  const topic = (engine.area && TOPIC_META[engine.area]?.label) || engine.area || 'Business workflow';
+function AssetCard({ engine, autoOpen = false }: { engine: EngineSummary; autoOpen?: boolean }) {
+  const topic =
+    (engine.area && TOPIC_META[engine.area]?.label) || engine.area || 'Business workflow';
   const tags = engine.dimensionLabels?.slice(0, 3) ?? [];
 
   return (
@@ -74,7 +75,7 @@ function AssetCard({ engine }: { engine: EngineSummary }) {
         )}
       </div>
       <div className="demo-topic-card-foot">
-        <CatalogEngineDemo engine={engine} compact />
+        <CatalogEngineDemo engine={engine} compact autoOpen={autoOpen} />
       </div>
     </article>
   );
@@ -83,12 +84,15 @@ function AssetCard({ engine }: { engine: EngineSummary }) {
 export function CatalogEngineDemo({
   engine,
   compact = false,
+  autoOpen = false,
 }: {
   engine: EngineSummary;
   /** A small text-style trigger for catalog rows. */
   compact?: boolean;
+  /** Open the walkthrough straight away (deep link from an engine's "Try" button). */
+  autoOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [failed, setFailed] = useState(false);
   return (
     <>
@@ -117,6 +121,7 @@ export function CatalogEngineDemo({
                 <video
                   className="catalog-demo-video"
                   src={`/videos/engines/${engine.code}.webm`}
+                  poster={`/videos/engines/${engine.code}.jpg`}
                   autoPlay
                   muted
                   loop
@@ -151,10 +156,7 @@ export function CatalogEngineDemo({
             </aside>
             <footer>
               <p>Instructional walkthrough of this engine’s declared inputs and outputs.</p>
-              <Link
-                className="button button-primary"
-                to="/demo#start-here"
-              >
+              <Link className="button button-primary" to="/demo#start-here">
                 Try a live engine
               </Link>
             </footer>
@@ -165,6 +167,22 @@ export function CatalogEngineDemo({
   );
 }
 
+/** The engine named in a /demo#engine-CODE link, kept in step with the address. */
+function useRequestedEngine() {
+  const read = () => {
+    if (typeof window === 'undefined') return null;
+    const m = window.location.hash.match(/^#engine-([A-Za-z0-9]+)$/);
+    return m ? m[1].toUpperCase() : null;
+  };
+  const [code, setCode] = useState(read);
+  useEffect(() => {
+    const onHash = () => setCode(read());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  return code;
+}
+
 /** /demo — topic-based asset explorer grouped by everyday business topics. */
 export function AllEngineDemos() {
   const { catalog, error } = useEngineCatalog('/engines/catalog');
@@ -173,10 +191,16 @@ export function AllEngineDemos() {
   const [query, setQuery] = useState('');
 
   const engines = catalog?.engines ?? (error ? [] : null);
+  const requested = useRequestedEngine();
+  const target = requested ? engines?.find((e) => e.code.toUpperCase() === requested) : undefined;
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (target) sectionRef.current?.scrollIntoView({ block: 'start' });
+  }, [target]);
   const q = query.trim().toLowerCase();
   const filtered = (engines ?? []).filter((engine) => {
     if (!q) return true;
-    const topicLabel = engine.area ? TOPIC_META[engine.area]?.label ?? '' : '';
+    const topicLabel = engine.area ? (TOPIC_META[engine.area]?.label ?? '') : '';
     const dims = engine.dimensionLabels?.join(' ') ?? '';
     return `${engine.engineName} ${engine.purpose} ${topicLabel} ${engine.area ?? ''} ${dims}`
       .toLowerCase()
@@ -192,13 +216,19 @@ export function AllEngineDemos() {
   const activeGroup = groups.find((g) => g.area.name === selectedArea);
 
   return (
-    <section id="all-engine-demos" className="demo-slide">
+    <section ref={sectionRef} id="all-engine-demos" className="demo-slide">
       <div className="demo-tools-container">
         <div className="demo-section-head">
           <span className="demo-tools-eyebrow">Explore by topic</span>
           <h2>Find what helps with your challenge</h2>
           <p>Browse assets grouped by everyday business topics—no jargon, no setup required.</p>
         </div>
+        {target && (
+          <div className="demo-requested" id={`engine-${target.code}`}>
+            <p className="demo-requested-label">You asked to see</p>
+            <AssetCard key={target.code} engine={target} autoOpen />
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
 
         <div className="demo-topic-explorer">
@@ -286,7 +316,10 @@ export function AllEngineDemos() {
                       onClick={() => setOpenArea(isOpen ? null : area.name)}
                     >
                       <span className="demo-topic-group-title">
-                        <span className="demo-topic-group-icon demo-topic-group-3d" aria-hidden="true">
+                        <span
+                          className="demo-topic-group-icon demo-topic-group-3d"
+                          aria-hidden="true"
+                        >
                           <img src={meta.thumb} alt="" loading="lazy" decoding="async" />
                         </span>
                         <span>
@@ -294,7 +327,11 @@ export function AllEngineDemos() {
                           <span>{meta.prompt}</span>
                         </span>
                       </span>
-                      <ChevronDown className="demo-topic-group-chevron" size={18} aria-hidden="true" />
+                      <ChevronDown
+                        className="demo-topic-group-chevron"
+                        size={18}
+                        aria-hidden="true"
+                      />
                     </button>
                     {isOpen && (
                       <div className="demo-topic-group-panel">

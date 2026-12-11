@@ -8,10 +8,10 @@
   "canonical": "/developers/api",
   "seo_title": "API Documentation | LAMID ONE",
   "meta_description": "Use documented APIs with clear authentication, schemas, permissions, errors, and versioning.",
-  "title": "Build Against Stable Interfaces.",
+  "title": "Build against stable interfaces.",
   "description": "Use documented APIs with clear authentication, schemas, permissions, errors, and versioning.",
   "hero": {
-    "title": "Build Against Stable Interfaces.",
+    "title": "Build against stable interfaces.",
     "paragraphs": [
       {
         "text": "Build Against Stable Interfaces.",
@@ -74,7 +74,7 @@
     },
     {
       "label": "Start With the Contract.",
-      "title": "Start With the Contract.",
+      "title": "Start with the contract.",
       "paragraphs": [
         {
           "text": "Start With the Contract.",

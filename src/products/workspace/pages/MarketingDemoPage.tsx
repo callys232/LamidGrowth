@@ -708,6 +708,7 @@ function SandboxDiagnostic({ code }: { code: string }) {
     <div className="marketing-demo-diagnostic">
       <video
         src={`/videos/engines/${code}.webm`}
+        poster={`/videos/engines/${code}.jpg`}
         autoPlay
         muted
         loop

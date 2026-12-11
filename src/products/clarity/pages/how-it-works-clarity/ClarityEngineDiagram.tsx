@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { LamidSignature } from '../../../../shared/brand/LamidSignature';
 
 const groups = [
   {
@@ -105,6 +106,7 @@ export function ClarityEngineDiagram() {
           <text x="470" y="502" textAnchor="middle" fill="#fff" fontSize="19" fontWeight="600">
             Your judgment. Your next step.
           </text>
+          <LamidSignature width={940} height={570} corner="br" />
         </svg>
       </div>
       <Link className="clarity-suite-link" to="/os/engines">

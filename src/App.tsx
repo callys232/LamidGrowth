@@ -193,6 +193,11 @@ const ProductSuiteRoute = lazy(() =>
     default: module.ProductSuiteRoute,
   })),
 );
+const EngineLibraryPage = lazy(() =>
+  import('./products/website/pages/product/engines/EngineLibraryPage').then((module) => ({
+    default: module.EngineLibraryPage,
+  })),
+);
 const Workflows = lazy(() =>
   import('./products/workflows/pages/WorkflowsPage').then((module) => ({
     default: module.Workflows,
@@ -412,6 +417,14 @@ export function App() {
       >
         <Routes>
           <Route path="/" element={<ContentPage />} />
+          <Route
+            path="/product/engines"
+            element={
+              <ContentPage>
+                <EngineLibraryPage />
+              </ContentPage>
+            }
+          />
           <Route
             path="/product/strategy"
             element={

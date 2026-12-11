@@ -14,6 +14,7 @@ import type { DocumentPage } from './types';
 import tools from './suite-tools.json';
 import './suite-story.css';
 import { ToolReadMore } from './ToolReadMore';
+import { LamidSignature } from '../brand/LamidSignature';
 
 type Suite = 'Capability' | 'Consistency';
 const config = {
@@ -329,6 +330,7 @@ export function SuiteStory({
               >
                 {settings.outcome}
               </text>
+              <LamidSignature width={900} height={suite === 'Capability' ? 620 : 500} corner="br" />
             </svg>
           </div>
           <Link to="/os/engines" className="suite-cta">

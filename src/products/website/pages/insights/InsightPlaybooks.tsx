@@ -7,6 +7,7 @@ import content from './content.json';
 import './playbooks.css';
 import { productSuites } from '../product/productSuitesData';
 import { getEngineGuide, suitePlaybooks } from '../product/suitePlaybooksAndUseCases';
+import { LamidSignature } from '../../../../shared/brand/LamidSignature';
 
 type Playbook = (typeof playbooks)[number];
 
@@ -77,6 +78,7 @@ function PlaybookVector({ category, compact = false }: { category: string; compa
           )}
         </g>
       ))}
+      <LamidSignature width={480} height={190} corner="br" />
     </svg>
   );
 }
@@ -231,7 +233,7 @@ export function InsightPlaybooks() {
                 data-category={pbs[0]?.category || 'Clarity'}
               >
                 <div className="playbook-card-copy">
-                  <span className="playbook-kicker">{suite.name} Suite · {suite.engines.length} Engines</span>
+                  <span className="playbook-kicker">{suite.name} Suite</span>
                   <h3>{pbs[0]?.title || suite.title}</h3>
                   <p>
                     {firstGuide

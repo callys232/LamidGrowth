@@ -12,10 +12,12 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { audiences, pillars } from '../../../../../shared/brand';
+import { platformMessaging } from '../../../../../shared/brand/platformMessaging';
 import { AudienceContextIllustration } from '../../../../../shared/brand/AudienceContextIllustration';
 import { OrbitVisual } from '../../../../../shared/visuals/Orbit';
 import content from '../content.json';
 import './landing.css';
+import './hero-layout.css';
 import '../../motion.css';
 
 export function LamidOneBrand({ withIcon = false }: { withIcon?: boolean }) {
@@ -168,7 +170,11 @@ export function LandingHero() {
   }, []);
 
   return (
-    <section ref={hero} className="lg-hero lg-hero-editorial" aria-labelledby="lg-hero-title">
+    <section
+      ref={hero}
+      className="lg-hero lg-hero-editorial"
+      aria-labelledby="lg-hero-title"
+    >
       <div className="lg-hero-stage-dark">
         <div className="lg-hero-orbit-bg" aria-hidden="true">
           <OrbitVisual />
@@ -197,28 +203,43 @@ export function LandingHero() {
               </span>
               <span className="lg-hero-sub-suffix">— all in one place.</span>
             </h1>
-            <p className="lg-sub">
-              <span className="lg-sub-lead">
-                LAMID ONE is an intelligent operating environment that empowers people and
-                organizations to access trusted expertise, execute projects, deliver results and
-                achieve growth through <strong>continuous intelligence</strong>,{' '}
-                <strong>decentralized decision-making</strong>, and{' '}
-                <strong>structured delivery</strong>.
-              </span>
-              <span className="lg-sub-closer">
-                LAMID ONE updates as your reality changes —{' '}
-                <span className="lg-sub-closer-accent">with you in control always.</span>
-              </span>
-            </p>
+            <div className="lg-sub">
+              <div className="lg-sub-lead">
+                <span className="lg-sub-kicker">The platform</span>
+                <p>
+                  LAMID ONE is an intelligent operating environment that empowers people and
+                  organizations to access trusted expertise, execute projects, deliver results and
+                  achieve growth through:
+                </p>
+                <ul className="lg-sub-pillars">
+                  <li data-tone="teal">
+                    <strong>Continuous intelligence</strong>
+                  </li>
+                  <li data-tone="gold">
+                    <strong>Decentralized decision-making</strong>
+                  </li>
+                  <li data-tone="crimson">
+                    <strong>Structured delivery</strong>
+                  </li>
+                </ul>
+              </div>
+              <div className="lg-sub-closer">
+                <span className="lg-sub-kicker">Your way of working</span>
+                <p>
+                  {platformMessaging.rolesLine.lead}{' '}
+                  <span className="lg-sub-closer-accent">{platformMessaging.rolesLine.accent}</span>
+                </p>
+              </div>
+            </div>
             <div className="lg-hero-cta-row">
               <Link className="lg-btn-crimson" to="/signup">
-                Get Started <span aria-hidden="true">&rarr;</span>
+                Get Started Free <span aria-hidden="true">&rarr;</span>
               </Link>
               <Link className="lg-btn-overview" to="/demo">
                 <span className="lg-play-circle" aria-hidden="true">
                   &#9654;
                 </span>
-                Get Demo
+                Get a Demo
               </Link>
             </div>
           </div>
@@ -254,8 +275,8 @@ export function LandingHero() {
 }
 
 const proofMetrics = [
-  { value: 'Since 1988', label: 'Advising leaders & enterprises' },
-  { value: 'Live Intelligence', label: 'Auditable, standards-backed math' },
+  { value: 'Since 1988', label: 'LAMID Consulting, advising leaders & enterprises' },
+  { value: 'Live Intelligence', label: 'Auditable, standards-backed computation' },
   { value: 'Escrow Advisory', label: 'Vetted specialists on demand' },
   { value: '100% Human', label: 'You approve every consequential call' },
 ] as const;

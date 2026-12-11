@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { returnDestination } from '../returnDestination';
 import { Button } from '../../../shared/ui/Button';
 import { Eyebrow } from '../../../shared/ui/Eyebrow';
+import { platformMessaging } from '../../../shared/brand/platformMessaging';
 import { AccountContextChoices } from '../components/AccountContextChoices';
 import { AccountCredentialsForm } from '../components/AccountCredentialsForm';
 import { ArrowUpRightText } from '../components/ArrowUpRightText';
@@ -73,6 +74,12 @@ export function AuthMainSlide({
                 ? 'Where are you starting? Choose what fits your work today.'
                 : `Create your account to begin in a ${context.toLowerCase()} context.`}
           </p>
+          {login && (
+            <p className="auth-roles-line">
+              {platformMessaging.rolesLine.lead}{' '}
+              <span className="auth-roles-accent">{platformMessaging.rolesLine.accent}</span>
+            </p>
+          )}
           {!login && step === 0 ? (
             <>
               <AccountContextChoices context={context} setContext={setContext} />

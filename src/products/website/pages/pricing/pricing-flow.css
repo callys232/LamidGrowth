@@ -601,3 +601,152 @@
   background: #ffffff1f;
   border-color: #ffffff80;
 }
+
+/* ── CTAs to engines, bundles and help ─────────────────────────────────── */
+.pricing-tier-explore {
+  align-self: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #0d1a2b);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pricing-tier-explore:hover {
+  color: var(--pricing-accent);
+}
+.pricing-compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.pricing-compare-actions .button {
+  text-decoration: none;
+}
+.pricing-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .pricing-help {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pricing-steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pricing-step;
+  border: 1px solid var(--border, #e3e4e0);
+  border-radius: 22px;
+  background: var(--surface, #fff);
+}
+.pricing-steps li {
+  position: relative;
+  padding: 22px 24px 22px 72px;
+  counter-increment: pricing-step;
+}
+.pricing-steps li + li {
+  border-top: 1px solid var(--border, #e3e4e0);
+}
+.pricing-steps li::before {
+  content: counter(pricing-step);
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--midnight, #0d1a2b);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.content-page .canonical-copy .pricing-steps h3,
+.content-page .canonical-copy .pricing-help-links h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink, #0d1a2b);
+}
+.content-page .canonical-copy .pricing-steps p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary, #4a5560);
+}
+.pricing-steps a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #0d1a2b);
+  text-underline-offset: 3px;
+}
+.pricing-help-links {
+  padding: 22px 24px;
+  border: 1px solid var(--border, #e3e4e0);
+  border-radius: 22px;
+  background: var(--surface-alt, #f5f3ef);
+}
+.pricing-help-links ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pricing-help-links a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--ink, #0d1a2b);
+  text-decoration: none;
+}
+.pricing-help-links a:hover {
+  background: var(--surface, #fff);
+}
+.pricing-help-links strong {
+  font-size: 15px;
+}
+.pricing-help-links span {
+  font-size: 13px;
+  color: var(--text-secondary, #4a5560);
+}
+
+/* Hero extra CTAs and per-section help lines */
+.pricing-hero-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.pricing-hero-more .button {
+  text-decoration: none;
+}
+.content-page .canonical-copy p.pricing-assist,
+.pricing-assist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 24px auto 0;
+  font-size: 14px;
+  color: var(--text-secondary, #4a5560);
+}
+.pricing-assist a {
+  font-weight: 600;
+  color: var(--ink, #0d1a2b);
+  text-underline-offset: 3px;
+}
+.pricing-assist a:hover {
+  color: var(--pricing-accent);
+}

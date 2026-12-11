@@ -20,6 +20,7 @@ import {
   type DemoTier,
 } from '../../../workspace/demo/personaList';
 import '../../../workspace/pages/marketing-demo.css';
+import { InstitutionSpot } from '../../../../shared/brand/institution/InstitutionArt';
 
 /** What each sample workspace is about — its seeded goals (src/products/workspace/demo). */
 const PERSONAS: Record<
@@ -155,6 +156,9 @@ export function DemoProfileLauncher() {
               <span className="demo-persona-focus">{persona.focus}</span>
               <strong>{profile}</strong>
               <span className="demo-persona-summary">{persona.summary}</span>
+              {profile === 'Institution' && (
+                <InstitutionSpot kind="impact" className="demo-persona-art" />
+              )}
             </div>
           </div>
 

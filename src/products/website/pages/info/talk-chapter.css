@@ -27,7 +27,7 @@
 .tc .tc-head {
   margin: 22px 0 0;
   max-width: 20ch;
-  font-family: 'Newsreader Variable', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(30px, 4.2vw, 48px);
   font-weight: 400;
   line-height: 1.1;

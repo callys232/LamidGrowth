@@ -15,7 +15,7 @@ export function CaseStudiesDocumentPage({ embedded = false }: DocumentPageProps)
     return (
       <InfoPage
         content={fromContent(content, {
-          eyebrow: 'Case studies',
+          eyebrow: 'LAMID Consulting case studies',
           primary: { label: 'Get started', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}

@@ -4,7 +4,15 @@ import { DocumentPageLayout } from '../../../../shared/content/DocumentPageLayou
 import type { DocumentPageProps } from '../../../../shared/content/types';
 import content from './content.json';
 import { BundleBuilder } from './BundleBuilder';
-import { PricingCards, PricingCompare, PricingHero, PricingNav, PricingTiers } from './PricingFlow';
+import {
+  PricingCards,
+  PricingCompare,
+  PricingAssist,
+  PricingHelp,
+  PricingHero,
+  PricingNav,
+  PricingTiers,
+} from './PricingFlow';
 import {
   PricingHeroSlide,
   PersonalSlide1,
@@ -56,8 +64,17 @@ function PricingPage() {
         ) : (
           !error && <SkeletonCards count={2} />
         )}
+        <PricingAssist
+          lead="Need help picking engines for a bundle?"
+          links={[
+            { to: '/product', label: 'Browse the engines' },
+            { to: '/contact', label: 'Talk to our team' },
+            { to: '/support', label: 'Contact support' },
+          ]}
+        />
       </section>
       <PricingCompare billables={billables} />
+      <PricingHelp />
       <section className="pricing-close" aria-labelledby="pricing-close-title">
         <h2 id="pricing-close-title" data-source-paragraph={closingTitle.sourceParagraph}>
           {closingTitle.text}
@@ -65,10 +82,19 @@ function PricingPage() {
         <p data-source-paragraph={closingBody.sourceParagraph}>{closingBody.text}</p>
         <div className="pricing-close-actions">
           <Link className="button button-primary" to="/signup">
-            Create an account
+            Get Started Free
           </Link>
           <Link className="button button-secondary" to="/contact">
             Talk to our team
+          </Link>
+          <Link className="button button-secondary" to="/demo">
+            Get a Demo
+          </Link>
+          <Link className="button button-secondary" to="/support">
+            Contact support
+          </Link>
+          <Link className="button button-secondary" to="/help">
+            Help centre
           </Link>
         </div>
       </section>

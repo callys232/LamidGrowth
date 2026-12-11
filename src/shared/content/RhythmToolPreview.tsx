@@ -31,6 +31,7 @@ export function RhythmToolPreview({ label }: { label: string }) {
                   loop
                   playsInline
                   preload="metadata"
+                  poster="/videos/rhythm-demo.jpg"
                   style={{ width: '100%', borderRadius: 16 }}
                   aria-label="Operating Rhythm demo using illustrative data"
                 >

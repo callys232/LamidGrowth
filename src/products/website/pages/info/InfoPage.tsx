@@ -387,6 +387,7 @@ export function InfoPage({ content }: { content: InfoContent }) {
             loop
             playsInline
             preload="metadata"
+            poster={clip.replace(/\.webm$/, '.jpg')}
             tabIndex={0}
             aria-label="Product demonstration"
             onMouseEnter={playOn}
@@ -444,7 +445,13 @@ interface SourceJson {
 
 const clip = (text: string, max: number) => {
   const first = text.split(/(?<=[.!?])\s/)[0] ?? text;
-  return first.length > max ? `${first.slice(0, max - 1).trimEnd()}…` : first;
+  if (first.length <= max) return first;
+  // Cut at the last whole word, and drop trailing punctuation, so a summary never ends mid-word.
+  const cut = first
+    .slice(0, max)
+    .replace(/\s+\S*$/, '')
+    .replace(/[\s,;:—–-]+$/, '');
+  return `${cut}…`;
 };
 
 /** Builds a short page from an existing content.json without inventing new claims. */

@@ -111,6 +111,13 @@
     box-shadow 220ms ease,
     transform 120ms var(--pr-ease);
 }
+/* One CTA shape across public pages: the pill used by the home, product and audience pages. */
+.content-page .button {
+  min-height: 46px;
+  padding-inline: 22px;
+  border-radius: 999px;
+  font-size: 15px;
+}
 :is(.content-page, .public-header, .public-footer) .button-primary {
   background: var(--pr-cta);
   border-color: var(--pr-cta);

@@ -33,16 +33,20 @@ export function ScrollPop() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
+          // A share of a very tall element may never fit on screen: count visible pixels too.
+          if (entry.intersectionRatio < 0.08 && entry.intersectionRect.height < 140) continue;
           (entry.target as HTMLElement).dataset.scrollPop = 'in';
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px -8% 0px', threshold: [0, 0.02, 0.05, 0.08] },
     );
     const sync = () => {
       frame = 0;
       root.querySelectorAll<HTMLElement>(targets).forEach((item) => {
         if (tracked.has(item) || item.closest(excluded)) return;
+        // Page-sized wrappers are never popped as a whole; their own children pop instead.
+        if (item.offsetHeight > window.innerHeight * 1.5) return;
         tracked.add(item);
         const index = Array.from(item.parentElement?.children ?? []).indexOf(item);
         item.style.setProperty('--pop-delay', `${Math.min(index, 3) * 70}ms`);

@@ -4,7 +4,7 @@
   --aud-accent: #0284c7;
   --aud-tint: light-dark(#f0f9ff, rgba(2, 132, 199, 0.12));
   color: var(--aud-navy);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-ui), sans-serif;
 }
 
 .aud-eyebrow {
@@ -185,7 +185,7 @@
 .aud-eyebrow,
 .aud-kicker {
   font:
-    600 13px/1 'DM Sans',
+    600 13px/1 var(--font-ui),
     sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -193,7 +193,7 @@
   margin: 0 0 20px;
 }
 .aud-hero h1 {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-weight: 400;
   font-size: clamp(2.4rem, 5vw, 4.2rem);
   line-height: 1.06;
@@ -218,7 +218,7 @@
   border-radius: 999px;
   border: 2px solid var(--aud-navy);
   font:
-    600 1rem/1 'DM Sans',
+    600 1rem/1 var(--font-ui),
     sans-serif;
   text-decoration: none;
   transition:
@@ -273,7 +273,7 @@
 }
 .aud-start-item p {
   font:
-    400 1.5rem/1.3 'Instrument Serif',
+    400 1.5rem/1.3 var(--font-editorial),
     Georgia,
     serif;
   margin: 0;
@@ -292,7 +292,7 @@
 }
 .aud-card h2 {
   font:
-    700 1.25rem/1.25 'DM Sans',
+    700 1.25rem/1.25 var(--font-ui),
     sans-serif;
   margin: 0 0 12px;
 }
@@ -311,7 +311,7 @@
 }
 .aud-band h2 {
   font:
-    400 clamp(1.9rem, 3.6vw, 3rem) / 1.1 'Instrument Serif',
+    400 clamp(1.9rem, 3.6vw, 3rem) / 1.1 var(--font-editorial),
     Georgia,
     serif;
   max-width: 22ch;
@@ -351,7 +351,7 @@
 }
 .aud-others h2 {
   font:
-    600 13px/1 'DM Sans',
+    600 13px/1 var(--font-ui),
     sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -399,4 +399,44 @@
   .aud-band {
     padding: 48px 24px;
   }
+}
+
+/* ── Institution illustration set (shared/brand/institution) ───────────── */
+.aud-hero-photo-wrap.is-illustration {
+  background: light-dark(#fbfaf7, #121a27);
+}
+.aud-hero-photo-wrap.is-illustration .inst-hero {
+  height: 100%;
+}
+.aud-card-art {
+  margin: -8px -4px 18px;
+  border-radius: 10px;
+  --inst-tint: var(--aud-accent);
+}
+.aud-band.has-pattern {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.aud-band.has-pattern .inst-pattern {
+  z-index: -1;
+  color: #ffffff;
+  opacity: 0.09;
+}
+
+/* The audience's drawn scene, inset over the hero photo (shared/brand/institution). */
+.aud-hero-scene-float {
+  position: absolute;
+  bottom: 0;
+  right: -12px;
+  width: min(240px, 42%);
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 2px solid var(--aud-accent);
+  background: light-dark(#fbfaf7, #121a27);
+  box-shadow: 0 16px 36px rgba(13, 26, 43, 0.18);
+}
+.aud-hero-scene-float .inst-hero {
+  display: block;
 }

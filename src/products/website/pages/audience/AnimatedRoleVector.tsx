@@ -1,120 +1,155 @@
+import type { AudienceSceneId } from '../../../../shared/brand/institution/AudienceScenes';
+
 export interface RoleVisualConfig {
   accent: string;
   tint: string;
   photo: string;
   photoAlt: string;
+  /** Describes the drawn scene (shared/brand/institution/AudienceScenes). */
+  sceneAlt?: string;
   suites: Array<{ label: string; to: string }>;
   characterVariant: 'solo' | 'pair' | 'builder' | 'leader';
+  /** Draws this LAMID ONE illustration in place of the photo (shared/brand/institution). */
+  scene?: AudienceSceneId;
 }
+
+/** Institutions and social/community organisations: brand Consistency teal (their lead pillar),
+ * with the institution illustration set instead of a stock enterprise photo. */
+const INSTITUTION_VISUAL: RoleVisualConfig = {
+  accent: '#2f6f73',
+  tint: 'light-dark(#eef5f4, rgba(47, 111, 115, 0.16))',
+  photo: '/media/people/institutions.jpg',
+  photoAlt:
+    'A mixed group of young community members working through a plan together on laptops',
+  sceneAlt:
+    'An institution standing on the LAMID ONE pillars, connected to a diverse group of staff and community members, with a person signing off the review',
+  suites: [
+    { label: 'Risk & Governance', to: '/product/risk-governance' },
+    { label: 'Operations', to: '/product/operations' },
+    { label: 'People & Skills', to: '/product/people' },
+    { label: 'Expert Advisory', to: '/product/advisory' },
+  ],
+  characterVariant: 'pair',
+  scene: 'institution',
+};
 
 export const ROLE_VISUALS: Record<string, RoleVisualConfig> = {
   individuals: {
     accent: '#0284c7',
     tint: 'light-dark(#f0f9ff, rgba(2, 132, 199, 0.14))',
-    photo: '/media/solutions/solutions-professionals.jpg',
-    photoAlt: 'Individual planning next career and growth steps at a sunlit desk',
+    photo: '/media/people/individuals.jpg',
+    photoAlt: 'A Black woman working on a tablet in a bright, glass-walled office',
+    sceneAlt: 'Illustration: a person at a desk bringing three competing priorities into one clear focus',
     suites: [
       { label: 'Decisions', to: '/product/decisions' },
       { label: 'People & Skills', to: '/product/people' },
     ],
+    scene: 'individuals',
     characterVariant: 'solo',
   },
   professionals: {
     accent: '#0d9488',
     tint: 'light-dark(#f0fdfa, rgba(13, 148, 136, 0.14))',
-    photo: '/media/solutions/solutions-professionals.jpg',
-    photoAlt: 'Independent professional reviewing structured client briefs',
+    photo: '/media/people/professionals.jpg',
+    photoAlt: 'A Black professional woman reviewing notes at her laptop in a boardroom',
+    sceneAlt: 'Illustration: a professional climbing a stepped career path, earning skills on the way to a goal flag, with a mentor nearby',
     suites: [
       { label: 'Strategy', to: '/product/strategy' },
       { label: 'Expert Advisory', to: '/product/advisory' },
     ],
+    scene: 'professionals',
     characterVariant: 'solo',
   },
   creators: {
     accent: '#e11d48',
     tint: 'light-dark(#fff1f2, rgba(225, 29, 72, 0.14))',
-    photo: '/media/solutions/solutions-founders.jpg',
-    photoAlt: 'Creator turning audience ideas into structured products',
+    photo: '/media/people/creators.jpg',
+    photoAlt: 'An African fashion designer sewing vibrant fabric on a sewing machine in her Lagos studio',
+    sceneAlt: 'Illustration: a creator at an easel whose artwork connects to priced products and sales growth',
     suites: [
       { label: 'Growth & Change', to: '/product/growth-change' },
       { label: 'Finance', to: '/product/finance' },
     ],
+    scene: 'creators',
     characterVariant: 'builder',
   },
   founders: {
     accent: '#d97706',
     tint: 'light-dark(#fffbeb, rgba(217, 119, 6, 0.14))',
-    photo: '/media/solutions/solutions-founders.jpg',
-    photoAlt: 'Founder reviewing cash runway and strategic priorities',
+    photo: '/media/people/founders.jpg',
+    photoAlt: 'Two Black women founders smiling, each holding a laptop',
+    sceneAlt: 'Illustration: two founders either side of a cash runway chart showing three scenarios',
     suites: [
       { label: 'Strategy', to: '/product/strategy' },
       { label: 'Finance', to: '/product/finance' },
       { label: 'Decisions', to: '/product/decisions' },
     ],
+    scene: 'founders',
     characterVariant: 'leader',
   },
   teams: {
     accent: '#059669',
     tint: 'light-dark(#ecfdf5, rgba(5, 150, 105, 0.14))',
-    photo: '/media/solutions/solutions-teams.jpg',
-    photoAlt: 'Cross-functional team collaborating around a shared workspace',
+    photo: '/media/people/teams.jpg',
+    photoAlt: 'A diverse team, including a woman in a hijab, meeting around a table in front of a LAMID ONE screen',
+    sceneAlt: 'Illustration: four team members, one using a wheelchair, in front of a shared delivery board, passing signals between them',
     suites: [
       { label: 'Operations', to: '/product/operations' },
       { label: 'People & Skills', to: '/product/people' },
     ],
+    scene: 'teams',
     characterVariant: 'pair',
   },
   smes: {
     accent: '#4f46e5',
     tint: 'light-dark(#eef2ff, rgba(79, 70, 229, 0.14))',
-    photo: '/media/solutions/solutions-teams.jpg',
-    photoAlt: 'Growing business leaders aligning operations and cash flow',
+    photo: '/media/people/smes.jpg',
+    photoAlt: 'A smiling Black business owner leaning out of her café window',
+    sceneAlt: 'Illustration: a small business shopfront with its owner and staff and a margin gauge',
     suites: [
       { label: 'Operations', to: '/product/operations' },
       { label: 'Finance', to: '/product/finance' },
       { label: 'Growth & Change', to: '/product/growth-change' },
     ],
+    scene: 'smes',
     characterVariant: 'pair',
   },
   enterprises: {
     accent: '#7c3aed',
     tint: 'light-dark(#f5f3ff, rgba(124, 58, 237, 0.14))',
-    photo: '/media/solutions/solutions-enterprise.jpg',
-    photoAlt: 'Enterprise leaders aligning governance and portfolio strategy',
+    photo: '/media/people/organisations.jpg',
+    photoAlt: 'A young Black woman leading a discussion with senior colleagues over documents and a laptop',
+    sceneAlt: 'Illustration: an organisation’s tower with lit floors linked to a governance shield and an accountability chart, with three leaders in front',
     suites: [
       { label: 'Risk & Governance', to: '/product/risk-governance' },
       { label: 'Strategy', to: '/product/strategy' },
       { label: 'Decisions', to: '/product/decisions' },
     ],
+    scene: 'organisations',
     characterVariant: 'leader',
   },
   organisations: {
     accent: '#7c3aed',
     tint: 'light-dark(#f5f3ff, rgba(124, 58, 237, 0.14))',
-    photo: '/media/solutions/solutions-enterprise.jpg',
-    photoAlt: 'Enterprise leaders aligning governance and portfolio strategy',
+    photo: '/media/people/organisations.jpg',
+    photoAlt: 'A young Black woman leading a discussion with senior colleagues over documents and a laptop',
+    sceneAlt: 'Illustration: an organisation’s tower with lit floors linked to a governance shield and an accountability chart, with three leaders in front',
     suites: [
       { label: 'Risk & Governance', to: '/product/risk-governance' },
       { label: 'Strategy', to: '/product/strategy' },
       { label: 'Decisions', to: '/product/decisions' },
     ],
+    scene: 'organisations',
     characterVariant: 'leader',
   },
-  institutions: {
-    accent: '#0891b2',
-    tint: 'light-dark(#ecfeff, rgba(8, 145, 178, 0.14))',
-    photo: '/media/solutions/solutions-enterprise.jpg',
-    photoAlt: 'Institutional governance team reviewing compliance and outcomes',
-    suites: [
-      { label: 'Risk & Governance', to: '/product/risk-governance' },
-      { label: 'Expert Advisory', to: '/product/advisory' },
-    ],
-    characterVariant: 'leader',
-  },
+  institutions: INSTITUTION_VISUAL,
+  // The /who-its-for/institutions page is the 'social' audience (shared/brand/audiences.ts); it
+  // used to miss this table and fall back to the founders photo and colours.
+  social: INSTITUTION_VISUAL,
   'social-community': {
     accent: '#0891b2',
     tint: 'light-dark(#ecfeff, rgba(8, 145, 178, 0.14))',
-    photo: '/media/solutions/solutions-teams.jpg',
+    photo: '/media/people/institutions.jpg',
     photoAlt: 'Community and mission teams coordinating programmes reliably',
     suites: [
       { label: 'Operations', to: '/product/operations' },

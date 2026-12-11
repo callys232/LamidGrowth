@@ -1,0 +1,180 @@
+/* Animated suite illustrations (SuiteVector.tsx). Colour comes from the card's --card-accent. */
+.sv {
+  --a: var(--card-accent, #2f6f73);
+  --ink: light-dark(#0d1a2b, #e8edf3);
+  --mute: light-dark(#c9d1da, #3a4654);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--elib-line, light-dark(#e4dfd8, #2a3441));
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--a) 14%, transparent), transparent 60%),
+    var(--card-tint, light-dark(#f4f7f6, #1b2530));
+}
+.sv svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--font-ui, 'Inter Variable'), system-ui, sans-serif;
+}
+
+/* ── Palette ── */
+.sv .sv-grid-dot { fill: color-mix(in srgb, var(--ink) 14%, transparent); }
+.sv .sv-line { fill: none; stroke: var(--a); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sv .sv-mute-line { fill: none; stroke: var(--mute); stroke-width: 2; stroke-linecap: round; }
+.sv .sv-soft { fill: color-mix(in srgb, var(--a) 7%, transparent); stroke: color-mix(in srgb, var(--a) 28%, transparent); stroke-width: 1.2; }
+.sv .sv-axis { stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 1.5; }
+.sv .sv-node { fill: light-dark(#fff, #0f1720); stroke: var(--a); stroke-width: 3; }
+.sv .sv-fill { fill: var(--a); }
+.sv .sv-mute-fill { fill: var(--mute); }
+.sv .sv-card { fill: light-dark(#fff, #16202b); stroke: color-mix(in srgb, var(--ink) 12%, transparent); stroke-width: 1.2; }
+.sv .sv-card-best { stroke: var(--a); stroke-width: 2; }
+.sv .sv-track { fill: color-mix(in srgb, var(--ink) 8%, transparent); }
+.sv .sv-label { fill: color-mix(in srgb, var(--ink) 62%, transparent); font-size: 10px; font-weight: 600; letter-spacing: 0.02em; }
+.sv .sv-center { text-anchor: middle; }
+.sv .sv-glyph { fill: var(--a); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.sv .sv-check { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sv .sv-check-accent { stroke: var(--a); stroke-width: 4; }
+.sv .sv-dashed { stroke-dasharray: 6 6; }
+.sv .sv-dashed-poly { fill: none; stroke-dasharray: 5 5; stroke: color-mix(in srgb, var(--ink) 40%, transparent); }
+.sv .sv-bar { fill: color-mix(in srgb, var(--a) 22%, transparent); }
+.sv .sv-band { fill: color-mix(in srgb, var(--a) 12%, transparent); }
+.sv .sv-warn { fill: #c12129; stroke: light-dark(#fff, #0f1720); stroke-width: 2; }
+.sv .sv-tag { fill: light-dark(#fff, #16202b); stroke: #c12129; stroke-width: 1.4; }
+.sv .sv-tag-text { fill: #c12129; }
+.sv .sv-area { fill: color-mix(in srgb, var(--a) 26%, transparent); stroke: var(--a); stroke-width: 2.5; stroke-linejoin: round; }
+.sv .sv-dot-muted { fill: color-mix(in srgb, var(--ink) 30%, transparent); }
+.sv .sv-cell.sv-lvl-1 { fill: color-mix(in srgb, var(--a) 10%, transparent); }
+.sv .sv-cell.sv-lvl-2 { fill: color-mix(in srgb, var(--a) 24%, transparent); }
+.sv .sv-cell.sv-lvl-3 { fill: color-mix(in srgb, var(--a) 46%, transparent); }
+.sv .sv-cell.sv-lvl-4 { fill: color-mix(in srgb, var(--a) 72%, transparent); }
+.sv .sv-cell.sv-hot { fill: #c12129; }
+.sv .sv-runner { fill: var(--a); stroke: light-dark(#fff, #0f1720); stroke-width: 2; offset-rotate: 0deg; }
+.sv .sv-packet { stroke-width: 1.5; }
+
+/* ── Motion: only while on screen ── */
+.sv[data-live] * {
+  animation-play-state: running;
+}
+.sv .sv-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sv-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) 1 both paused;
+}
+.sv .sv-dashed.sv-draw {
+  stroke-dasharray: 0.03 0.03;
+  animation-name: sv-fade-in;
+}
+.sv .sv-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) 1 both paused;
+}
+.sv .sv-grow {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: sv-grow-x 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) 1 both paused;
+}
+.sv .sv-grow-y {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sv-grow-y 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) 1 both paused;
+}
+.sv .sv-runner {
+  offset-distance: 0%;
+  animation: sv-run 5.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-play-state: paused;
+}
+.sv .sv-runner-flow {
+  animation: sv-run 3.9s linear infinite;
+  animation-delay: var(--d, 0s);
+  animation-play-state: paused;
+}
+.sv .sv-runner-slow {
+  animation-duration: 6s;
+}
+.sv[data-live] .sv-runner { animation-play-state: running; }
+.sv .sv-dash-move {
+  stroke-dasharray: 5 7;
+  animation: sv-dash 1.2s linear infinite;
+  animation-play-state: paused;
+}
+.sv .sv-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-pulse 1.6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.sv .sv-breathe {
+  transform-box: view-box;
+  transform-origin: 116px 100px;
+  animation: sv-breathe 4.5s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.sv .sv-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-bubble 0.8s ease-out var(--d, 0s) 1 both paused;
+}
+
+@keyframes sv-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sv-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sv-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes sv-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes sv-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes sv-run {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  80% { offset-distance: 100%; opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes sv-dash {
+  to { stroke-dashoffset: -12; }
+}
+@keyframes sv-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35); }
+}
+@keyframes sv-breathe {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.08); }
+}
+@keyframes sv-bubble {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Start everything once the card is on screen (must out-rank the paused shorthands above) */
+.sv[data-live] svg * {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv *,
+  .sv[data-live] * {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .sv .sv-runner { display: none; }
+}

@@ -97,7 +97,7 @@ export const audiences: readonly Audience[] = [
   },
   {
     id: 'social',
-    name: 'Social & community',
+    name: 'Institutions & community',
     route: '/who-its-for/institutions',
     lead: { pillar: 'consistency', words: 'Deliver programmes reliably and show the impact.' },
     second: {

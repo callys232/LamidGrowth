@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { outcome, pillars } from '../brand/pillars';
 import './pillar-loop.css';
+import { LamidSignature } from '../brand/LamidSignature';
 
 const SIZE = { w: 640, h: 340 };
 
@@ -119,6 +120,7 @@ export function PillarLoop({ interval = 3600 }: { interval?: number }) {
             </text>
           </g>
         ))}
+        <LamidSignature width={SIZE.w} height={SIZE.h} corner="br" />
       </svg>
       <figcaption>
         <div className="pl-tabs" role="group" aria-label="Pillars">

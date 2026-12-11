@@ -6,6 +6,12 @@ import type { DocumentPage } from '../../../../shared/content/types';
 import './audience.css';
 import '../motion.css';
 import { MoreDetail } from '../../../../shared/content/MoreDetail';
+import { AudienceScene } from '../../../../shared/brand/institution/AudienceScenes';
+import {
+  InstitutionPattern,
+  InstitutionSpot,
+  spotForTitle,
+} from '../../../../shared/brand/institution/InstitutionArt';
 
 const pillarMeta = Object.fromEntries(pillars.map((p) => [p.id, p]));
 const normalise = (text: string) =>
@@ -34,6 +40,7 @@ export function AudiencePage({
   const others = audiences.filter((item) => item.id !== audience.id);
 
   const roleVisual = ROLE_VISUALS[audience.id] || ROLE_VISUALS.founders;
+  const institution = roleVisual.scene === 'institution';
 
   return (
     <div
@@ -74,12 +81,22 @@ export function AudiencePage({
           <div className="aud-hero-photo-wrap">
             <img src={roleVisual.photo} alt={roleVisual.photoAlt} loading="eager" decoding="async" />
           </div>
-          <div className="aud-hero-char-float" aria-hidden="true">
-            <AnimatedRoleCharacter
-              variant={roleVisual.characterVariant}
-              accent={roleVisual.accent}
-            />
-          </div>
+          {roleVisual.scene ? (
+            <figure className="aud-hero-scene-float">
+              <AudienceScene
+                id={roleVisual.scene}
+                accent={roleVisual.accent}
+                title={roleVisual.sceneAlt}
+              />
+            </figure>
+          ) : (
+            <div className="aud-hero-char-float" aria-hidden="true">
+              <AnimatedRoleCharacter
+                variant={roleVisual.characterVariant}
+                accent={roleVisual.accent}
+              />
+            </div>
+          )}
         </div>
       </section>
 
@@ -102,13 +119,17 @@ export function AudiencePage({
       <section className="aud-cards" aria-label="How LAMID ONE helps">
         {cards.map((section) => (
           <article className="aud-card" key={section.title}>
+            {institution && (
+              <InstitutionSpot kind={spotForTitle(section.title)} className="aud-card-art" />
+            )}
             <h2>{section.title}</h2>
             <p>{body(section)}</p>
           </article>
         ))}
       </section>
 
-      <section className="aud-band">
+      <section className={`aud-band${institution ? ' has-pattern' : ''}`}>
+        {institution && <InstitutionPattern />}
         <h2>{band.title}</h2>
         <p>{body(band)}</p>
         <div className="aud-actions">

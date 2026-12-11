@@ -23,7 +23,7 @@
 }
 .cd h2 {
   margin: 0;
-  font-family: 'Newsreader Variable', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-size: 30px;
   font-weight: 400;
 }

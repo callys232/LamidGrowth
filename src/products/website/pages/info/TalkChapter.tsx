@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import './talk-chapter.css';
+import { LamidSignature } from '../../../../shared/brand/LamidSignature';
 
 interface Item {
   title: string;
@@ -137,7 +138,15 @@ export function TalkChapter({
         </ul>
         <div className="tc-stage" aria-hidden="true">
           {clip && (
-            <video className="tc-clip" muted loop playsInline autoPlay preload="metadata">
+            <video
+              className="tc-clip"
+              muted
+              loop
+              playsInline
+              autoPlay
+              preload="metadata"
+              poster={clip.replace(/\.webm$/, '.jpg')}
+            >
               <source src={clip} type="video/webm" />
               <source src={clip.replace(/\.webm$/, '.mp4')} type="video/mp4" />
             </video>
@@ -151,6 +160,7 @@ export function TalkChapter({
             <circle cx="60" cy="40" r="4" />
             <circle cx="110" cy="70" r="3" />
             <circle cx="40" cy="100" r="3" />
+            <LamidSignature width={400} height={320} corner="tl" size={14} inset={26} />
           </svg>
           {items.map((item, i) => (
             <div key={item.title} className={`tc-card c${i % 4}${open === i ? ' is-on' : ''}`}>

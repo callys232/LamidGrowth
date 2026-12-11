@@ -1,22 +1,18 @@
+/* Audience photo + one glass card. The photo already carries the LAMID ONE chip (upper left)
+ * and orbit nodes (upper right); data-place keeps the card clear of them and of faces. */
 .aud-context-visual {
   --aud-accent: var(--pillar-clarity, #c12129);
   --aud-teal: #1d7874;
   position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
+  container-type: inline-size;
   min-width: 0;
-  min-height: 290px;
-  aspect-ratio: 4 / 3;
-  padding: 20px 22px 22px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   overflow: hidden;
-  border: 1px solid light-dark(#e3dfd8, #263449);
-  border-radius: 22px;
-  background: light-dark(
-    linear-gradient(145deg, #f8f7f4 0%, #eef2f8 100%),
-    linear-gradient(145deg, #111b2a 0%, #172336 100%)
-  );
+  border-radius: inherit;
+  background: #0d1a2b;
   color: light-dark(#0d1a2b, #eef2f7);
-  perspective: 900px;
 }
 
 .aud-context-visual[data-audience='professionals'],
@@ -24,44 +20,75 @@
 .aud-context-visual[data-audience='organisations'] {
   --aud-accent: var(--pillar-capability, #6b7a3a);
 }
-
 .aud-context-visual[data-audience='teams'],
 .aud-context-visual[data-audience='social'] {
   --aud-accent: var(--pillar-consistency, #2f6f73);
 }
-
 .aud-context-visual[data-audience='creators'] {
   --aud-accent: #6a4fbf;
 }
-
 .aud-context-visual[data-audience='founders'] {
   --aud-accent: #26753f;
 }
 
-.aud-context-glow {
+.aud-context-photo {
   position: absolute;
-  inset: -20% auto auto -10%;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--aud-accent) 18%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.aud-context-header {
-  position: relative;
+/* A soft shade behind the card's corner so it reads on bright photos. */
+.aud-context-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 70% at var(--scrim-x, 0%) var(--scrim-y, 100%),
+    rgb(13 26 43 / 34%),
+    transparent 70%
+  );
+}
+.aud-context-visual[data-place='br'] {
+  --scrim-x: 100%;
+}
+.aud-context-visual[data-place='tr'] {
+  --scrim-x: 100%;
+  --scrim-y: 0%;
+}
+
+.aud-glass {
+  position: absolute;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  bottom: 5%;
+  left: 3.5%;
+  display: grid;
+  gap: 4px;
+  width: min(40%, 270px);
+  padding: 11px 14px 10px;
+  border-radius: 16px;
+  background: light-dark(rgb(255 255 255 / 86%), rgb(17 27 42 / 84%));
+  border: 1px solid light-dark(rgb(255 255 255 / 70%), rgb(255 255 255 / 14%));
+  border-top: 3px solid var(--aud-accent);
+  box-shadow: 0 18px 40px rgb(13 26 43 / 28%);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.aud-context-visual[data-place='br'] .aud-glass {
+  left: auto;
+  right: 3.5%;
+}
+.aud-context-visual[data-place='tr'] .aud-glass {
+  top: 6%;
+  bottom: auto;
+  left: auto;
+  right: 3.5%;
 }
 
 .aud-context-kicker {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -69,82 +96,71 @@
 }
 
 .aud-context-caption {
-  font-size: 13px;
-  font-weight: 500;
-  color: light-dark(#4e5766, #b7c2d2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: light-dark(#0d1a2b, #eef2f7);
 }
 
-/* ── 3D Stage ──────────────────────────────────────────────────────────── */
-.aud-3d-stage {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  padding-top: 10px;
-  transform-style: preserve-3d;
+.aud-glass .aud-vec {
+  margin-top: 2px;
+  max-height: 58px;
 }
 
-.aud-3d-back-card {
-  position: absolute;
-  top: 10px;
-  right: 6px;
-  width: 148px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: light-dark(rgb(255 255 255 / 78%), rgb(20 32 50 / 82%));
-  border: 1px solid light-dark(rgb(13 26 43 / 8%), rgb(255 255 255 / 12%));
-  box-shadow: 0 12px 26px light-dark(rgb(13 26 43 / 8%), rgb(0 0 0 / 32%));
-  backdrop-filter: blur(8px);
-  transform: rotateY(-10deg) rotateX(6deg) translateZ(16px);
-  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+.aud-context-visual[data-compact] .aud-vec {
+  display: none;
 }
 
-.aud-3d-back-card span {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: light-dark(#5c6573, #9fb0c7);
-  margin-bottom: 4px;
+/* Narrow frames (phones, stacked layout): the card spans the bottom and drops the diagram. */
+@container (max-width: 520px) {
+  .aud-glass,
+  .aud-context-visual[data-place] .aud-glass {
+    top: auto;
+    right: 3%;
+    bottom: 4%;
+    left: 3%;
+    width: auto;
+    gap: 1px;
+    padding: 7px 12px 8px;
+    border-radius: 12px;
+  }
+  .aud-glass .aud-vec,
+  .aud-glass .aud-chip-row {
+    display: none;
+  }
+  .aud-context-kicker {
+    font-size: 9.5px;
+  }
+  .aud-context-caption {
+    font-size: 11.5px;
+  }
+  .aud-context-scrim {
+    --scrim-x: 50%;
+    --scrim-y: 100%;
+  }
 }
 
-.aud-3d-back-card strong {
-  display: block;
-  font-size: 12.5px;
-  color: var(--aud-accent);
+@media (prefers-reduced-motion: no-preference) {
+  .aud-context-photo {
+    animation: aud-photo-settle 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .aud-glass {
+    animation: aud-glass-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s both;
+  }
 }
 
-.aud-mini-bars {
-  display: grid;
-  gap: 5px;
+@keyframes aud-photo-settle {
+  from {
+    transform: scale(1.06);
+    opacity: 0.6;
+  }
 }
 
-.aud-mini-bars i {
-  display: block;
-  height: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--aud-accent) 45%, transparent);
-}
-
-.aud-3d-main-card {
-  width: min(100%, 310px);
-  padding: 16px 18px 14px;
-  border-radius: 18px;
-  background: light-dark(rgb(255 255 255 / 92%), rgb(17 27 42 / 90%));
-  border: 1px solid light-dark(rgb(13 26 43 / 9%), rgb(255 255 255 / 14%));
-  box-shadow: 0 22px 46px light-dark(rgb(13 26 43 / 10%), rgb(0 0 0 / 40%));
-  backdrop-filter: blur(10px);
-  transform: rotateX(6deg) rotateY(5deg);
-  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.aud-context-visual:hover .aud-3d-main-card {
-  transform: rotateX(2deg) rotateY(1deg) translateY(-3px);
-}
-
-.aud-context-visual:hover .aud-3d-back-card {
-  transform: rotateY(-5deg) rotateX(3deg) translateY(-5px) translateZ(24px);
+@keyframes aud-glass-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }
 
 /* ── Vector Graphics ───────────────────────────────────────────────────── */
@@ -206,6 +222,23 @@
   fill: var(--aud-teal);
 }
 
+.aud-axis {
+  stroke: light-dark(#cbd5e1, #334661);
+  stroke-width: 1.5;
+}
+
+.aud-vec-label {
+  font:
+    600 10px/1 var(--font-ui),
+    sans-serif;
+  fill: light-dark(#475569, #cbd5e1);
+  text-anchor: middle;
+}
+
+.aud-vec-label.is-accent {
+  fill: var(--aud-accent);
+}
+
 .aud-chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -242,9 +275,6 @@
     transform-origin: center;
     animation: aud-dot-pulse 2.6s ease-in-out infinite;
   }
-  .aud-3d-back-card {
-    animation: aud-float-card 6s ease-in-out infinite;
-  }
 }
 
 @keyframes aud-dash {
@@ -262,15 +292,5 @@
   50% {
     transform: scale(1.22);
     opacity: 0.8;
-  }
-}
-
-@keyframes aud-float-card {
-  0%,
-  100% {
-    margin-top: 0;
-  }
-  50% {
-    margin-top: -5px;
   }
 }

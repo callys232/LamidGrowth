@@ -23,6 +23,7 @@ const menus: {
         title: 'Discover LAMID ONE',
         entries: [
           ['Overview', 'Meet your operating system.', '/product'],
+          ['Engine library', 'Every engine, what it does and who it suits.', '/product/engines'],
           ['Companion', 'Work through the decisions that matter.', '/product/companion'],
           ['Continuous Intelligence', 'Bring relevant context into view.', '/product/intelligence'],
         ],
@@ -416,8 +417,12 @@ export function PublicHeader() {
                                   {to ? (
                                     <Link
                                       to={to}
-                                      className={lastVisitedLink === to ? 'is-last-visited' : undefined}
-                                      data-last-visited={lastVisitedLink === to ? 'true' : undefined}
+                                      className={
+                                        lastVisitedLink === to ? 'is-last-visited' : undefined
+                                      }
+                                      data-last-visited={
+                                        lastVisitedLink === to ? 'true' : undefined
+                                      }
                                       onClick={() => navigate(to)}
                                     >
                                       <span className="mega-link-title">{label}</span>

@@ -6,6 +6,7 @@ import { heroScene } from '../../../shared/content/heroScene';
 import { useImageReveal } from '../../../shared/visuals/useImageReveal';
 import '../../../shared/content/hero-scene.css';
 import { sourcePage } from '../../../shared/content/sourcePage';
+import { HumanControlPill } from '../../../shared/brand/HumanControlPill';
 import { Footer } from '../../../shared/layout/Footer';
 import { PublicHeader } from '../../../shared/layout/PublicHeader';
 import { Cta } from '../../../shared/ui/Cta';
@@ -50,6 +51,7 @@ export function ContentPage({ children }: { children?: ReactNode }) {
           </section>
         ) : null}
         {normalizedPath === '/help' && <HelpSearchSlide />}
+        {(page || children) && <HumanControlPill />}
       </main>
       {normalizedPath !== '/' && <Footer />}
     </>

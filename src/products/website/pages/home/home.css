@@ -3981,3 +3981,10 @@
 .lamid-home .home-section .home-pillar-card:is(:hover, :focus-visible) {
   background: light-dark(rgb(16 32 58 / 80%), rgb(11 18 27 / 80%));
 }
+
+/* Institution context: LAMID ONE institution artwork (shared/brand/institution). */
+.lamid-home .home-context-art {
+  max-width: 260px;
+  margin-top: 20px;
+  border-radius: 8px;
+}

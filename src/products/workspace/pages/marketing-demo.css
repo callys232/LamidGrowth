@@ -604,3 +604,10 @@
     transform: none;
   }
 }
+
+/* Institution profile: LAMID ONE institution artwork (shared/brand/institution). */
+.demo-persona-art {
+  max-width: 240px;
+  margin-top: 12px;
+  border-radius: 10px;
+}

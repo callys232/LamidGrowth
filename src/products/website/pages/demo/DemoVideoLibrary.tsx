@@ -98,6 +98,7 @@ export function DemoVideoLibrary({ primary = false }: { primary?: boolean }) {
           ) : (
             <video
               key={selected.id}
+              poster={`/videos/${selected.id}-demo.jpg`}
               autoPlay
               muted
               loop
@@ -127,11 +128,7 @@ export function DemoVideoLibrary({ primary = false }: { primary?: boolean }) {
           </p>
           <Link
             className="button button-primary"
-            to={
-              selected.id === 'integrations'
-                ? '/os/integrations'
-                : '/demo#start-here'
-            }
+            to={selected.id === 'integrations' ? '/os/integrations' : '/demo#start-here'}
           >
             {selected.id === 'integrations' ? 'Connect your services' : 'Try a live engine'}
             <ArrowUpRight size={16} aria-hidden="true" />

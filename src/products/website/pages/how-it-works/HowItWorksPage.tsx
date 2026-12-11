@@ -353,6 +353,7 @@ export function HowItWorksPage({ content }: { content: HowItWorksContent }) {
           <div className="hx-frame" onMouseEnter={playVideo} onFocus={playVideo} tabIndex={0}>
             <video
               key={engine.clip}
+              poster={`/videos/engines/${engine.clip}.jpg`}
               autoPlay
               muted
               loop
@@ -374,6 +375,7 @@ export function HowItWorksPage({ content }: { content: HowItWorksContent }) {
             <div className="hx-frame hx-frame-second" aria-hidden="true">
               <video
                 key={second.clip}
+                poster={`/videos/engines/${second.clip}.jpg`}
                 autoPlay
                 muted
                 loop

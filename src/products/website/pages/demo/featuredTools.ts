@@ -20,7 +20,7 @@ export const HERO_TOOL: FeaturedTool = {
   name: 'Decision Quality',
   hook: 'Catch the gap in a decision before it costs you — not after.',
   minutes: 5,
-  input: '19 quick questions about one decision',
+  input: '20 quick questions about one decision',
   benefits: [
     {
       title: 'See exactly what’s missing',

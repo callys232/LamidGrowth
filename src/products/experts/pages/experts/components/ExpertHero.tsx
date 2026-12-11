@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import content from '../content.json';
+import { LamidSignature } from '../../../../../shared/brand/LamidSignature';
 
 interface JumpLink {
   label: string;
@@ -78,12 +79,13 @@ export function ExpertHero({ jumpLinks = [] }: { jumpLinks?: JumpLink[] }) {
             <circle cx="52" cy="128" r="6" fill="#2aa198" />
             <circle cx="368" cy="154" r="5" fill="#d49b38" />
             <circle cx="332" cy="348" r="6" fill="#c12129" />
+            <LamidSignature width={420} height={420} corner="bc" size={16} />
           </svg>
 
           <figure className="expert-hero-photo">
             <img
-              src="/media/solutions/solutions-professionals.jpg"
-              alt="Specialist adviser collaborating in a workspace"
+              src="/media/people/adviser.jpg"
+              alt="A confident Black professional adviser holding her laptop"
               loading="eager"
             />
           </figure>

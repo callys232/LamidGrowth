@@ -1,14 +1,15 @@
 /* Soft, gentle micro-interactions shared by the public pages. */
 :root {
   --mo-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --mo-grad: linear-gradient(100deg, #0d1a2b 0%, #1f4e8c 55%, #3b7dd8 100%);
+  /* Brand ink into the Consistency teal: LAMID ONE has no blue in its palette. */
+  --mo-grad: linear-gradient(100deg, #0d1a2b 0%, #173b43 55%, #2f6f73 100%);
 }
 :root[data-theme='dark'] {
-  --mo-grad: linear-gradient(100deg, #ffffff 0%, #c9dcf7 55%, #8fb8f0 100%);
+  --mo-grad: linear-gradient(100deg, #ffffff 0%, #d4ecec 55%, #8fd0d2 100%);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --mo-grad: linear-gradient(100deg, #ffffff 0%, #c9dcf7 55%, #8fb8f0 100%);
+    --mo-grad: linear-gradient(100deg, #ffffff 0%, #d4ecec 55%, #8fd0d2 100%);
   }
 }
 
@@ -40,7 +41,7 @@
 .lg-results,
 .lg-close,
 .prod-page {
-  font-family: 'Inter Variable', 'DM Sans', system-ui, sans-serif;
+  font-family: 'Inter Variable', var(--font-ui), system-ui, sans-serif;
 }
 
 /* Supporting text a touch heavier for legibility */
@@ -58,12 +59,12 @@
 .lg-ai-card h3,
 .prod-step h2,
 .prod-copy h3 {
-  font-weight: 700;
+  font-weight: 500;
 }
 /* Hero: light, elegant serif like HubSpot's; section headings smaller */
 .lg-hero h1,
 .prod-hero h1 {
-  font-family: 'Newsreader Variable', Georgia, serif;
+  font-family: var(--font-editorial), Georgia, serif;
   font-weight: 400;
   letter-spacing: -0.02em;
   font-size: clamp(2.2rem, 4.6vw, 3.6rem);
@@ -122,8 +123,10 @@
   letter-spacing: -0.02em;
 }
 .lg-hero h1,
-.prod-hero h1 {
-  font-family: 'Newsreader Variable', Georgia, serif;
+.prod-hero h1,
+.prod-page .suite-title,
+.prod-page .suite-title * {
+  font-family: var(--font-editorial), Georgia, serif;
   font-weight: 500;
 }
 

@@ -1,4 +1,5 @@
 import type { ProductEngineItem } from './ProductSuitePage';
+import { EngineGlyph } from './EngineGlyph';
 
 export type VectorKind =
   | 'flow'
@@ -36,10 +37,20 @@ export function getVectorKind(code: string, index: number): VectorKind {
 export function EngineVectorThumb({
   code,
   index,
+  name,
 }: {
   code: string;
   index: number;
+  /** When given, the icon is chosen from what the engine does and is animated. */
+  name?: string;
 }) {
+  if (name) {
+    return (
+      <div className="suite-vec-thumb" aria-hidden="true">
+        <EngineGlyph name={name} />
+      </div>
+    );
+  }
   const kind = getVectorKind(code, index);
   return (
     <div className="suite-vec-thumb" aria-hidden="true">

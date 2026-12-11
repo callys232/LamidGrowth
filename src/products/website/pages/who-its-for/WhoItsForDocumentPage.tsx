@@ -20,8 +20,8 @@ export function WhoItsForDocumentPage({ embedded = false }: DocumentPageProps) {
           <span className="wif-hub-eyebrow">Solutions by role &amp; stage</span>
           <h1>Solutions built around how you actually work.</h1>
           <p>
-            You don’t need another disconnected stack. Pick your role to see how LAMID ONE helps
-            you make faster calls, coordinate teams, and adapt as conditions shift.
+            You don’t need another disconnected stack. Pick your role to see how LAMID ONE helps you
+            make faster calls, coordinate teams, and adapt as conditions shift.
           </p>
           <div className="wif-hub-actions">
             <Link className="aud-btn aud-btn-solid" to="/demo">
@@ -36,16 +36,16 @@ export function WhoItsForDocumentPage({ embedded = false }: DocumentPageProps) {
         <div className="wif-hub-collage">
           <div className="wif-collage-photo wif-photo-main">
             <img
-              src="/media/solutions/solutions-founders.jpg"
-              alt="Founders reviewing strategy and cash runway together"
+              src="/media/people/teams.jpg"
+              alt="A diverse team, including a woman in a hijab, meeting around a table in front of a LAMID ONE screen"
               loading="eager"
               decoding="async"
             />
           </div>
           <div className="wif-collage-photo wif-photo-sub">
             <img
-              src="/media/solutions/solutions-teams.jpg"
-              alt="Cross-functional team collaborating in a bright workspace"
+              src="/media/people/founders.jpg"
+              alt="Two Black women founders smiling, each holding a laptop"
               loading="eager"
               decoding="async"
             />
@@ -79,9 +79,14 @@ export function WhoItsForDocumentPage({ embedded = false }: DocumentPageProps) {
               >
                 <div className="wif-role-media">
                   <img src={visual.photo} alt={visual.photoAlt} loading="lazy" decoding="async" />
-                  <div className="wif-role-char-badge" aria-hidden="true">
-                    <AnimatedRoleCharacter variant={visual.characterVariant} accent={visual.accent} />
-                  </div>
+                  {!visual.scene && (
+                    <div className="wif-role-char-badge" aria-hidden="true">
+                      <AnimatedRoleCharacter
+                        variant={visual.characterVariant}
+                        accent={visual.accent}
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="wif-role-body">
                   <span className="wif-role-kicker">For {aud.name}</span>
