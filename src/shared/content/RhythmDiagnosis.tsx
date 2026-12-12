@@ -28,7 +28,7 @@ export function RhythmDiagnosis() {
           />
         </Suspense>
       ) : (
-        !error && <p role="status">Loading the Rhythm engine…</p>
+        !error && <p role="status">Loading the Rhythm module…</p>
       )}
     </div>
   );

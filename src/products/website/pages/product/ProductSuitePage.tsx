@@ -330,7 +330,10 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
       <section className="suite-catalog-section" aria-labelledby="suite-catalog-title">
         <div className="suite-catalog-header">
           <h2 id="suite-catalog-title">{catalogHeading}</h2>
-          <p>{suiteExplorerSubtitle[config.id] || 'Pick an engine to see what it checks and how to run it.'}</p>
+          <p>
+            {suiteExplorerSubtitle[config.id] ||
+              'Pick a module to see what it checks and how to run it.'}
+          </p>
         </div>
 
         <div className="suite-catalog-toolbar">
@@ -339,16 +342,16 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
             <input
               type="text"
               className="suite-search-input"
-              placeholder={`Search ${config.name} engines...`}
+              placeholder={`Search ${config.name} modules...`}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              aria-label={`Search ${config.name} decision engines`}
+              aria-label={`Search ${config.name} decision modules`}
             />
           </div>
         </div>
 
         <div className="suite-explorer-split">
-          <div className="suite-engine-list" role="list" aria-label={`${config.name} engines`}>
+          <div className="suite-engine-list" role="list" aria-label={`${config.name} modules`}>
             {filteredEngines.map((engine, idx) => {
               const Icon = engine.icon || defaultIcons[engine.code] || CircleHelp;
               const isSelected = activeEngine?.code === engine.code;
@@ -374,74 +377,80 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
             })}
           </div>
 
-          {activeEngine && activeGuide && (() => {
-            const activeIdx = Math.max(
-              0,
-              config.engines.findIndex((e) => e.code === activeEngine.code),
-            );
-            const activeShade = getCardShade(activeIdx);
-            const activePattern = getCardPattern(activeIdx);
-            return (
-              <div
-                key={activeEngine.code}
-                data-shade={activeShade}
-                data-pattern={activePattern}
-                className="suite-engine-inspector suite-engine-inspector-sticky"
-                role="region"
-                aria-label="Selected Engine Details"
-              >
-                <div className="suite-inspector-header">
-                  <div className="suite-inspector-title-row">
-                    <EngineVectorThumb code={activeEngine.code} index={activeIdx} name={activeEngine.name} />
-                    <div>
-                      <h3 className="suite-inspector-name">{activeEngine.name}</h3>
-                      {activeEngine.standard && (
-                        <span className="suite-inspector-standard">{activeEngine.standard}</span>
-                      )}
+          {activeEngine &&
+            activeGuide &&
+            (() => {
+              const activeIdx = Math.max(
+                0,
+                config.engines.findIndex((e) => e.code === activeEngine.code),
+              );
+              const activeShade = getCardShade(activeIdx);
+              const activePattern = getCardPattern(activeIdx);
+              return (
+                <div
+                  key={activeEngine.code}
+                  data-shade={activeShade}
+                  data-pattern={activePattern}
+                  className="suite-engine-inspector suite-engine-inspector-sticky"
+                  role="region"
+                  aria-label="Selected Module Details"
+                >
+                  <div className="suite-inspector-header">
+                    <div className="suite-inspector-title-row">
+                      <EngineVectorThumb
+                        code={activeEngine.code}
+                        index={activeIdx}
+                        name={activeEngine.name}
+                      />
+                      <div>
+                        <h3 className="suite-inspector-name">{activeEngine.name}</h3>
+                        {activeEngine.standard && (
+                          <span className="suite-inspector-standard">{activeEngine.standard}</span>
+                        )}
+                      </div>
+                    </div>
+                    <Link
+                      to={`/demo#engine-${activeEngine.code}`}
+                      className="suite-inspector-btn"
+                      title={`Launch ${activeEngine.name} in interactive sandbox`}
+                    >
+                      Run Live Demo <ChevronRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+
+                  <EngineVectorSchematic engine={activeEngine} index={activeIdx} />
+
+                  <div className="suite-inspector-card">
+                    <span className="suite-inspector-lbl">What it checks</span>
+                    <p className="suite-inspector-val">{activeEngine.purpose}</p>
+                  </div>
+
+                  <div className="suite-inspector-example">
+                    <span className="suite-inspector-lbl">Example</span>
+                    <div className="suite-example-grid">
+                      <div>
+                        <strong>You bring:</strong> {activeGuide.sampleRun.inputs}
+                      </div>
+                      <div>
+                        <strong>You see:</strong> {activeGuide.sampleRun.output}
+                      </div>
                     </div>
                   </div>
-                  <Link
-                    to={`/demo#engine-${activeEngine.code}`}
-                    className="suite-inspector-btn"
-                    title={`Launch ${activeEngine.name} in interactive sandbox`}
-                  >
-                    Run Live Demo <ChevronRight size={14} aria-hidden="true" />
-                  </Link>
-                </div>
 
-                <EngineVectorSchematic engine={activeEngine} index={activeIdx} />
-
-              <div className="suite-inspector-card">
-                <span className="suite-inspector-lbl">What it checks</span>
-                <p className="suite-inspector-val">{activeEngine.purpose}</p>
-              </div>
-
-              <div className="suite-inspector-example">
-                <span className="suite-inspector-lbl">Example</span>
-                <div className="suite-example-grid">
-                  <div>
-                    <strong>You bring:</strong> {activeGuide.sampleRun.inputs}
-                  </div>
-                  <div>
-                    <strong>You see:</strong> {activeGuide.sampleRun.output}
+                  <div className="suite-inspector-playbook">
+                    <div className="suite-inspector-pb-head">
+                      <span className="suite-inspector-lbl">Steps</span>
+                      <span className="suite-cadence-pill">{activeGuide.cadence}</span>
+                    </div>
+                    <ol className="suite-pb-steps" data-scroll-feedback="off">
+                      {activeGuide.playbookSteps.map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                    </ol>
                   </div>
                 </div>
-              </div>
-
-              <div className="suite-inspector-playbook">
-                <div className="suite-inspector-pb-head">
-                  <span className="suite-inspector-lbl">Steps</span>
-                  <span className="suite-cadence-pill">{activeGuide.cadence}</span>
-                </div>
-                <ol className="suite-pb-steps" data-scroll-feedback="off">
-                  {activeGuide.playbookSteps.map((step, i) => (
-                    <li key={i}>{step}</li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-            );
-          })()}
+              );
+            })()}
         </div>
       </section>
 
@@ -461,11 +470,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
 
         <div className="suite-library-grid">
           {playbooksForSuite.map((pb, pbIdx) => (
-            <article
-              key={pb.id}
-              className="suite-pb-card"
-              data-category={pb.category}
-            >
+            <article key={pb.id} className="suite-pb-card" data-category={pb.category}>
               <div className="suite-pb-card-media" aria-hidden="true">
                 <img
                   src={getEngine3dThumb(config.id, pbIdx)}
@@ -514,149 +519,184 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
           ))}
         </div>
 
-        {activePlaybook && (() => {
-          const matchedEngines = config.engines.filter((e) =>
-            activePlaybook.engineCodes.includes(e.code),
-          );
-          const leadGuide = matchedEngines[0] ? getEngineGuide(matchedEngines[0]) : null;
-          return (
-            <Modal title={activePlaybook.title} onClose={() => setActivePlaybook(null)} wide>
-              <div className="suite-pb-modal" data-suite-pillar={config.pillar}>
-                {/* Executive Banner with 3D Visual + Vector Architecture */}
-                <div className="suite-pb-hero">
-                  <div className="suite-pb-hero-copy">
-                    <div className="suite-pb-hero-badges">
-                      <span className="suite-pb-badge">{activePlaybook.category}</span>
-                      <span className="suite-pb-badge is-outline">{activePlaybook.cadence}</span>
-                      <span className="suite-pb-badge is-outline">
-                        {matchedEngines.length} Sequential Phases
-                      </span>
+        {activePlaybook &&
+          (() => {
+            const matchedEngines = config.engines.filter((e) =>
+              activePlaybook.engineCodes.includes(e.code),
+            );
+            const leadGuide = matchedEngines[0] ? getEngineGuide(matchedEngines[0]) : null;
+            return (
+              <Modal title={activePlaybook.title} onClose={() => setActivePlaybook(null)} wide>
+                <div className="suite-pb-modal" data-suite-pillar={config.pillar}>
+                  {/* Executive Banner with 3D Visual + Vector Architecture */}
+                  <div className="suite-pb-hero">
+                    <div className="suite-pb-hero-copy">
+                      <div className="suite-pb-hero-badges">
+                        <span className="suite-pb-badge">{activePlaybook.category}</span>
+                        <span className="suite-pb-badge is-outline">{activePlaybook.cadence}</span>
+                        <span className="suite-pb-badge is-outline">
+                          {matchedEngines.length} Sequential Phases
+                        </span>
+                      </div>
+                      <p className="suite-pb-modal-desc">{activePlaybook.description}</p>
+                      <div className="suite-pb-gov-grid">
+                        <div>
+                          <span>Lead Role</span>
+                          <strong>{leadGuide?.useCase.role || 'Executive Sponsor'}</strong>
+                        </div>
+                        <div>
+                          <span>Sign-Off Gate</span>
+                          <strong>Board / IC Review</strong>
+                        </div>
+                        <div>
+                          <span>Audit Trail</span>
+                          <strong>Inputs + Computation Logged</strong>
+                        </div>
+                        <div>
+                          <span>Suite</span>
+                          <strong>{config.name}</strong>
+                        </div>
+                      </div>
                     </div>
-                    <p className="suite-pb-modal-desc">{activePlaybook.description}</p>
-                    <div className="suite-pb-gov-grid">
-                      <div>
-                        <span>Lead Role</span>
-                        <strong>{leadGuide?.useCase.role || 'Executive Sponsor'}</strong>
-                      </div>
-                      <div>
-                        <span>Sign-Off Gate</span>
-                        <strong>Board / IC Review</strong>
-                      </div>
-                      <div>
-                        <span>Audit Trail</span>
-                        <strong>Inputs + Computation Logged</strong>
-                      </div>
-                      <div>
-                        <span>Suite</span>
-                        <strong>{config.name}</strong>
-                      </div>
+                    <div className="suite-pb-hero-art" aria-hidden="true">
+                      <img
+                        src={getEngine3dThumb(config.id, 0)}
+                        alt=""
+                        loading="eager"
+                        decoding="async"
+                      />
+                      <svg className="suite-pb-vector-flow" viewBox="0 0 180 44" fill="none">
+                        <rect
+                          x="4"
+                          y="10"
+                          width="38"
+                          height="24"
+                          rx="6"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M46 22H68"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeDasharray="3 3"
+                        />
+                        <polygon
+                          points="90,6 112,22 90,38 68,22"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M114 22H136"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeDasharray="3 3"
+                        />
+                        <rect
+                          x="138"
+                          y="10"
+                          width="38"
+                          height="24"
+                          rx="6"
+                          fill="currentColor"
+                          fillOpacity="0.16"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                      </svg>
                     </div>
                   </div>
-                  <div className="suite-pb-hero-art" aria-hidden="true">
-                    <img
-                      src={getEngine3dThumb(config.id, 0)}
-                      alt=""
-                      loading="eager"
-                      decoding="async"
-                    />
-                    <svg className="suite-pb-vector-flow" viewBox="0 0 180 44" fill="none">
-                      <rect x="4" y="10" width="38" height="24" rx="6" stroke="currentColor" strokeWidth="1.5" />
-                      <path d="M46 22H68" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
-                      <polygon points="90,6 112,22 90,38 68,22" stroke="currentColor" strokeWidth="1.5" />
-                      <path d="M114 22H136" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
-                      <rect x="138" y="10" width="38" height="24" rx="6" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" />
-                    </svg>
-                  </div>
-                </div>
 
-                {/* Pre-Flight Readiness & Data Inputs */}
-                <div className="suite-pb-prereqs">
-                  <span className="suite-pb-section-lbl">Pre-Flight Data Requirements</span>
-                  <div className="suite-pb-prereq-chips">
-                    {matchedEngines.map((eng) => {
+                  {/* Pre-Flight Readiness & Data Inputs */}
+                  <div className="suite-pb-prereqs">
+                    <span className="suite-pb-section-lbl">Pre-Flight Data Requirements</span>
+                    <div className="suite-pb-prereq-chips">
+                      {matchedEngines.map((eng) => {
+                        const guide = getEngineGuide(eng);
+                        return (
+                          <div key={eng.code} className="suite-pb-prereq-chip">
+                            <strong>{eng.name}</strong>
+                            <span>{guide.sampleRun.inputs}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Institutional Phase-by-Phase Protocol */}
+                  <ol className="suite-pb-phases" data-scroll-feedback="off">
+                    {matchedEngines.map((eng, idx) => {
                       const guide = getEngineGuide(eng);
                       return (
-                        <div key={eng.code} className="suite-pb-prereq-chip">
-                          <strong>{eng.name}</strong>
-                          <span>{guide.sampleRun.inputs}</span>
-                        </div>
+                        <li key={eng.code} className="suite-pb-phase-card">
+                          <div className="suite-pb-phase-head">
+                            <div className="suite-pb-phase-id">
+                              <div className="suite-pb-phase-3d" aria-hidden="true">
+                                <img
+                                  src={getEngine3dThumb(config.id, idx)}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                />
+                              </div>
+                              <div>
+                                <span className="suite-pb-phase-num">
+                                  Phase 0{idx + 1} · {guide.cadence}
+                                </span>
+                                <h4>{eng.name}</h4>
+                                {eng.standard && (
+                                  <span className="suite-pb-phase-std">{eng.standard}</span>
+                                )}
+                              </div>
+                            </div>
+                            <span className="suite-pb-role-pill">{guide.useCase.role}</span>
+                          </div>
+
+                          <p className="suite-pb-phase-purpose">{eng.purpose}</p>
+
+                          <div className="suite-pb-phase-grid">
+                            <div className="suite-pb-phase-box">
+                              <span className="suite-pb-box-lbl">1. Inputs Required</span>
+                              <p>{guide.sampleRun.inputs}</p>
+                            </div>
+                            <div className="suite-pb-phase-box is-protocol">
+                              <span className="suite-pb-box-lbl">2. Execution Protocol</span>
+                              <ol data-scroll-feedback="off">
+                                {guide.playbookSteps.map((step, i) => (
+                                  <li key={i}>{step}</li>
+                                ))}
+                              </ol>
+                            </div>
+                            <div className="suite-pb-phase-box is-output">
+                              <span className="suite-pb-box-lbl">
+                                3. Verified Output &amp; Gate
+                              </span>
+                              <p>{guide.sampleRun.output}</p>
+                              <small>Result: {guide.useCase.outcome}</small>
+                            </div>
+                          </div>
+                        </li>
                       );
                     })}
+                  </ol>
+
+                  <div className="suite-pb-modal-foot">
+                    <Link className="suite-pb-btn-outline" to="/demo">
+                      Open demo
+                    </Link>
+                    <button
+                      type="button"
+                      className="suite-pb-btn-solid"
+                      onClick={() => downloadSuiteTemplate(activePlaybook)}
+                    >
+                      <Download size={15} aria-hidden="true" />
+                      Download institutional template
+                    </button>
                   </div>
                 </div>
-
-                {/* Institutional Phase-by-Phase Protocol */}
-                <ol className="suite-pb-phases" data-scroll-feedback="off">
-                  {matchedEngines.map((eng, idx) => {
-                    const guide = getEngineGuide(eng);
-                    return (
-                      <li key={eng.code} className="suite-pb-phase-card">
-                        <div className="suite-pb-phase-head">
-                          <div className="suite-pb-phase-id">
-                            <div className="suite-pb-phase-3d" aria-hidden="true">
-                              <img
-                                src={getEngine3dThumb(config.id, idx)}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            </div>
-                            <div>
-                              <span className="suite-pb-phase-num">
-                                Phase 0{idx + 1} · {guide.cadence}
-                              </span>
-                              <h4>{eng.name}</h4>
-                              {eng.standard && (
-                                <span className="suite-pb-phase-std">{eng.standard}</span>
-                              )}
-                            </div>
-                          </div>
-                          <span className="suite-pb-role-pill">{guide.useCase.role}</span>
-                        </div>
-
-                        <p className="suite-pb-phase-purpose">{eng.purpose}</p>
-
-                        <div className="suite-pb-phase-grid">
-                          <div className="suite-pb-phase-box">
-                            <span className="suite-pb-box-lbl">1. Inputs Required</span>
-                            <p>{guide.sampleRun.inputs}</p>
-                          </div>
-                          <div className="suite-pb-phase-box is-protocol">
-                            <span className="suite-pb-box-lbl">2. Execution Protocol</span>
-                            <ol data-scroll-feedback="off">
-                              {guide.playbookSteps.map((step, i) => (
-                                <li key={i}>{step}</li>
-                              ))}
-                            </ol>
-                          </div>
-                          <div className="suite-pb-phase-box is-output">
-                            <span className="suite-pb-box-lbl">3. Verified Output &amp; Gate</span>
-                            <p>{guide.sampleRun.output}</p>
-                            <small>Result: {guide.useCase.outcome}</small>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-
-                <div className="suite-pb-modal-foot">
-                  <Link className="suite-pb-btn-outline" to="/demo">
-                    Open demo
-                  </Link>
-                  <button
-                    type="button"
-                    className="suite-pb-btn-solid"
-                    onClick={() => downloadSuiteTemplate(activePlaybook)}
-                  >
-                    <Download size={15} aria-hidden="true" />
-                    Download institutional template
-                  </button>
-                </div>
-              </div>
-            </Modal>
-          );
-        })()}
+              </Modal>
+            );
+          })()}
       </section>
 
       {/* 5. Suite Assets & Motion Walkthrough */}
@@ -675,7 +715,7 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
               playsInline
               preload="metadata"
               poster={config.clipPoster || `/media/posters/${config.clip}.svg`}
-              aria-label={`${config.name} engine in operation`}
+              aria-label={`${config.name} module in operation`}
               onLoadedMetadata={(e) => {
                 e.currentTarget.playbackRate = 0.6;
               }}
@@ -704,7 +744,10 @@ export function ProductSuitePage({ config }: { config: ProductSuiteConfig }) {
           <div className="suite-advisory-inner">
             <div className="suite-advisory-header">
               <h2 id="suite-advisory-title">{config.advisoryHighlight.title}</h2>
-              <p>You review the numbers, set the direction, and decide what comes next with your adviser.</p>
+              <p>
+                You review the numbers, set the direction, and decide what comes next with your
+                adviser.
+              </p>
             </div>
             <ul className="suite-advisory-points">
               {config.advisoryHighlight.points.map((pt, idx) => (

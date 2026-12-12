@@ -52,9 +52,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'Active Initiative Alignment Log',
     before: {
       kpis: [
-        { label: 'Objective Alignment', value: '64%', delta: '14% below target', tone: 'warn', spark: '0,14 16,13 32,12 48,14 64,11' },
-        { label: 'Unaligned Spend', value: '$528k', delta: '4 orphan projects', tone: 'warn', spark: '0,6 16,8 32,10 48,14 64,16' },
-        { label: 'Priority Stability', value: '±15%', delta: 'Rank-safe margin', tone: 'accent', spark: '0,12 16,10 32,11 48,9 64,8' },
+        {
+          label: 'Objective Alignment',
+          value: '64%',
+          delta: '14% below target',
+          tone: 'warn',
+          spark: '0,14 16,13 32,12 48,14 64,11',
+        },
+        {
+          label: 'Unaligned Spend',
+          value: '$528k',
+          delta: '4 orphan projects',
+          tone: 'warn',
+          spark: '0,6 16,8 32,10 48,14 64,16',
+        },
+        {
+          label: 'Priority Stability',
+          value: '±15%',
+          delta: 'Rank-safe margin',
+          tone: 'accent',
+          spark: '0,12 16,10 32,11 48,9 64,8',
+        },
       ],
       bars: [
         { label: 'Obj 1 · Enterprise Retention', pct: 74, value: '$720k', tone: 'accent' },
@@ -63,17 +81,56 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Unaligned Legacy Work', pct: 44, value: '$528k', tone: 'warn' },
       ],
       rows: [
-        { label: 'Automated Customs Clearing', owner: 'VP Ops', metric: '94% fit', nextStep: 'Approve Q4 tranche', status: 'healthy', statusText: 'Funded' },
-        { label: 'Legacy Portal Skinning', owner: 'Unassigned', metric: '12% fit', nextStep: 'Pause & move $240k', status: 'alert', statusText: 'Reallocate' },
-        { label: 'Carrier SLA Telemetry', owner: 'CTO', metric: '89% fit', nextStep: 'Track weekly milestone', status: 'healthy', statusText: 'On Track' },
+        {
+          label: 'Automated Customs Clearing',
+          owner: 'VP Ops',
+          metric: '94% fit',
+          nextStep: 'Approve Q4 tranche',
+          status: 'healthy',
+          statusText: 'Funded',
+        },
+        {
+          label: 'Legacy Portal Skinning',
+          owner: 'Unassigned',
+          metric: '12% fit',
+          nextStep: 'Pause & move $240k',
+          status: 'alert',
+          statusText: 'Reallocate',
+        },
+        {
+          label: 'Carrier SLA Telemetry',
+          owner: 'CTO',
+          metric: '89% fit',
+          nextStep: 'Track weekly milestone',
+          status: 'healthy',
+          statusText: 'On Track',
+        },
       ],
       callout: 'Exposes $528k in orphan spend so leadership can redirect budget before Q4 locks.',
     },
     after: {
       kpis: [
-        { label: 'Objective Alignment', value: '88%', delta: '+24 pts after reallocation', tone: 'positive', spark: '0,15 16,13 32,10 48,6 64,3' },
-        { label: 'Unaligned Spend', value: '$60k', delta: '-88% orphan budget', tone: 'positive', spark: '0,4 16,7 32,11 48,14 64,16' },
-        { label: 'Priority Stability', value: '±4%', delta: 'Locked across teams', tone: 'accent', spark: '0,12 16,10 32,7 48,5 64,4' },
+        {
+          label: 'Objective Alignment',
+          value: '88%',
+          delta: '+24 pts after reallocation',
+          tone: 'positive',
+          spark: '0,15 16,13 32,10 48,6 64,3',
+        },
+        {
+          label: 'Unaligned Spend',
+          value: '$60k',
+          delta: '-88% orphan budget',
+          tone: 'positive',
+          spark: '0,4 16,7 32,11 48,14 64,16',
+        },
+        {
+          label: 'Priority Stability',
+          value: '±4%',
+          delta: 'Locked across teams',
+          tone: 'accent',
+          spark: '0,12 16,10 32,7 48,5 64,4',
+        },
       ],
       bars: [
         { label: 'Obj 1 · Enterprise Retention', pct: 92, value: '$980k', tone: 'accent' },
@@ -82,11 +139,33 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Unaligned Legacy Work', pct: 8, value: '$60k', tone: 'muted' },
       ],
       rows: [
-        { label: 'Automated Customs Clearing', owner: 'VP Ops', metric: '94% fit', nextStep: 'Live in 3 hubs', status: 'healthy', statusText: 'Scaling' },
-        { label: 'Legacy Portal Skinning', owner: 'PMO', metric: 'Sunset', nextStep: '$468k freed for Obj 1', status: 'healthy', statusText: 'Reallocated' },
-        { label: 'Carrier SLA Telemetry', owner: 'CTO', metric: '93% fit', nextStep: '99.4% SLA met', status: 'healthy', statusText: 'Delivered' },
+        {
+          label: 'Automated Customs Clearing',
+          owner: 'VP Ops',
+          metric: '94% fit',
+          nextStep: 'Live in 3 hubs',
+          status: 'healthy',
+          statusText: 'Scaling',
+        },
+        {
+          label: 'Legacy Portal Skinning',
+          owner: 'PMO',
+          metric: 'Sunset',
+          nextStep: '$468k freed for Obj 1',
+          status: 'healthy',
+          statusText: 'Reallocated',
+        },
+        {
+          label: 'Carrier SLA Telemetry',
+          owner: 'CTO',
+          metric: '93% fit',
+          nextStep: '99.4% SLA met',
+          status: 'healthy',
+          statusText: 'Delivered',
+        },
       ],
-      callout: 'Result: +24 pts strategic alignment and $468k redirected into top-ranked growth goals.',
+      callout:
+        'Result: +24 pts strategic alignment and $468k redirected into top-ranked growth goals.',
     },
   },
   decisions: {
@@ -100,9 +179,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'Live Decision Register',
     before: {
       kpis: [
-        { label: 'Avg Cycle Time', value: '34d', delta: 'Slowing execution', tone: 'warn', spark: '0,10 16,12 32,14 48,15 64,16' },
-        { label: 'Stalled Calls (>30d)', value: '4', delta: '$48k/wk delay cost', tone: 'warn', spark: '0,8 16,10 32,12 48,14 64,15' },
-        { label: 'Chain Quality', value: '62%', delta: 'Missing alternatives', tone: 'accent', spark: '0,14 16,13 32,12 48,13 64,12' },
+        {
+          label: 'Avg Cycle Time',
+          value: '34d',
+          delta: 'Slowing execution',
+          tone: 'warn',
+          spark: '0,10 16,12 32,14 48,15 64,16',
+        },
+        {
+          label: 'Stalled Calls (>30d)',
+          value: '4',
+          delta: '$48k/wk delay cost',
+          tone: 'warn',
+          spark: '0,8 16,10 32,12 48,14 64,15',
+        },
+        {
+          label: 'Chain Quality',
+          value: '62%',
+          delta: 'Missing alternatives',
+          tone: 'accent',
+          spark: '0,14 16,13 32,12 48,13 64,12',
+        },
       ],
       bars: [
         { label: 'Framing & Scope', pct: 84, value: '84%', tone: 'accent' },
@@ -111,17 +208,57 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Commitment & Owner', pct: 54, value: '54%', tone: 'warn' },
       ],
       rows: [
-        { label: 'Warehouse Automation CapEx ($1.2M)', owner: 'CFO', metric: 'WSJF 9.4', nextStep: 'Require 2nd vendor quote', status: 'warning', statusText: 'Add Quote' },
-        { label: 'EU Data Residency Rollout', owner: 'CTO', metric: 'DQ 88%', nextStep: 'Sign off security gate', status: 'healthy', statusText: 'Ready' },
-        { label: 'Enterprise Discount Tiering', owner: 'VP Sales', metric: '42d open', nextStep: 'Assign single decider', status: 'alert', statusText: 'Stalled' },
+        {
+          label: 'Warehouse Automation CapEx ($1.2M)',
+          owner: 'CFO',
+          metric: 'WSJF 9.4',
+          nextStep: 'Require 2nd vendor quote',
+          status: 'warning',
+          statusText: 'Add Quote',
+        },
+        {
+          label: 'EU Data Residency Rollout',
+          owner: 'CTO',
+          metric: 'DQ 88%',
+          nextStep: 'Sign off security gate',
+          status: 'healthy',
+          statusText: 'Ready',
+        },
+        {
+          label: 'Enterprise Discount Tiering',
+          owner: 'VP Sales',
+          metric: '42d open',
+          nextStep: 'Assign single decider',
+          status: 'alert',
+          statusText: 'Stalled',
+        },
       ],
-      callout: 'Surfaces $48k/week in stalled decision cost and flags weak single-option proposals.',
+      callout:
+        'Surfaces $48k/week in stalled decision cost and flags weak single-option proposals.',
     },
     after: {
       kpis: [
-        { label: 'Avg Cycle Time', value: '11d', delta: '-68% faster calls', tone: 'positive', spark: '0,16 16,13 32,9 48,6 64,3' },
-        { label: 'Stalled Calls (>30d)', value: '0', delta: '$48k/wk recovered', tone: 'positive', spark: '0,15 16,11 32,7 48,3 64,2' },
-        { label: 'Chain Quality', value: '89%', delta: 'Pre-commit verified', tone: 'accent', spark: '0,14 16,11 32,8 48,5 64,3' },
+        {
+          label: 'Avg Cycle Time',
+          value: '11d',
+          delta: '-68% faster calls',
+          tone: 'positive',
+          spark: '0,16 16,13 32,9 48,6 64,3',
+        },
+        {
+          label: 'Stalled Calls (>30d)',
+          value: '0',
+          delta: '$48k/wk recovered',
+          tone: 'positive',
+          spark: '0,15 16,11 32,7 48,3 64,2',
+        },
+        {
+          label: 'Chain Quality',
+          value: '89%',
+          delta: 'Pre-commit verified',
+          tone: 'accent',
+          spark: '0,14 16,11 32,8 48,5 64,3',
+        },
       ],
       bars: [
         { label: 'Framing & Scope', pct: 94, value: '94%', tone: 'accent' },
@@ -130,9 +267,30 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Commitment & Owner', pct: 95, value: '95%', tone: 'accent' },
       ],
       rows: [
-        { label: 'Warehouse Automation CapEx ($1.2M)', owner: 'CFO', metric: 'DQ 91%', nextStep: 'Saved $180k on 2nd bid', status: 'healthy', statusText: 'Approved' },
-        { label: 'EU Data Residency Rollout', owner: 'CTO', metric: 'DQ 92%', nextStep: 'Launched on schedule', status: 'healthy', statusText: 'Live' },
-        { label: 'Enterprise Discount Tiering', owner: 'CRO', metric: '9d close', nextStep: 'Guardrails published', status: 'healthy', statusText: 'Closed' },
+        {
+          label: 'Warehouse Automation CapEx ($1.2M)',
+          owner: 'CFO',
+          metric: 'DQ 91%',
+          nextStep: 'Saved $180k on 2nd bid',
+          status: 'healthy',
+          statusText: 'Approved',
+        },
+        {
+          label: 'EU Data Residency Rollout',
+          owner: 'CTO',
+          metric: 'DQ 92%',
+          nextStep: 'Launched on schedule',
+          status: 'healthy',
+          statusText: 'Live',
+        },
+        {
+          label: 'Enterprise Discount Tiering',
+          owner: 'CRO',
+          metric: '9d close',
+          nextStep: 'Guardrails published',
+          status: 'healthy',
+          statusText: 'Closed',
+        },
       ],
       callout: 'Result: Cycle time dropped from 34d to 11d with zero stalled executive calls.',
     },
@@ -148,9 +306,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'Succession & Next-Role Readiness',
     before: {
       kpis: [
-        { label: 'Bench Coverage', value: '64%', delta: '5 single-point risks', tone: 'warn', spark: '0,12 16,13 32,13 48,14 64,13' },
-        { label: 'Critical Skill Gaps', value: '3', delta: 'FinOps & Discovery', tone: 'warn', spark: '0,8 16,9 32,12 48,13 64,14' },
-        { label: 'Human Capital ROI', value: '1.82x', delta: 'Below 2.0x peer mark', tone: 'accent', spark: '0,13 16,12 32,11 48,12 64,11' },
+        {
+          label: 'Bench Coverage',
+          value: '64%',
+          delta: '5 single-point risks',
+          tone: 'warn',
+          spark: '0,12 16,13 32,13 48,14 64,13',
+        },
+        {
+          label: 'Critical Skill Gaps',
+          value: '3',
+          delta: 'FinOps & Discovery',
+          tone: 'warn',
+          spark: '0,8 16,9 32,12 48,13 64,14',
+        },
+        {
+          label: 'Human Capital ROI',
+          value: '1.82x',
+          delta: 'Below 2.0x peer mark',
+          tone: 'accent',
+          spark: '0,13 16,12 32,11 48,12 64,11',
+        },
       ],
       bars: [
         { label: 'Cloud FinOps & Unit Econ', pct: 46, value: '-1.8 gap', tone: 'warn' },
@@ -159,17 +335,57 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Partner Management', pct: 90, value: '+0.4 surplus', tone: 'accent' },
       ],
       rows: [
-        { label: 'Director of Operations', owner: 'COO', metric: '81% ready', nextStep: 'Assign Q4 stretch lead', status: 'healthy', statusText: 'Internal Ready' },
-        { label: 'Head of Financial Controls', owner: 'CFO', metric: 'No deputy', nextStep: 'Cross-train controller', status: 'alert', statusText: 'SPOF Risk' },
-        { label: 'Principal Systems Architect', owner: 'CTO', metric: '68% ready', nextStep: 'Pair with advisory mentor', status: 'warning', statusText: '6m Coaching' },
+        {
+          label: 'Director of Operations',
+          owner: 'COO',
+          metric: '81% ready',
+          nextStep: 'Assign Q4 stretch lead',
+          status: 'healthy',
+          statusText: 'Internal Ready',
+        },
+        {
+          label: 'Head of Financial Controls',
+          owner: 'CFO',
+          metric: 'No deputy',
+          nextStep: 'Cross-train controller',
+          status: 'alert',
+          statusText: 'SPOF Risk',
+        },
+        {
+          label: 'Principal Systems Architect',
+          owner: 'CTO',
+          metric: '68% ready',
+          nextStep: 'Pair with advisory mentor',
+          status: 'warning',
+          statusText: '6m Coaching',
+        },
       ],
-      callout: 'Pinpoints exact skill deficits and single-point-of-failure seats before growth stalls.',
+      callout:
+        'Pinpoints exact skill deficits and single-point-of-failure seats before growth stalls.',
     },
     after: {
       kpis: [
-        { label: 'Bench Coverage', value: '86%', delta: '+22 pts deputy depth', tone: 'positive', spark: '0,14 16,11 32,8 48,5 64,3' },
-        { label: 'Critical Skill Gaps', value: '0', delta: 'Closed via targeted sprint', tone: 'positive', spark: '0,14 16,10 32,7 48,4 64,2' },
-        { label: 'Human Capital ROI', value: '2.18x', delta: '+0.36x YoY uplift', tone: 'accent', spark: '0,14 16,11 32,9 48,6 64,3' },
+        {
+          label: 'Bench Coverage',
+          value: '86%',
+          delta: '+22 pts deputy depth',
+          tone: 'positive',
+          spark: '0,14 16,11 32,8 48,5 64,3',
+        },
+        {
+          label: 'Critical Skill Gaps',
+          value: '0',
+          delta: 'Closed via targeted sprint',
+          tone: 'positive',
+          spark: '0,14 16,10 32,7 48,4 64,2',
+        },
+        {
+          label: 'Human Capital ROI',
+          value: '2.18x',
+          delta: '+0.36x YoY uplift',
+          tone: 'accent',
+          spark: '0,14 16,11 32,9 48,6 64,3',
+        },
       ],
       bars: [
         { label: 'Cloud FinOps & Unit Econ', pct: 84, value: 'Closed', tone: 'accent' },
@@ -178,9 +394,30 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Partner Management', pct: 94, value: '+0.7 surplus', tone: 'accent' },
       ],
       rows: [
-        { label: 'Director of Operations', owner: 'COO', metric: '94% ready', nextStep: 'Promoted internally', status: 'healthy', statusText: 'Ready Now' },
-        { label: 'Head of Financial Controls', owner: 'CFO', metric: 'Deputy active', nextStep: 'Shadowing monthly close', status: 'healthy', statusText: 'Covered' },
-        { label: 'Principal Systems Architect', owner: 'CTO', metric: '88% ready', nextStep: 'Lead Q1 migration', status: 'healthy', statusText: 'On Track' },
+        {
+          label: 'Director of Operations',
+          owner: 'COO',
+          metric: '94% ready',
+          nextStep: 'Promoted internally',
+          status: 'healthy',
+          statusText: 'Ready Now',
+        },
+        {
+          label: 'Head of Financial Controls',
+          owner: 'CFO',
+          metric: 'Deputy active',
+          nextStep: 'Shadowing monthly close',
+          status: 'healthy',
+          statusText: 'Covered',
+        },
+        {
+          label: 'Principal Systems Architect',
+          owner: 'CTO',
+          metric: '88% ready',
+          nextStep: 'Lead Q1 migration',
+          status: 'healthy',
+          statusText: 'On Track',
+        },
       ],
       callout: 'Result: 86% succession bench coverage and zero unstaffed critical skill gaps.',
     },
@@ -196,9 +433,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'XmR Stability & Dependency Watch',
     before: {
       kpis: [
-        { label: 'Median Cycle Time', value: '6.2w', delta: 'High WIP drag', tone: 'warn', spark: '0,10 16,11 32,14 48,15 64,16' },
-        { label: 'Active WIP Load', value: '44', delta: '+16 above cap', tone: 'warn', spark: '0,8 16,10 32,13 48,15 64,16' },
-        { label: 'Constraint Wait Share', value: '45%', delta: 'Security QA step', tone: 'warn', spark: '0,9 16,11 32,12 48,14 64,14' },
+        {
+          label: 'Median Cycle Time',
+          value: '6.2w',
+          delta: 'High WIP drag',
+          tone: 'warn',
+          spark: '0,10 16,11 32,14 48,15 64,16',
+        },
+        {
+          label: 'Active WIP Load',
+          value: '44',
+          delta: '+16 above cap',
+          tone: 'warn',
+          spark: '0,8 16,10 32,13 48,15 64,16',
+        },
+        {
+          label: 'Constraint Wait Share',
+          value: '45%',
+          delta: 'Security QA step',
+          tone: 'warn',
+          spark: '0,9 16,11 32,12 48,14 64,14',
+        },
       ],
       bars: [
         { label: 'Platform Engineering', pct: 96, value: '114% load', tone: 'warn' },
@@ -207,17 +462,57 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Data & Analytics', pct: 58, value: '58% spare', tone: 'muted' },
       ],
       rows: [
-        { label: 'API Auth v2 Migration', owner: 'Platform', metric: 'Blocks 4', nextStep: 'Shift 2 engineers from Data', status: 'alert', statusText: 'Critical Path' },
-        { label: 'Client Security Review', owner: 'SecOps', metric: '9.5d wait', nextStep: 'Pre-stage checklist', status: 'warning', statusText: 'Bottleneck' },
-        { label: 'Billing Reconciliation Run', owner: 'FinOps', metric: '99.2% FTR', nextStep: 'Keep automated', status: 'healthy', statusText: 'In Control' },
+        {
+          label: 'API Auth v2 Migration',
+          owner: 'Platform',
+          metric: 'Blocks 4',
+          nextStep: 'Shift 2 engineers from Data',
+          status: 'alert',
+          statusText: 'Critical Path',
+        },
+        {
+          label: 'Client Security Review',
+          owner: 'SecOps',
+          metric: '9.5d wait',
+          nextStep: 'Pre-stage checklist',
+          status: 'warning',
+          statusText: 'Bottleneck',
+        },
+        {
+          label: 'Billing Reconciliation Run',
+          owner: 'FinOps',
+          metric: '99.2% FTR',
+          nextStep: 'Keep automated',
+          status: 'healthy',
+          statusText: 'In Control',
+        },
       ],
-      callout: 'Finds the exact step holding up 45% of delivery time and shows spare capacity to absorb it.',
+      callout:
+        'Finds the exact step holding up 45% of delivery time and shows spare capacity to absorb it.',
     },
     after: {
       kpis: [
-        { label: 'Median Cycle Time', value: '3.8w', delta: '-39% faster delivery', tone: 'positive', spark: '0,16 16,12 32,9 48,5 64,3' },
-        { label: 'Active WIP Load', value: '26', delta: 'Inside 85% ceiling', tone: 'positive', spark: '0,15 16,12 32,9 48,7 64,6' },
-        { label: 'Constraint Wait Share', value: '18%', delta: '-27 pts queue wait', tone: 'accent', spark: '0,15 16,11 32,8 48,5 64,4' },
+        {
+          label: 'Median Cycle Time',
+          value: '3.8w',
+          delta: '-39% faster delivery',
+          tone: 'positive',
+          spark: '0,16 16,12 32,9 48,5 64,3',
+        },
+        {
+          label: 'Active WIP Load',
+          value: '26',
+          delta: 'Inside 85% ceiling',
+          tone: 'positive',
+          spark: '0,15 16,12 32,9 48,7 64,6',
+        },
+        {
+          label: 'Constraint Wait Share',
+          value: '18%',
+          delta: '-27 pts queue wait',
+          tone: 'accent',
+          spark: '0,15 16,11 32,8 48,5 64,4',
+        },
       ],
       bars: [
         { label: 'Platform Engineering', pct: 84, value: '84% load', tone: 'accent' },
@@ -226,11 +521,33 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Data & Analytics', pct: 78, value: '78% load', tone: 'accent' },
       ],
       rows: [
-        { label: 'API Auth v2 Migration', owner: 'Platform', metric: 'Unblocked', nextStep: 'Shipped 9d early', status: 'healthy', statusText: 'Delivered' },
-        { label: 'Client Security Review', owner: 'SecOps', metric: '2.4d wait', nextStep: 'Self-serve pre-check', status: 'healthy', statusText: 'In Control' },
-        { label: 'Billing Reconciliation Run', owner: 'FinOps', metric: '99.6% FTR', nextStep: 'Zero manual rework', status: 'healthy', statusText: 'In Control' },
+        {
+          label: 'API Auth v2 Migration',
+          owner: 'Platform',
+          metric: 'Unblocked',
+          nextStep: 'Shipped 9d early',
+          status: 'healthy',
+          statusText: 'Delivered',
+        },
+        {
+          label: 'Client Security Review',
+          owner: 'SecOps',
+          metric: '2.4d wait',
+          nextStep: 'Self-serve pre-check',
+          status: 'healthy',
+          statusText: 'In Control',
+        },
+        {
+          label: 'Billing Reconciliation Run',
+          owner: 'FinOps',
+          metric: '99.6% FTR',
+          nextStep: 'Zero manual rework',
+          status: 'healthy',
+          statusText: 'In Control',
+        },
       ],
-      callout: 'Result: Cycle time cut by 39% and all squads balanced below the 85% overload ceiling.',
+      callout:
+        'Result: Cycle time cut by 39% and all squads balanced below the 85% overload ceiling.',
     },
   },
   finance: {
@@ -244,9 +561,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'DuPont ROE Drivers & Pareto Spend',
     before: {
       kpis: [
-        { label: '13-Week Low Point', value: '$184k', delta: 'Week 8 trough risk', tone: 'warn', spark: '0,6 16,9 32,14 48,16 64,13' },
-        { label: 'Ending Week 13 Cash', value: '$310k', delta: 'Thin $10k buffer', tone: 'warn', spark: '0,8 16,11 32,14 48,13 64,12' },
-        { label: 'Implied EV (DCF)', value: '$16.8M', delta: '11% WACC', tone: 'accent', spark: '0,12 16,12 32,11 48,11 64,10' },
+        {
+          label: '13-Week Low Point',
+          value: '$184k',
+          delta: 'Week 8 trough risk',
+          tone: 'warn',
+          spark: '0,6 16,9 32,14 48,16 64,13',
+        },
+        {
+          label: 'Ending Week 13 Cash',
+          value: '$310k',
+          delta: 'Thin $10k buffer',
+          tone: 'warn',
+          spark: '0,8 16,11 32,14 48,13 64,12',
+        },
+        {
+          label: 'Implied EV (DCF)',
+          value: '$16.8M',
+          delta: '11% WACC',
+          tone: 'accent',
+          spark: '0,12 16,12 32,11 48,11 64,10',
+        },
       ],
       bars: [
         { label: 'Weeks 1–4 Opening Runway', pct: 84, value: '$620k', tone: 'accent' },
@@ -255,17 +590,56 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Weeks 12–13 Ending Position', pct: 58, value: '$310k', tone: 'muted' },
       ],
       rows: [
-        { label: 'Net Operating Margin (+1% lever)', owner: 'CFO', metric: '+1.7% ROE', nextStep: 'Reprice low-margin SKUs', status: 'healthy', statusText: 'Top Lever' },
-        { label: 'Cloud Compute Spend', owner: 'CTO', metric: '+18% MoM', nextStep: 'Right-size idle nodes', status: 'warning', statusText: 'Cap Drift' },
-        { label: 'Enterprise AR (>45 days)', owner: 'Controller', metric: '$240k', nextStep: 'Collect 3 top invoices', status: 'alert', statusText: 'Accelerate' },
+        {
+          label: 'Net Operating Margin (+1% lever)',
+          owner: 'CFO',
+          metric: '+1.7% ROE',
+          nextStep: 'Reprice low-margin SKUs',
+          status: 'healthy',
+          statusText: 'Top Lever',
+        },
+        {
+          label: 'Cloud Compute Spend',
+          owner: 'CTO',
+          metric: '+18% MoM',
+          nextStep: 'Right-size idle nodes',
+          status: 'warning',
+          statusText: 'Cap Drift',
+        },
+        {
+          label: 'Enterprise AR (>45 days)',
+          owner: 'Controller',
+          metric: '$240k',
+          nextStep: 'Collect 3 top invoices',
+          status: 'alert',
+          statusText: 'Accelerate',
+        },
       ],
       callout: 'Flags the Week 8 cash trough 6 weeks ahead so treasury can pull forward AR.',
     },
     after: {
       kpis: [
-        { label: '13-Week Low Point', value: '$390k', delta: '+$206k safer trough', tone: 'positive', spark: '0,10 16,11 32,9 48,7 64,4' },
-        { label: 'Ending Week 13 Cash', value: '$540k', delta: '+$230k above floor', tone: 'positive', spark: '0,11 16,9 32,7 48,5 64,3' },
-        { label: 'Implied EV (DCF)', value: '$19.2M', delta: '+$2.4M margin lift', tone: 'accent', spark: '0,14 16,11 32,8 48,6 64,3' },
+        {
+          label: '13-Week Low Point',
+          value: '$390k',
+          delta: '+$206k safer trough',
+          tone: 'positive',
+          spark: '0,10 16,11 32,9 48,7 64,4',
+        },
+        {
+          label: 'Ending Week 13 Cash',
+          value: '$540k',
+          delta: '+$230k above floor',
+          tone: 'positive',
+          spark: '0,11 16,9 32,7 48,5 64,3',
+        },
+        {
+          label: 'Implied EV (DCF)',
+          value: '$19.2M',
+          delta: '+$2.4M margin lift',
+          tone: 'accent',
+          spark: '0,14 16,11 32,8 48,6 64,3',
+        },
       ],
       bars: [
         { label: 'Weeks 1–4 Opening Runway', pct: 84, value: '$620k', tone: 'accent' },
@@ -274,11 +648,33 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Weeks 12–13 Ending Position', pct: 82, value: '$540k', tone: 'accent' },
       ],
       rows: [
-        { label: 'Net Operating Margin (+1.8% lift)', owner: 'CFO', metric: '+3.1% ROE', nextStep: 'Locked in Q4 pricing', status: 'healthy', statusText: 'Captured' },
-        { label: 'Cloud Compute Spend', owner: 'CTO', metric: '-22% MoM', nextStep: 'Reserved instances active', status: 'healthy', statusText: 'On Budget' },
-        { label: 'Enterprise AR (>45 days)', owner: 'Controller', metric: '$45k', nextStep: '$195k collected early', status: 'healthy', statusText: 'Collected' },
+        {
+          label: 'Net Operating Margin (+1.8% lift)',
+          owner: 'CFO',
+          metric: '+3.1% ROE',
+          nextStep: 'Locked in Q4 pricing',
+          status: 'healthy',
+          statusText: 'Captured',
+        },
+        {
+          label: 'Cloud Compute Spend',
+          owner: 'CTO',
+          metric: '-22% MoM',
+          nextStep: 'Reserved instances active',
+          status: 'healthy',
+          statusText: 'On Budget',
+        },
+        {
+          label: 'Enterprise AR (>45 days)',
+          owner: 'Controller',
+          metric: '$45k',
+          nextStep: '$195k collected early',
+          status: 'healthy',
+          statusText: 'Collected',
+        },
       ],
-      callout: 'Result: Week 8 trough lifted by $206k and implied enterprise value increased by $2.4M.',
+      callout:
+        'Result: Week 8 trough lifted by $206k and implied enterprise value increased by $2.4M.',
     },
   },
   'risk-governance': {
@@ -292,9 +688,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'Active Exposure & Obligation Queue',
     before: {
       kpis: [
-        { label: 'Risks Above Appetite', value: '4', delta: '22 total tracked', tone: 'warn', spark: '0,9 16,10 32,12 48,14 64,14' },
-        { label: 'KRI Breach Horizon', value: '4.5w', delta: 'Cash buffer KRI', tone: 'warn', spark: '0,8 16,10 32,12 48,14 64,15' },
-        { label: 'Compliance Coverage', value: '78%', delta: 'ISO 27001 / SOC2', tone: 'accent', spark: '0,12 16,11 32,11 48,10 64,10' },
+        {
+          label: 'Risks Above Appetite',
+          value: '4',
+          delta: '22 total tracked',
+          tone: 'warn',
+          spark: '0,9 16,10 32,12 48,14 64,14',
+        },
+        {
+          label: 'KRI Breach Horizon',
+          value: '4.5w',
+          delta: 'Cash buffer KRI',
+          tone: 'warn',
+          spark: '0,8 16,10 32,12 48,14 64,15',
+        },
+        {
+          label: 'Compliance Coverage',
+          value: '78%',
+          delta: 'ISO 27001 / SOC2',
+          tone: 'accent',
+          spark: '0,12 16,11 32,11 48,10 64,10',
+        },
       ],
       bars: [
         { label: 'Board Governance', pct: 86, value: '86%', tone: 'accent' },
@@ -303,17 +717,56 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Billing Failover RTO', pct: 44, value: '9h vs 2h', tone: 'warn' },
       ],
       rows: [
-        { label: 'Single Payment Rail Concentration', owner: 'CRO', metric: 'Residual 16', nextStep: 'Onboard backup processor', status: 'alert', statusText: 'Above Appetite' },
-        { label: 'AP Vendor Creation SoD', owner: 'Audit', metric: '2 conflicts', nextStep: 'Split approval permissions', status: 'warning', statusText: 'Remediating' },
-        { label: 'Enterprise SLA Covenant Renewal', owner: 'Legal', metric: 'Due in 12d', nextStep: 'Route final redline', status: 'healthy', statusText: 'On Schedule' },
+        {
+          label: 'Single Payment Rail Concentration',
+          owner: 'CRO',
+          metric: 'Residual 16',
+          nextStep: 'Onboard backup processor',
+          status: 'alert',
+          statusText: 'Above Appetite',
+        },
+        {
+          label: 'AP Vendor Creation SoD',
+          owner: 'Audit',
+          metric: '2 conflicts',
+          nextStep: 'Split approval permissions',
+          status: 'warning',
+          statusText: 'Remediating',
+        },
+        {
+          label: 'Enterprise SLA Covenant Renewal',
+          owner: 'Legal',
+          metric: 'Due in 12d',
+          nextStep: 'Route final redline',
+          status: 'healthy',
+          statusText: 'On Schedule',
+        },
       ],
       callout: 'Catches KRI breaches 4+ weeks early and maps every gap to an owned remediation.',
     },
     after: {
       kpis: [
-        { label: 'Risks Above Appetite', value: '0', delta: 'All within board band', tone: 'positive', spark: '0,15 16,11 32,8 48,4 64,2' },
-        { label: 'KRI Breach Horizon', value: '>16w', delta: 'No active triggers', tone: 'positive', spark: '0,14 16,11 32,8 48,5 64,3' },
-        { label: 'Compliance Coverage', value: '96%', delta: 'Audit-ready evidence', tone: 'accent', spark: '0,13 16,10 32,7 48,5 64,2' },
+        {
+          label: 'Risks Above Appetite',
+          value: '0',
+          delta: 'All within board band',
+          tone: 'positive',
+          spark: '0,15 16,11 32,8 48,4 64,2',
+        },
+        {
+          label: 'KRI Breach Horizon',
+          value: '>16w',
+          delta: 'No active triggers',
+          tone: 'positive',
+          spark: '0,14 16,11 32,8 48,5 64,3',
+        },
+        {
+          label: 'Compliance Coverage',
+          value: '96%',
+          delta: 'Audit-ready evidence',
+          tone: 'accent',
+          spark: '0,13 16,10 32,7 48,5 64,2',
+        },
       ],
       bars: [
         { label: 'Board Governance', pct: 95, value: '95%', tone: 'accent' },
@@ -322,9 +775,30 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Billing Failover RTO', pct: 94, value: '1.4h vs 2h', tone: 'accent' },
       ],
       rows: [
-        { label: 'Dual Payment Rail Active', owner: 'CRO', metric: 'Residual 4', nextStep: 'Automated failover tested', status: 'healthy', statusText: 'Mitigated' },
-        { label: 'AP Vendor Creation SoD', owner: 'Audit', metric: '0 conflicts', nextStep: 'RBAC enforced cleanly', status: 'healthy', statusText: 'Verified' },
-        { label: 'Enterprise SLA Covenant Renewal', owner: 'Legal', metric: 'Signed', nextStep: 'Archived in audit log', status: 'healthy', statusText: 'Complete' },
+        {
+          label: 'Dual Payment Rail Active',
+          owner: 'CRO',
+          metric: 'Residual 4',
+          nextStep: 'Automated failover tested',
+          status: 'healthy',
+          statusText: 'Mitigated',
+        },
+        {
+          label: 'AP Vendor Creation SoD',
+          owner: 'Audit',
+          metric: '0 conflicts',
+          nextStep: 'RBAC enforced cleanly',
+          status: 'healthy',
+          statusText: 'Verified',
+        },
+        {
+          label: 'Enterprise SLA Covenant Renewal',
+          owner: 'Legal',
+          metric: 'Signed',
+          nextStep: 'Archived in audit log',
+          status: 'healthy',
+          statusText: 'Complete',
+        },
       ],
       callout: 'Result: Zero exposures above board appetite and 96% audit-ready control coverage.',
     },
@@ -340,9 +814,27 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     tableTitle: 'Sequenced Growth Pathways',
     before: {
       kpis: [
-        { label: 'H1 / H2 / H3 Split', value: '82/15/3', delta: 'Over-indexed on H1', tone: 'warn', spark: '0,12 16,12 32,13 48,14 64,14' },
-        { label: 'Transformation Pace', value: '54%', delta: 'Stalled in Ops rollout', tone: 'warn', spark: '0,10 16,11 32,13 48,14 64,14' },
-        { label: 'Readiness Barrier', value: '41%', delta: 'Ops Ability gap', tone: 'warn', spark: '0,9 16,11 32,12 48,14 64,15' },
+        {
+          label: 'H1 / H2 / H3 Split',
+          value: '82/15/3',
+          delta: 'Over-indexed on H1',
+          tone: 'warn',
+          spark: '0,12 16,12 32,13 48,14 64,14',
+        },
+        {
+          label: 'Transformation Pace',
+          value: '54%',
+          delta: 'Stalled in Ops rollout',
+          tone: 'warn',
+          spark: '0,10 16,11 32,13 48,14 64,14',
+        },
+        {
+          label: 'Readiness Barrier',
+          value: '41%',
+          delta: 'Ops Ability gap',
+          tone: 'warn',
+          spark: '0,9 16,11 32,12 48,14 64,15',
+        },
       ],
       bars: [
         { label: 'Awareness of Case', pct: 88, value: '88%', tone: 'accent' },
@@ -351,17 +843,57 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Reinforcement Cadence', pct: 54, value: '54%', tone: 'warn' },
       ],
       rows: [
-        { label: 'Wave 1 · Existing Account Expansion', owner: 'VP Growth', metric: 'Score 88', nextStep: 'Scale top 40 accounts', status: 'healthy', statusText: 'Scaling' },
-        { label: 'Wave 2 · UK Vertical Entry', owner: 'GM EMEA', metric: '+$1.1M WC', nextStep: 'Gate on Wave 1 cash', status: 'warning', statusText: 'Stage-Gated' },
-        { label: 'Ops Enablement Playbooks', owner: 'COO', metric: '41% ready', nextStep: 'Run 2-week workflow clinic', status: 'alert', statusText: 'Unblock' },
+        {
+          label: 'Wave 1 · Existing Account Expansion',
+          owner: 'VP Growth',
+          metric: 'Score 88',
+          nextStep: 'Scale top 40 accounts',
+          status: 'healthy',
+          statusText: 'Scaling',
+        },
+        {
+          label: 'Wave 2 · UK Vertical Entry',
+          owner: 'GM EMEA',
+          metric: '+$1.1M WC',
+          nextStep: 'Gate on Wave 1 cash',
+          status: 'warning',
+          statusText: 'Stage-Gated',
+        },
+        {
+          label: 'Ops Enablement Playbooks',
+          owner: 'COO',
+          metric: '41% ready',
+          nextStep: 'Run 2-week workflow clinic',
+          status: 'alert',
+          statusText: 'Unblock',
+        },
       ],
-      callout: 'Pinpoints the exact ADKAR stall point (Ability) before launching Horizon 2 expansion.',
+      callout:
+        'Pinpoints the exact ADKAR stall point (Ability) before launching Horizon 2 expansion.',
     },
     after: {
       kpis: [
-        { label: 'H1 / H2 / H3 Split', value: '65/25/10', delta: 'Balanced growth portfolio', tone: 'positive', spark: '0,14 16,11 32,8 48,6 64,4' },
-        { label: 'Transformation Pace', value: '86%', delta: '+32 pts adoption lift', tone: 'positive', spark: '0,15 16,12 32,8 48,5 64,3' },
-        { label: 'Readiness Barrier', value: '84%', delta: 'Ops clinic completed', tone: 'accent', spark: '0,15 16,12 32,9 48,5 64,3' },
+        {
+          label: 'H1 / H2 / H3 Split',
+          value: '65/25/10',
+          delta: 'Balanced growth portfolio',
+          tone: 'positive',
+          spark: '0,14 16,11 32,8 48,6 64,4',
+        },
+        {
+          label: 'Transformation Pace',
+          value: '86%',
+          delta: '+32 pts adoption lift',
+          tone: 'positive',
+          spark: '0,15 16,12 32,8 48,5 64,3',
+        },
+        {
+          label: 'Readiness Barrier',
+          value: '84%',
+          delta: 'Ops clinic completed',
+          tone: 'accent',
+          spark: '0,15 16,12 32,9 48,5 64,3',
+        },
       ],
       bars: [
         { label: 'Awareness of Case', pct: 94, value: '94%', tone: 'accent' },
@@ -370,9 +902,30 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
         { label: 'Reinforcement Cadence', pct: 88, value: '88%', tone: 'accent' },
       ],
       rows: [
-        { label: 'Wave 1 · Existing Account Expansion', owner: 'VP Growth', metric: '+$2.8M ARR', nextStep: 'Funding Wave 2 self-sustained', status: 'healthy', statusText: 'Outperforming' },
-        { label: 'Wave 2 · UK Vertical Entry', owner: 'GM EMEA', metric: 'Gate Passed', nextStep: 'First 6 pilots signed', status: 'healthy', statusText: 'Active' },
-        { label: 'Ops Enablement Playbooks', owner: 'COO', metric: '84% ready', nextStep: 'Weekly reinforcement live', status: 'healthy', statusText: 'Adopted' },
+        {
+          label: 'Wave 1 · Existing Account Expansion',
+          owner: 'VP Growth',
+          metric: '+$2.8M ARR',
+          nextStep: 'Funding Wave 2 self-sustained',
+          status: 'healthy',
+          statusText: 'Outperforming',
+        },
+        {
+          label: 'Wave 2 · UK Vertical Entry',
+          owner: 'GM EMEA',
+          metric: 'Gate Passed',
+          nextStep: 'First 6 pilots signed',
+          status: 'healthy',
+          statusText: 'Active',
+        },
+        {
+          label: 'Ops Enablement Playbooks',
+          owner: 'COO',
+          metric: '84% ready',
+          nextStep: 'Weekly reinforcement live',
+          status: 'healthy',
+          statusText: 'Adopted',
+        },
       ],
       callout: 'Result: 86% rollout pace and UK expansion funded cleanly from Wave 1 cash.',
     },
@@ -382,45 +935,144 @@ const suiteDashboards: Record<string, SuiteDashboardSpec> = {
     breadcrumb: 'LAMID ONE / Expert Advisory / Active Mandate',
     exampleCompany: 'Crestline Bio (Series B Prep)',
     enginesUsed: 'Escrow Governance · Concierge Briefs',
-    inputsFed: '3 milestone gates · Engine briefs · Sign-off log',
+    inputsFed: '3 milestone gates · Module briefs · Sign-off log',
     cadence: 'Milestone',
     chartTitle: 'Milestone Escrow & Deliverable Verification',
     tableTitle: 'Active Advisory & Peer Review Mandates',
     before: {
       kpis: [
-        { label: 'Escrow Protected', value: '$45k', delta: '3 gated milestones', tone: 'accent', spark: '0,10 16,10 32,10 48,10 64,10' },
-        { label: 'Briefing Prep Time', value: '0 hrs', delta: 'Auto-shared engine pack', tone: 'positive', spark: '0,4 16,4 32,4 48,4 64,4' },
-        { label: 'Partner Match SLA', value: '72h', delta: 'Vetted CFO + IC', tone: 'positive', spark: '0,12 16,10 32,8 48,6 64,4' },
+        {
+          label: 'Escrow Protected',
+          value: '$45k',
+          delta: '3 gated milestones',
+          tone: 'accent',
+          spark: '0,10 16,10 32,10 48,10 64,10',
+        },
+        {
+          label: 'Briefing Prep Time',
+          value: '0 hrs',
+          delta: 'Auto-shared module pack',
+          tone: 'positive',
+          spark: '0,4 16,4 32,4 48,4 64,4',
+        },
+        {
+          label: 'Partner Match SLA',
+          value: '72h',
+          delta: 'Vetted CFO + IC',
+          tone: 'positive',
+          spark: '0,12 16,10 32,8 48,6 64,4',
+        },
       ],
       bars: [
-        { label: 'M1 · 13-Week Cash & Data Room', pct: 100, value: 'In Review ($15k)', tone: 'accent' },
+        {
+          label: 'M1 · 13-Week Cash & Data Room',
+          pct: 100,
+          value: 'In Review ($15k)',
+          tone: 'accent',
+        },
         { label: 'M2 · Series B Investor Model', pct: 35, value: 'Escrowed ($15k)', tone: 'muted' },
         { label: 'M3 · Board & Diligence Close', pct: 10, value: 'Escrowed ($15k)', tone: 'muted' },
       ],
       rows: [
-        { label: 'Fractional CFO Mandate (12 hrs/wk)', owner: 'Matched CFO', metric: 'M1 Gate', nextStep: 'Verify 13-week cash pack', status: 'warning', statusText: 'Reviewing' },
-        { label: 'M&A Acquisition Peer Review', owner: 'Board IC', metric: '48h SLA', nextStep: 'Flagged $340k synergy gap', status: 'healthy', statusText: 'Active' },
-        { label: 'Concierge Board Pack Prep', owner: 'Chief of Staff', metric: '6 Briefs', nextStep: 'Auto-synced with Finance', status: 'healthy', statusText: 'Ready' },
+        {
+          label: 'Fractional CFO Mandate (12 hrs/wk)',
+          owner: 'Matched CFO',
+          metric: 'M1 Gate',
+          nextStep: 'Verify 13-week cash pack',
+          status: 'warning',
+          statusText: 'Reviewing',
+        },
+        {
+          label: 'M&A Acquisition Peer Review',
+          owner: 'Board IC',
+          metric: '48h SLA',
+          nextStep: 'Flagged $340k synergy gap',
+          status: 'healthy',
+          statusText: 'Active',
+        },
+        {
+          label: 'Concierge Board Pack Prep',
+          owner: 'Chief of Staff',
+          metric: '6 Briefs',
+          nextStep: 'Auto-synced with Finance',
+          status: 'healthy',
+          statusText: 'Ready',
+        },
       ],
-      callout: 'Advisers start with your full engine context and escrow releases only on sign-off.',
+      callout: 'Advisers start with your full module context and escrow releases only on sign-off.',
     },
     after: {
       kpis: [
-        { label: 'Escrow Released', value: '$45k', delta: '3/3 milestones signed', tone: 'positive', spark: '0,15 16,12 32,8 48,5 64,2' },
-        { label: 'Diligence Readiness', value: '100%', delta: 'Zero investor follow-ups', tone: 'positive', spark: '0,14 16,11 32,8 48,4 64,2' },
-        { label: 'Capital Raised', value: '$14M', delta: 'Series B closed on time', tone: 'accent', spark: '0,15 16,12 32,9 48,5 64,2' },
+        {
+          label: 'Escrow Released',
+          value: '$45k',
+          delta: '3/3 milestones signed',
+          tone: 'positive',
+          spark: '0,15 16,12 32,8 48,5 64,2',
+        },
+        {
+          label: 'Diligence Readiness',
+          value: '100%',
+          delta: 'Zero investor follow-ups',
+          tone: 'positive',
+          spark: '0,14 16,11 32,8 48,4 64,2',
+        },
+        {
+          label: 'Capital Raised',
+          value: '$14M',
+          delta: 'Series B closed on time',
+          tone: 'accent',
+          spark: '0,15 16,12 32,9 48,5 64,2',
+        },
       ],
       bars: [
-        { label: 'M1 · 13-Week Cash & Data Room', pct: 100, value: 'Released ($15k)', tone: 'accent' },
-        { label: 'M2 · Series B Investor Model', pct: 100, value: 'Released ($15k)', tone: 'accent' },
-        { label: 'M3 · Board & Diligence Close', pct: 100, value: 'Released ($15k)', tone: 'accent' },
+        {
+          label: 'M1 · 13-Week Cash & Data Room',
+          pct: 100,
+          value: 'Released ($15k)',
+          tone: 'accent',
+        },
+        {
+          label: 'M2 · Series B Investor Model',
+          pct: 100,
+          value: 'Released ($15k)',
+          tone: 'accent',
+        },
+        {
+          label: 'M3 · Board & Diligence Close',
+          pct: 100,
+          value: 'Released ($15k)',
+          tone: 'accent',
+        },
       ],
       rows: [
-        { label: 'Fractional CFO Mandate (12 hrs/wk)', owner: 'Matched CFO', metric: '3/3 Signed', nextStep: 'Term sheet closed', status: 'healthy', statusText: 'Completed' },
-        { label: 'M&A Acquisition Peer Review', owner: 'Board IC', metric: '$340k Saved', nextStep: 'Avoided overpaying', status: 'healthy', statusText: 'Verified' },
-        { label: 'Concierge Board Pack Prep', owner: 'Chief of Staff', metric: '100% Ready', nextStep: 'Adopted as Q1 cadence', status: 'healthy', statusText: 'Delivered' },
+        {
+          label: 'Fractional CFO Mandate (12 hrs/wk)',
+          owner: 'Matched CFO',
+          metric: '3/3 Signed',
+          nextStep: 'Term sheet closed',
+          status: 'healthy',
+          statusText: 'Completed',
+        },
+        {
+          label: 'M&A Acquisition Peer Review',
+          owner: 'Board IC',
+          metric: '$340k Saved',
+          nextStep: 'Avoided overpaying',
+          status: 'healthy',
+          statusText: 'Verified',
+        },
+        {
+          label: 'Concierge Board Pack Prep',
+          owner: 'Chief of Staff',
+          metric: '100% Ready',
+          nextStep: 'Adopted as Q1 cadence',
+          status: 'healthy',
+          statusText: 'Delivered',
+        },
       ],
-      callout: 'Result: All 3 milestones verified and Series B closed with $340k saved in diligence.',
+      callout:
+        'Result: All 3 milestones verified and Series B closed with $340k saved in diligence.',
     },
   },
 };
@@ -434,7 +1086,8 @@ const SUITE_GOALS: Record<string, { goal: string; detail: string; workingNote: s
   decisions: {
     goal: 'Cut decision cycle time under 14 days with zero stalled calls',
     detail: 'Scoring 18 executive proposals across Framing, Alternatives, Evidence, and Owner',
-    workingNote: 'Adding 2nd vendor bid to Warehouse CapEx and assigning CRO to Discount Tiering...',
+    workingNote:
+      'Adding 2nd vendor bid to Warehouse CapEx and assigning CRO to Discount Tiering...',
   },
   people: {
     goal: 'Eliminate single-point-of-failure seats and close FinOps skill gaps',
@@ -463,14 +1116,14 @@ const SUITE_GOALS: Record<string, { goal: string; detail: string; workingNote: s
   },
   advisory: {
     goal: 'Close Series B diligence on time with escrow-protected milestones',
-    detail: 'Syncing 6 live engine briefs with matched fractional CFO and Board IC',
+    detail: 'Syncing 6 live module briefs with matched fractional CFO and Board IC',
     workingNote: 'Verifying 13-week cash pack at Milestone 1 and releasing $15k escrow tranche...',
   },
 };
 
 const LOOP_STAGES = [
   { id: 0, label: '1 · Goal & Inputs' },
-  { id: 1, label: '2 · Engine Scan' },
+  { id: 1, label: '2 · Module Scan' },
   { id: 2, label: '3 · Team Action' },
   { id: 3, label: '4 · Target Met' },
 ] as const;
@@ -495,7 +1148,7 @@ export function SuiteDashboardShowcase({ config }: { config: ProductSuiteConfig 
     stage === 0
       ? `Goal loaded: ${goalInfo.goal}`
       : stage === 1
-        ? 'Engine scan flagged gaps & priority levers'
+        ? 'Module scan flagged gaps & priority levers'
         : stage === 2
           ? goalInfo.workingNote
           : view.callout;
@@ -529,12 +1182,21 @@ export function SuiteDashboardShowcase({ config }: { config: ProductSuiteConfig 
             aria-label={paused ? 'Play walkthrough loop' : 'Pause walkthrough loop'}
             onClick={() => setPaused((p) => !p)}
           >
-            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+            {paused ? (
+              <Play size={14} aria-hidden="true" />
+            ) : (
+              <Pause size={14} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
-      <div className="suite-dash-frame" data-stage={stage} role="region" aria-label={spec.workspaceTitle}>
+      <div
+        className="suite-dash-frame"
+        data-stage={stage}
+        role="region"
+        aria-label={spec.workspaceTitle}
+      >
         <div className="suite-dash-chrome">
           <div className="suite-dash-dots" aria-hidden="true">
             <span />
@@ -543,7 +1205,10 @@ export function SuiteDashboardShowcase({ config }: { config: ProductSuiteConfig 
           </div>
           <span className="suite-dash-crumb">{spec.breadcrumb}</span>
           <span className="suite-dash-sample-badge">
-            <span className={`suite-live-dot ${paused || reduced ? 'is-paused' : ''}`} aria-hidden="true" />
+            <span
+              className={`suite-live-dot ${paused || reduced ? 'is-paused' : ''}`}
+              aria-hidden="true"
+            />
             {spec.exampleCompany}
           </span>
         </div>
@@ -560,7 +1225,7 @@ export function SuiteDashboardShowcase({ config }: { config: ProductSuiteConfig 
         <div className="suite-dash-context">
           <div>
             <Layers size={14} aria-hidden="true" />
-            <strong>Engines:</strong> <span>{spec.enginesUsed}</span>
+            <strong>Modules:</strong> <span>{spec.enginesUsed}</span>
           </div>
           <div>
             <strong>Inputs fed:</strong> <span>{spec.inputsFed}</span>
@@ -586,7 +1251,12 @@ export function SuiteDashboardShowcase({ config }: { config: ProductSuiteConfig 
                     viewBox="0 0 64 20"
                     aria-hidden="true"
                   >
-                    <polyline fill="none" stroke="currentColor" strokeWidth="2" points={kpi.spark} />
+                    <polyline
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      points={kpi.spark}
+                    />
                   </svg>
                 </div>
                 <strong className="suite-dash-kpi-val">{kpi.value}</strong>

@@ -50,7 +50,7 @@
     ],
     "closing": "Know what you want to do?",
     "closingActions": [
-      { "label": "Get started", "to": "/signup" },
+      { "label": "Get started free", "to": "/signup" },
       { "label": "See pricing", "to": "/pricing" }
     ]
   }

@@ -12,7 +12,7 @@ export function HelpDocumentPage({ embedded = false }: DocumentPageProps) {
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'Help',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />
@@ -25,7 +25,7 @@ export function HelpDocumentPage({ embedded = false }: DocumentPageProps) {
     >
       <p>
         <Link to="/guides#user-guide-title">Open the user guide</Link> for demo setup, account
-        creation, workspace engines, and troubleshooting.
+        creation, workspace modules, and troubleshooting.
       </p>
       <BrowseByNeedSlide1 embedded={embedded} />
       <GetUnblockedQuicklySlide2 embedded={embedded} />

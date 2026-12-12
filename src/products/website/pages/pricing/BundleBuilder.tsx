@@ -72,12 +72,12 @@ export function BundleBuilder({ billables }: { billables: Billables }) {
   return (
     <div className="pricing-bundle-builder">
       <p className="pricing-bundle-intro">
-        Grow your engine suite in the areas that matter most. Pick the engines you want, and we'll
+        Grow your module suite in the areas that matter most. Pick the modules you want, and we'll
         total the points — priced at the same{' '}
         {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}/point rate as everything
         else, no markup.
       </p>
-      <div className="pricing-bundle-tabs" role="tablist" aria-label="Engine suites">
+      <div className="pricing-bundle-tabs" role="tablist" aria-label="Module suites">
         {engines.map(([engine, tools]) => {
           const count = tools.filter((t) => selected[t.id]).length;
           return (
@@ -137,7 +137,7 @@ export function BundleBuilder({ billables }: { billables: Billables }) {
           <h4>Your bundle</h4>
           {selectedTools.length === 0 ? (
             <p className="pricing-bundle-empty">
-              Pick at least one engine to start building your bundle.
+              Pick at least one module to start building your bundle.
             </p>
           ) : (
             <ul className="pricing-bundle-cart-list">
@@ -183,7 +183,7 @@ export function BundleBuilder({ billables }: { billables: Billables }) {
                 +
               </button>
             </div>
-            <p>A buffer for repeat runs, on top of what your selected engines need.</p>
+            <p>A buffer for repeat runs, on top of what your selected modules need.</p>
           </div>
 
           <p>

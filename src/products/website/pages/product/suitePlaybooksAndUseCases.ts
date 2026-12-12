@@ -240,8 +240,10 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'CEO / Founder',
-      scenario: 'Post-Series B leadership team pulling in different directions on enterprise vs. SMB.',
-      outcome: 'Cut 4 unaligned side-bets and focused 90% of Q3 engineering on enterprise retention.',
+      scenario:
+        'Post-Series B leadership team pulling in different directions on enterprise vs. SMB.',
+      outcome:
+        'Cut 4 unaligned side-bets and focused 90% of Q3 engineering on enterprise retention.',
     },
   },
   S03: {
@@ -259,7 +261,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Chief Strategy Officer',
-      scenario: 'Annual budgeting where every department claims all projects are "mission critical".',
+      scenario:
+        'Annual budgeting where every department claims all projects are "mission critical".',
       outcome: 'Reclaimed $528k in orphan spend to fund two stalled core platform milestones.',
     },
   },
@@ -297,7 +300,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'COO',
-      scenario: 'Mid-quarter business review where green status lights hide lagging operational metrics.',
+      scenario:
+        'Mid-quarter business review where green status lights hide lagging operational metrics.',
       outcome: 'Detected SLA slippage 5 weeks early and rebalanced tier-2 support coverage.',
     },
   },
@@ -451,7 +455,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Product & RevOps Lead',
-      scenario: 'Leadership backlog treating minor policy tweaks equally with revenue-blocking calls.',
+      scenario:
+        'Leadership backlog treating minor policy tweaks equally with revenue-blocking calls.',
       outcome: 'Recovered $66k in delayed revenue by resolving top-2 WSJF items first.',
     },
   },
@@ -527,7 +532,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Executive Team',
-      scenario: 'Board bogged down reviewing minor vendor contracts while rushing irreversible leases.',
+      scenario:
+        'Board bogged down reviewing minor vendor contracts while rushing irreversible leases.',
       outcome: 'Delegated 70% of Type-2 calls to owners and focused board time on Type-1 bets.',
     },
   },
@@ -546,8 +552,10 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Finance & Ops',
-      scenario: 'Checking whether last year’s automation spend actually delivered promised savings.',
-      outcome: 'Identified training gap, unlocked remaining $115k savings, and refined future ROI models.',
+      scenario:
+        'Checking whether last year’s automation spend actually delivered promised savings.',
+      outcome:
+        'Identified training gap, unlocked remaining $115k savings, and refined future ROI models.',
     },
   },
   Q27: {
@@ -642,7 +650,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Board / CEO',
-      scenario: 'Key-person risk in Head of Finance and Lead Architect ahead of institutional due diligence.',
+      scenario:
+        'Key-person risk in Head of Finance and Lead Architect ahead of institutional due diligence.',
       outcome: 'Cross-trained deputies and documented playbooks, passing diligence cleanly.',
     },
   },
@@ -680,7 +689,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Leadership Team',
-      scenario: 'Top performers leaving due to flat, undifferentiated compensation and growth paths.',
+      scenario:
+        'Top performers leaving due to flat, undifferentiated compensation and growth paths.',
       outcome: 'Retained 100% of top-box talent over the next 12 months.',
     },
   },
@@ -815,7 +825,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Program Manager',
-      scenario: 'Product launch slipping repeatedly due to uncoordinated legal, security, and eng dependencies.',
+      scenario:
+        'Product launch slipping repeatedly due to uncoordinated legal, security, and eng dependencies.',
       outcome: 'Cleared top 2 dependency bottlenecks and hit launch date on schedule.',
     },
     linkedPlaybookId: 'operating-rhythm',
@@ -933,7 +944,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     useCase: {
       role: 'VP Engineering',
       scenario: 'Everything grinding to a halt whenever one senior architect takes leave.',
-      outcome: 'Paired 2 staff engineers into architecture reviews, removing the single point of failure.',
+      outcome:
+        'Paired 2 staff engineers into architecture reviews, removing the single point of failure.',
     },
   },
   P24: {
@@ -1008,7 +1020,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'CFO / Controller',
-      scenario: 'Fast revenue growth masking tightening working capital from slow enterprise receivables.',
+      scenario:
+        'Fast revenue growth masking tightening working capital from slow enterprise receivables.',
       outcome: 'Tightened net-30 enforcement, freeing $240k in trapped working capital.',
     },
   },
@@ -1162,7 +1175,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'VP Infrastructure & Risk',
-      scenario: 'Enterprise client requiring ISO 22301 continuity evidence before contract signing.',
+      scenario:
+        'Enterprise client requiring ISO 22301 continuity evidence before contract signing.',
       outcome: 'Closed billing failover gap and passed enterprise vendor security review.',
     },
   },
@@ -1276,7 +1290,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Compliance / HR',
-      scenario: 'Ensuring third-party contractors adhere to the same anti-bribery standards as staff.',
+      scenario:
+        'Ensuring third-party contractors adhere to the same anti-bribery standards as staff.',
       outcome: 'Closed contractor onboarding gap to 100% attestation.',
     },
   },
@@ -1449,7 +1464,8 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
     },
     useCase: {
       role: 'Founder / CEO',
-      scenario: 'Needing seasoned CFO leadership for fundraising without $300k+ full-time overhead.',
+      scenario:
+        'Needing seasoned CFO leadership for fundraising without $300k+ full-time overhead.',
       outcome: 'Closed $8M Series B cleanly with institutional-grade financial models.',
     },
   },
@@ -1475,9 +1491,9 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
   'ADV-03': {
     cadence: 'On Demand',
     howItWorks:
-      'Packages your engine calculations, assumptions, and sensitivity models for rapid independent review by a domain specialist before high-stakes commitment.',
+      'Packages your module calculations, assumptions, and sensitivity models for rapid independent review by a domain specialist before high-stakes commitment.',
     playbookSteps: [
-      'Run relevant decision/finance engines (e.g., Q44, F05, Q03).',
+      'Run relevant decision/finance modules (e.g., Q44, F05, Q03).',
       'Request an independent second opinion with full evidence context.',
       'Receive written challenge notes and risk sign-off within 48 hours.',
     ],
@@ -1494,15 +1510,15 @@ export const engineGuides: Record<string, EnginePlaybookAndUseCase> = {
   'ADV-04': {
     cadence: 'Weekly',
     howItWorks:
-      'Provides dedicated concierge coordination across workspace setup, engine runs, adviser handoffs, and executive cadence tracking.',
+      'Provides dedicated concierge coordination across workspace setup, module runs, adviser handoffs, and executive cadence tracking.',
     playbookSteps: [
-      'Align quarterly operating calendar and required engine cadences.',
+      'Align quarterly operating calendar and required module cadences.',
       'Concierge prepares pre-meeting briefs and flags missing inputs.',
       'Leadership spends 100% of review time on decisions, not admin.',
     ],
     sampleRun: {
       inputs: 'Monthly Board & Executive Operating Rhythm',
-      output: '100% pre-read completion · 6 engine briefs compiled 48h pre-meeting',
+      output: '100% pre-read completion · 6 module briefs compiled 48h pre-meeting',
     },
     useCase: {
       role: 'CEO / Chief of Staff',

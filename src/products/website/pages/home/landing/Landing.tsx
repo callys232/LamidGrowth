@@ -233,7 +233,7 @@ export function LandingHero() {
             </div>
             <div className="lg-hero-cta-row">
               <Link className="lg-btn-crimson" to="/signup">
-                Get Started Free <span aria-hidden="true">&rarr;</span>
+                Get started free <span aria-hidden="true">&rarr;</span>
               </Link>
               <Link className="lg-btn-overview" to="/demo">
                 <span className="lg-play-circle" aria-hidden="true">

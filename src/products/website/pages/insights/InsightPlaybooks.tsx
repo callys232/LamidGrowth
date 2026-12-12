@@ -17,7 +17,7 @@ function PlaybookVector({ category, compact = false }: { category: string; compa
       viewBox="0 0 480 190"
       className="playbook-vector"
       role="img"
-      aria-label={`${category}: provide inputs, analyse with engines, review the result`}
+      aria-label={`${category}: provide inputs, analyse with modules, review the result`}
     >
       <path
         d="M100 95H380"
@@ -151,7 +151,7 @@ export function InsightPlaybooks() {
           <span className="sr-only">Search playbooks</span>
           <input
             type="search"
-            placeholder="Search engines or playbooks"
+            placeholder="Search modules or playbooks"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -198,9 +198,7 @@ export function InsightPlaybooks() {
               <PlaybookVector category={p.category} compact />
             </div>
             <div className="playbook-card-copy">
-              <span className="playbook-kicker">
-                {p.category}
-              </span>
+              <span className="playbook-kicker">{p.category}</span>
               <h3>{p.title}</h3>
               <p>{p.description}</p>
               <div className="playbook-tags">
@@ -216,10 +214,10 @@ export function InsightPlaybooks() {
         ))}
       </div>
       {!filtered.length && (
-        <p className="playbook-empty">No playbooks match. Try another engine name or choose All.</p>
+        <p className="playbook-empty">No playbooks match. Try another module name or choose All.</p>
       )}
       <section className="suite-usecases-library" aria-labelledby="suite-usecases-lib-title">
-        <h3 id="suite-usecases-lib-title">Suite Playbooks &amp; Live Engine Use Cases</h3>
+        <h3 id="suite-usecases-lib-title">Suite Playbooks &amp; Live Module Use Cases</h3>
         <div className="playbook-grid">
           {Object.entries(productSuites).map(([suiteId, suite]) => {
             const pbs = suitePlaybooks[suiteId] || [];
@@ -246,7 +244,8 @@ export function InsightPlaybooks() {
                     ))}
                   </div>
                   <span className="playbook-open">
-                    Open suite playbooks &amp; use cases <ArrowUpRight size={18} aria-hidden="true" />
+                    Open suite playbooks &amp; use cases{' '}
+                    <ArrowUpRight size={18} aria-hidden="true" />
                   </span>
                 </div>
               </Link>
@@ -262,8 +261,8 @@ export function InsightPlaybooks() {
                 <span className="playbook-kicker">{active.category} PLAYBOOK</span>
                 <p>{active.description}</p>
                 <p className="playbook-note">
-                  Use each engine separately. The template helps you prepare and review; it does not
-                  run the engines automatically.
+                  Use each module separately. The template helps you prepare and review; it does not
+                  run the modules automatically.
                 </p>
               </div>
               <PlaybookVector category={active.category} />
@@ -301,7 +300,7 @@ export function InsightPlaybooks() {
                         <p>{tool.limits}</p>
                       </details>
                       <Link className="playbook-tool-link" to={`/os/engines?engine=${tool.code}`}>
-                        Open this engine <ArrowUpRight size={16} aria-hidden="true" />
+                        Open this module <ArrowUpRight size={16} aria-hidden="true" />
                       </Link>
                     </section>
                   </div>

@@ -241,7 +241,7 @@ export const info: Record<string, InfoContent> = {
     ],
     closing: 'Prefer to explore first?',
     closingActions: [
-      { label: 'Get started', to: '/signup' },
+      { label: 'Get started free', to: '/signup' },
       { label: 'See pricing', to: '/pricing' },
     ],
   },
@@ -279,7 +279,7 @@ export const info: Record<string, InfoContent> = {
     ],
     closing: 'Want to try it yourself first?',
     closingActions: [
-      { label: 'Get started', to: '/signup' },
+      { label: 'Get started free', to: '/signup' },
       { label: 'Live demo', to: '/demo' },
     ],
   },
@@ -303,7 +303,7 @@ export const info: Record<string, InfoContent> = {
     closing: 'Not sure how to define the work?',
     closingActions: [
       { label: 'Contact us', to: '/contact' },
-      { label: 'Get started', to: '/signup' },
+      { label: 'Get started free', to: '/signup' },
     ],
   },
   start: {
@@ -484,7 +484,7 @@ export function fromContent(
     cards,
     closing: 'Ready when you are.',
     closingActions: [
-      { label: 'Get started', to: '/signup' },
+      { label: 'Get started free', to: '/signup' },
       { label: 'Contact us', to: '/contact' },
     ],
     note: source.gates?.[0]?.startsWith('EVIDENCE GATE - ')

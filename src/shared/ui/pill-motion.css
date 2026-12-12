@@ -1,0 +1,158 @@
+/* ── Title pills: one gentle, looping attention cue each ─────────────────────────────────
+ * Applied only to the single label that introduces a hero or section, never to chip rows,
+ * filters or status tags. Each cue is small and slow, uses the pill's own colour
+ * (currentColor), and stops entirely under prefers-reduced-motion. Audience pages keep their
+ * own per-audience set in audience.css. */
+@property --pill-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Comet round the edge (PillTrace) — product suite hero "… PILLAR" badge. */
+.suite-pillar-badge {
+  position: relative;
+  border-color: transparent !important;
+}
+.pill-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pill-trace rect {
+  /* rx/ry come from PillTrace's measured height. */
+  x: 0.75px;
+  y: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.pill-trace-track {
+  stroke: color-mix(in srgb, currentColor 24%, transparent);
+  stroke-width: 1.5;
+}
+.pill-trace-tail {
+  stroke: color-mix(in srgb, currentColor 45%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 22 78;
+  animation: pill-trace-tail 3s linear infinite;
+}
+.pill-trace-head {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 93;
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: pill-trace-head 3s linear infinite;
+}
+@keyframes pill-trace-tail {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes pill-trace-head {
+  from {
+    stroke-dashoffset: -15;
+  }
+  to {
+    stroke-dashoffset: -115;
+  }
+}
+
+/* Light sheen sweeping across — Who it's for hub labels, playbook category badge. */
+.wif-hub-eyebrow,
+.suite-pb-badge:not(.is-outline) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.wif-hub-eyebrow::after,
+.suite-pb-badge:not(.is-outline)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, #fff 70%, transparent) 50%,
+    transparent 70%
+  );
+  translate: -120% 0;
+  animation: pill-sheen 3.4s ease-in-out infinite;
+}
+/* On a solid badge the sheen sits above the fill, softer. */
+.suite-pb-badge:not(.is-outline)::after {
+  z-index: 0;
+  opacity: 0.35;
+}
+@keyframes pill-sheen {
+  0% {
+    translate: -120% 0;
+  }
+  60%,
+  100% {
+    translate: 120% 0;
+  }
+}
+
+/* Breathing glow — home page result pillar (solid pill). */
+.lg-result-pillar {
+  animation: pill-glow 3.2s ease-in-out infinite;
+}
+@keyframes pill-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--aud, #0d1a2b) 0%, transparent);
+    translate: 0 0;
+  }
+  50% {
+    box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--aud, #0d1a2b) 55%, transparent);
+    translate: 0 -1px;
+  }
+}
+
+/* Gradient flowing round the border — demo video maturity label. */
+.dv-pill {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--signature-red) 12%, var(--surface, #fff)),
+        color-mix(in srgb, var(--signature-red) 12%, var(--surface, #fff))
+      )
+      padding-box,
+    conic-gradient(
+        from var(--pill-angle),
+        currentColor,
+        color-mix(in srgb, currentColor 15%, transparent),
+        currentColor
+      )
+      border-box;
+  animation: pill-spin 4.5s linear infinite;
+}
+@keyframes pill-spin {
+  to {
+    --pill-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-trace rect,
+  .wif-hub-eyebrow::after,
+  .suite-pb-badge::after,
+  .lg-result-pillar,
+  .dv-pill {
+    animation: none !important;
+  }
+  .wif-hub-eyebrow::after,
+  .suite-pb-badge::after {
+    display: none;
+  }
+}

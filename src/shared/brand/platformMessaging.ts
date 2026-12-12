@@ -12,7 +12,7 @@ export const platformMessaging = {
   visitorPaths: [
     {
       title: 'Explore it yourself',
-      description: 'Try the live engine experience with your own questions.',
+      description: 'Try the live module experience with your own questions.',
       label: 'Explore the live demo',
       href: '/demo',
     },

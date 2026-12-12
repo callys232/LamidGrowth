@@ -42,7 +42,7 @@ export function RhythmToolPreview({ label }: { label: string }) {
               <RhythmBenefits />
               <div className="rhythm-demo-action">
                 <p className="rhythm-demo-caption">
-                  Sample walkthrough with illustrative meeting data and a real engine result.
+                  Sample walkthrough with illustrative meeting data and a real module result.
                 </p>
                 <Link to="/os/engines?engine=S05" className="button button-primary">
                   Get your diagnosis

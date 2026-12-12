@@ -34,9 +34,9 @@ export function IntelligenceCatalogSection() {
     <section className="engine-catalog">
       <div className="engine-container">
         <div className="engine-catalog-head">
-          <h2>Engines Built on Recognised Methods.</h2>
+          <h2>Modules Built on Recognised Methods.</h2>
           <p>
-            Every engine follows an established method — ISO 31000 for risk, NIST CSF for security,
+            Every module follows an established method — ISO 31000 for risk, NIST CSF for security,
             OKRs, Theory of Constraints — and calculates from what you enter. No number is invented.
             Running one is a signed-in workspace action; this is the catalog.
           </p>

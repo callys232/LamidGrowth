@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useSketchDraw } from './useSketchDraw';
+import { useId, useRef } from 'react';
 import './institution-art.css';
 
 /**
@@ -322,15 +323,17 @@ function CivicBuilding({ x = 320, y = 92 }: { x?: number; y?: number }) {
 /** Large hero illustration for institution pages (replaces a stock photo). 4:3. */
 export function InstitutionHeroScene({ title, className }: { title?: string; className?: string }) {
   const id = useId();
+  const svgRef = useRef<SVGSVGElement>(null);
+  useSketchDraw(svgRef);
   return (
     <svg
+      ref={svgRef}
       className={`inst-art inst-hero ${className ?? ''}`}
       viewBox="0 0 640 480"
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
-      aria-labelledby={title ? `${id}-t` : undefined}
+      aria-label={title}
     >
-      {title && <title id={`${id}-t`}>{title}</title>}
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f3efe7" />

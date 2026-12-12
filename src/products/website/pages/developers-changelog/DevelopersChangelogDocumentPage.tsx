@@ -15,7 +15,7 @@ export function DevelopersChangelogDocumentPage({ embedded = false }: DocumentPa
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'Changelog',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />

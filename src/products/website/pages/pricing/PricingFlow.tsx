@@ -89,10 +89,10 @@ const plans = [
     forWho: 'To try LAMID ONE',
     price: '$0',
     note: '500-point welcome reward once verified',
-    includes: ['Strategy and decision engines', '1 person'],
-    cta: 'Get started',
+    includes: ['Strategy and decision modules', '1 person'],
+    cta: 'Get started free',
     to: '/signup',
-    explore: { to: '/product/strategy', label: 'See strategy and decision engines' },
+    explore: { to: '/product/strategy', label: 'See strategy and decision modules' },
   },
   {
     name: 'Personal',
@@ -101,12 +101,12 @@ const plans = [
     note: 'per month, or $250 a year',
     includes: [
       'Everything in Free, plus:',
-      'Operations, risk and governance engines',
+      'Operations, risk and governance modules',
       '600 points a month',
     ],
     cta: 'Get started',
     to: signupFor('personal'),
-    explore: { to: '/product/operations', label: 'See operations, risk and governance engines' },
+    explore: { to: '/product/operations', label: 'See operations, risk and governance modules' },
   },
   {
     name: 'Professional',
@@ -115,29 +115,29 @@ const plans = [
     note: 'per month, or $390 a year',
     includes: [
       'Everything in Personal, plus:',
-      'Growth, change and finance engines',
+      'Growth, change and finance modules',
       '1,500 points a month',
     ],
     cta: 'Get started',
     to: signupFor('professional'),
-    explore: { to: '/product/growth-change', label: 'See growth, change and finance engines' },
+    explore: { to: '/product/growth-change', label: 'See growth, change and finance modules' },
   },
   {
     name: 'Team',
     forWho: 'For teams and small businesses',
     price: '$29',
     note: 'per person a month, for 3 to 10 people',
-    includes: ['Every engine, including people', '1,000 points per person a month'],
+    includes: ['Every module, including people', '1,000 points per person a month'],
     cta: 'Get started',
     to: signupFor('team'),
-    explore: { to: '/product/people', label: 'See the people engines' },
+    explore: { to: '/product/people', label: 'See the people modules' },
   },
   {
     name: 'Enterprise',
     forWho: 'For organisations and institutions',
     price: 'Custom',
     note: 'by agreement',
-    includes: ['Every engine', 'Up to 200 people or more', 'Expert advisers'],
+    includes: ['Every module', 'Up to 200 people or more', 'Expert advisers'],
     cta: 'Talk to our team',
     to: '/contact',
     explore: { to: '/product/advisory', label: 'See expert advisory' },
@@ -215,9 +215,9 @@ export function PricingCards({
         <p>
           {billables ? (
             <>
-              Points cover every engine call — 1 point costs{' '}
-              {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}. Engine access and
-              points are separate: check that your plan or bundle includes the engine you want.
+              Points cover every module call — 1 point costs{' '}
+              {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}. Module access and
+              points are separate: check that your plan or bundle includes the module you want.
             </>
           ) : (
             <SkeletonLine width={320} height={12} />
@@ -235,8 +235,8 @@ export function PricingCards({
           <article className="pricing-card">
             <h3>Pay as you go</h3>
             <p>
-              Top up usage for engines you already have access to. This points purchase is one-time
-              and does not unlock excluded engines.
+              Top up usage for modules you already have access to. This points purchase is one-time
+              and does not unlock excluded modules.
             </p>
             <div className="pricing-card-price">
               {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}
@@ -273,7 +273,7 @@ export function PricingCards({
           <article className="pricing-card is-bundle">
             <h3>Build your own bundle</h3>
             <p>
-              Pick only the engines you need, add points, and pay once. No subscription and no
+              Pick only the modules you need, add points, and pay once. No subscription and no
               automatic renewal.
             </p>
             <a className="button button-primary" href="#bundle">
@@ -354,7 +354,7 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
             <table className="pricing-table">
               <thead>
                 <tr>
-                  <th>Engine</th>
+                  <th>Module</th>
                   <th>Suite</th>
                   <th>Oversight</th>
                   <th>Cost</th>
@@ -373,15 +373,14 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
                     </td>
                   </tr>
                 ))}
-                {filter === 'all' &&
-                  (open || rows.length <= PREVIEW_ROWS) && (
-                    <tr>
-                      <td>{billables.deepReview.name}</td>
-                      <td>—</td>
-                      <td>{billables.deepReview.description}</td>
-                      <td>{billables.deepReview.pointsCost} pts</td>
-                    </tr>
-                  )}
+                {filter === 'all' && (open || rows.length <= PREVIEW_ROWS) && (
+                  <tr>
+                    <td>{billables.deepReview.name}</td>
+                    <td>—</td>
+                    <td>{billables.deepReview.description}</td>
+                    <td>{billables.deepReview.pointsCost} pts</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -398,14 +397,14 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
           )}
           <div className="pricing-compare-actions">
             <Link className="button button-secondary" to="/product">
-              See what each engine does
+              See what each module does
             </Link>
             <Link className="button button-primary" to="/signup">
               {filter === 'free' ? 'Start free' : 'Create an account'}
             </Link>
           </div>
           <PricingAssist
-            lead="Not sure which engine fits your work?"
+            lead="Not sure which module fits your work?"
             links={[
               { to: '/help/product', label: 'Product help' },
               { to: '/support', label: 'Ask support' },
@@ -421,24 +420,24 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
 const steps = [
   {
     title: 'Start free',
-    body: 'Create an account and use the strategy and decision engines. Verify it to get 500 welcome points.',
+    body: 'Create an account and use the strategy and decision modules. Verify it to get 500 welcome points.',
     link: { to: '/help/getting-started', label: 'Getting started guide' },
   },
   {
-    title: 'Run engines with points',
-    body: 'Each engine run uses points. Your plan adds points every month, and you can top up at any time.',
-    link: { to: '/product', label: 'Browse the engines' },
+    title: 'Run modules with points',
+    body: 'Each module run uses points. Your plan adds points every month, and you can top up at any time.',
+    link: { to: '/product', label: 'Browse the modules' },
   },
   {
     title: 'Upgrade or build a bundle',
-    body: 'Move to a plan that opens more engines, or buy only the engines you need as a one-time bundle.',
+    body: 'Move to a plan that opens more modules, or buy only the modules you need as a one-time bundle.',
     link: { to: '#bundle', label: 'Build a bundle' },
   },
 ] as const;
 
 const helpLinks = [
   { to: '/help', label: 'Help centre', note: 'Answers about accounts, points and billing' },
-  { to: '/support', label: 'Contact support', note: 'Ask about a charge, a plan or an engine' },
+  { to: '/support', label: 'Contact support', note: 'Ask about a charge, a plan or a module' },
   { to: '/contact', label: 'Talk to our team', note: 'Team, enterprise and custom pricing' },
   { to: '/demo', label: 'See a demo', note: 'Try LAMID ONE before you sign up' },
 ] as const;

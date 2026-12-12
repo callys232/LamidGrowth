@@ -437,7 +437,8 @@ export const productSuites: Record<string, ProductSuiteConfig> = {
         code: 'P24',
         name: 'Technology ROI & Total Cost',
         standard: 'Total Cost of Ownership (Gartner TCO)',
-        purpose: 'Evaluates the fully-loaded cost of technology systems and software application stacks.',
+        purpose:
+          'Evaluates the fully-loaded cost of technology systems and software application stacks.',
         computes:
           'Calculates 3-year TCO, cost per user, and expected ROI from technology consolidation.',
       },
@@ -831,7 +832,7 @@ export const productSuites: Record<string, ProductSuiteConfig> = {
         purpose:
           'Assign a dedicated platform project manager to run day-to-day operational workflows on your behalf.',
         computes:
-          'Coordinates task completion, monitors engine alerts, and prepares executive summary packages.',
+          'Coordinates task completion, monitors module alerts, and prepares executive summary packages.',
       },
     ],
     advisoryHighlight: {

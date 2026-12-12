@@ -16,23 +16,23 @@ const clampPoints = (value: number | undefined) =>
 const items = [
   {
     id: 'access',
-    title: 'Plan or engine access',
-    gives: 'Permission to use the included engines in your workspace.',
-    check: 'Check the included engines and any recurring billing terms at checkout.',
+    title: 'Plan or module access',
+    gives: 'Permission to use the included modules in your workspace.',
+    check: 'Check the included modules and any recurring billing terms at checkout.',
   },
   {
     id: 'points',
     title: 'Points',
     gives:
-      'A balance used by billable engine runs. Buying points alone does not unlock an excluded engine.',
+      'A balance used by billable module runs. Buying points alone does not unlock an excluded module.',
     check:
-      'The engine shows its points cost before submission. Repeat charged runs use more points.',
+      'The module shows its points cost before submission. Repeat charged runs use more points.',
   },
   {
     id: 'bundle',
-    title: 'One-time engine bundle',
-    gives: 'The listed engine access and included points, after payment is confirmed.',
-    check: 'No automatic renewal. Your points balance is shared by the engines you can access.',
+    title: 'One-time module bundle',
+    gives: 'The listed module access and included points, after payment is confirmed.',
+    check: 'No automatic renewal. Your points balance is shared by the modules you can access.',
   },
   {
     id: 'funding',

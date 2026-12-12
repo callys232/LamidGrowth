@@ -47,7 +47,7 @@ export function DemoToolsPage() {
       setRequestError(
         error instanceof Error
           ? error.message
-          : 'Could not send your demo link right now. Please try again.'
+          : 'Could not send your demo link right now. Please try again.',
       );
       setRequestStatus('error');
     }
@@ -212,7 +212,7 @@ export function DemoToolsPage() {
         <div className="demo-tools-container">
           <div className="demo-section-head">
             <span className="demo-tools-eyebrow">Start here</span>
-            <h2>Choose another engine to try</h2>
+            <h2>Choose another module to try</h2>
             <p>
               Each one is quick, runs for real, and answers a question you probably already have.
             </p>
@@ -220,7 +220,7 @@ export function DemoToolsPage() {
 
           {/* One frame: pick a tool from the tabs and the same panel shows it — no card grid. */}
           <div className="demo-start" ref={pickedRef}>
-            <div className="demo-start-tabs" role="tablist" aria-label="Engines to start with">
+            <div className="demo-start-tabs" role="tablist" aria-label="Modules to start with">
               {START_HERE.map((tool) => (
                 <button
                   key={tool.code}

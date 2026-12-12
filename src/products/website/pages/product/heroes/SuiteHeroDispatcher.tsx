@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ProductSuiteConfig } from '../ProductSuitePage';
 import './heroes.css';
+import { PillTrace } from '../../../../../shared/ui/PillTrace';
 
 interface SuiteHeroProps {
   config: ProductSuiteConfig;
@@ -216,7 +217,10 @@ export function SuiteHeroDispatcher({ config }: SuiteHeroProps) {
       <div className="airy-hero-grid">
         <div className="airy-hero-copy">
           <div className="airy-hero-badges">
-            <span className="suite-pillar-badge">{config.pillar} PILLAR</span>
+            <span className="suite-pillar-badge">
+              {config.pillar} PILLAR
+              <PillTrace />
+            </span>
             <span className="airy-hero-eyebrow">{config.eyebrow}</span>
           </div>
 
@@ -255,7 +259,7 @@ export function SuiteHeroDispatcher({ config }: SuiteHeroProps) {
 
           <div className="prod-actions suite-actions">
             <Link className="prod-btn prod-btn-solid" to="/signup">
-              Get Started
+              Get started free
             </Link>
             <Link className="prod-btn prod-btn-outline" to="/demo">
               Try Live Demo

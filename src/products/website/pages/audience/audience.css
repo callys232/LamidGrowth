@@ -37,7 +37,9 @@
   border: 1px solid color-mix(in srgb, var(--aud-accent) 30%, transparent);
   font-weight: 600;
   text-decoration: none;
-  transition: transform 0.18s ease, background-color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease;
 }
 
 .aud-suite-chip:hover {
@@ -128,31 +130,57 @@
 }
 
 @keyframes aud-photo-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.03); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
 }
 
 @keyframes aud-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes aud-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes aud-wave {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-10deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
 }
 
 @keyframes aud-pulse-node {
-  0%, 100% { opacity: 0.9; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
 }
 
 @keyframes aud-dash {
-  to { stroke-dashoffset: -14; }
+  to {
+    stroke-dashoffset: -14;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -439,4 +467,180 @@
 }
 .aud-hero-scene-float .inst-hero {
   display: block;
+}
+
+/* ── "For {audience}" pill: one looping attention cue per audience ─────────
+ * Each page gets its own motion in its accent colour — always moving gently (never fully
+ * idle) so the eye finds the pill, but small and slow enough not to pull focus from the
+ * headline. Everything stops under prefers-reduced-motion. */
+@property --aud-pill-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.aud-hero .aud-eyebrow {
+  position: relative;
+  isolation: isolate;
+  color: var(--aud-accent);
+}
+
+/* Individuals — soft rings ripple outward, like a signal from one person. */
+[data-audience='individuals'] .aud-hero .aud-eyebrow {
+  animation: aud-pill-ripple 2.8s ease-out infinite;
+}
+@keyframes aud-pill-ripple {
+  0% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--aud-accent) 32%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--aud-accent) 18%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 10px transparent,
+      0 0 0 18px transparent;
+  }
+}
+
+/* Professionals — a light sheen sweeps across the pill. */
+[data-audience='professionals'] .aud-hero .aud-eyebrow {
+  overflow: hidden;
+}
+[data-audience='professionals'] .aud-hero .aud-eyebrow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, #fff 75%, var(--aud-accent)) 50%,
+    transparent 70%
+  );
+  translate: -120% 0;
+  animation: aud-pill-sheen 3.2s ease-in-out infinite;
+}
+@keyframes aud-pill-sheen {
+  0% {
+    translate: -120% 0;
+  }
+  60%,
+  100% {
+    translate: 120% 0;
+  }
+}
+
+/* Creators — a gradient flows around the border. */
+[data-audience='creators'] .aud-hero .aud-eyebrow {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--aud-tint), var(--aud-tint)) padding-box,
+    conic-gradient(
+        from var(--aud-pill-angle),
+        var(--aud-accent),
+        color-mix(in srgb, var(--aud-accent) 20%, transparent),
+        var(--aud-accent)
+      )
+      border-box;
+  animation: aud-pill-spin 4s linear infinite;
+}
+@keyframes aud-pill-spin {
+  to {
+    --aud-pill-angle: 360deg;
+  }
+}
+
+/* Founders — a "live" dot pulses in front of the label. */
+[data-audience='founders'] .aud-hero .aud-eyebrow {
+  padding-left: 26px;
+}
+[data-audience='founders'] .aud-hero .aud-eyebrow::before,
+[data-audience='founders'] .aud-hero .aud-eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--aud-accent);
+}
+[data-audience='founders'] .aud-hero .aud-eyebrow::after {
+  animation: aud-pill-live 1.8s ease-out infinite;
+}
+@keyframes aud-pill-live {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 3;
+  }
+}
+
+/* Teams — stacked outlines step out behind the pill, like people lining up together. */
+[data-audience='teams'] .aud-hero .aud-eyebrow {
+  animation: aud-pill-stack 3s ease-in-out infinite;
+}
+@keyframes aud-pill-stack {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--aud-accent) 30%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--aud-accent) 16%, transparent);
+  }
+  50% {
+    box-shadow:
+      4px 4px 0 0 color-mix(in srgb, var(--aud-accent) 30%, transparent),
+      8px 8px 0 0 color-mix(in srgb, var(--aud-accent) 16%, transparent);
+  }
+}
+
+/* SMEs — a comet travels all the way round the pill at an even speed (shared PillTrace,
+   styled in shared/ui/pill-motion.css): steady progress. */
+[data-audience='smes'] .aud-hero .aud-eyebrow {
+  border-color: transparent;
+}
+
+/* Institutions (id 'social') — a bright segment travels around the border: structure and oversight. */
+[data-audience='social'] .aud-hero .aud-eyebrow {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--aud-tint), var(--aud-tint)) padding-box,
+    conic-gradient(
+        from var(--aud-pill-angle),
+        color-mix(in srgb, var(--aud-accent) 22%, transparent) 0 78%,
+        var(--aud-accent) 88%,
+        color-mix(in srgb, var(--aud-accent) 22%, transparent) 98%
+      )
+      border-box;
+  animation: aud-pill-spin 3.4s linear infinite;
+}
+
+/* Organisations (the /enterprises page) — the tint breathes and the pill floats a touch: calm, institutional. */
+[data-audience='organisations'] .aud-hero .aud-eyebrow {
+  animation: aud-pill-breathe 3.6s ease-in-out infinite;
+}
+@keyframes aud-pill-breathe {
+  0%,
+  100% {
+    translate: 0 0;
+    background-color: var(--aud-tint);
+  }
+  50% {
+    translate: 0 -2px;
+    background-color: color-mix(in srgb, var(--aud-accent) 16%, var(--aud-tint));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aud-hero .aud-eyebrow,
+  .aud-hero .aud-eyebrow::before,
+  .aud-hero .aud-eyebrow::after {
+    animation: none !important;
+  }
+  [data-audience='professionals'] .aud-hero .aud-eyebrow::after {
+    display: none;
+  }
 }

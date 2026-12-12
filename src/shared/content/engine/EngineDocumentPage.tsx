@@ -63,7 +63,7 @@ export function EngineDocumentPage({
           </p>
           <CopyLine text={actions.text} paragraph={actions.sourceParagraph} />
           <Link className="button button-secondary" to="/demo#all-engine-demos">
-            Explore engine demos
+            Explore module demos
           </Link>
         </div>
       </section>

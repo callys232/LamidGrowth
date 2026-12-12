@@ -1,3 +1,4 @@
+import { PillTrace } from '../../../../shared/ui/PillTrace';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { audiences, pillars } from '../../../../shared/brand';
@@ -56,12 +57,15 @@ export function AudiencePage({
     >
       <section className="aud-hero">
         <div className="aud-hero-copy">
-          <p className="aud-eyebrow">For {audience.name}</p>
+          <p className="aud-eyebrow">
+            For {audience.name}
+            {audience.id === 'smes' && <PillTrace />}
+          </p>
           <h1>{content.title}</h1>
           <p className="aud-lede">{lede}</p>
           <div className="aud-actions">
             <Link className="aud-btn aud-btn-solid" to="/signup">
-              Get started
+              Get started free
             </Link>
             <Link className="aud-btn aud-btn-outline" to="/demo">
               Try live demo
@@ -79,7 +83,12 @@ export function AudiencePage({
 
         <div className="aud-hero-visual">
           <div className="aud-hero-photo-wrap">
-            <img src={roleVisual.photo} alt={roleVisual.photoAlt} loading="eager" decoding="async" />
+            <img
+              src={roleVisual.photo}
+              alt={roleVisual.photoAlt}
+              loading="eager"
+              decoding="async"
+            />
           </div>
           {roleVisual.scene ? (
             <figure className="aud-hero-scene-float">

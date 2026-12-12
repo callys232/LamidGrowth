@@ -111,8 +111,8 @@ const suiteDirectory = [
 
 const faqs = [
   {
-    q: 'What is an engine?',
-    a: 'A guided decision engine for one job, such as comparing options or checking skills gaps. You answer structured questions and it scores them, then shows you the auditable computation it used.',
+    q: 'What is a module?',
+    a: 'A guided decision module for one job, such as comparing options or checking skills gaps. You answer structured questions and it scores them, then shows you the auditable computation it used.',
   },
   {
     q: 'Does the platform make decisions for me?',
@@ -179,7 +179,7 @@ export function ProductPage() {
           <h2 id="ps-directory-title">Explore each suite in depth.</h2>
           <p>
             Pick a suite to explore live dashboards, simulators, and playbooks, or{' '}
-            <Link to="/product/engines">browse every engine in the engine library</Link>.
+            <Link to="/product/engines">browse every module in the module library</Link>.
           </p>
         </div>
         <div className="ps-directory-grid">

@@ -16,7 +16,7 @@ export function DevelopersApiDocumentPage({ embedded = false }: DocumentPageProp
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'API',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />

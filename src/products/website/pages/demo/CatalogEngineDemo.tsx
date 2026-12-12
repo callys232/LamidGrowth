@@ -99,7 +99,7 @@ export function CatalogEngineDemo({
       <button
         type="button"
         className={compact ? 'ws-row-demo' : 'button button-secondary'}
-        aria-label={`Demo engine: ${engine.engineName}`}
+        aria-label={`Demo module: ${engine.engineName}`}
         aria-haspopup="dialog"
         onClick={() => {
           setFailed(false);
@@ -107,7 +107,7 @@ export function CatalogEngineDemo({
         }}
       >
         <Play size={compact ? 14 : 16} aria-hidden="true" />
-        {compact ? 'Watch demo' : 'Demo engine'}
+        {compact ? 'Watch demo' : 'Demo module'}
       </button>
       {open && (
         <Modal title={`${engine.engineName} demo`} onClose={() => setOpen(false)} wide>
@@ -115,7 +115,7 @@ export function CatalogEngineDemo({
             <div className="engine-demo-visual">
               {failed ? (
                 <p role="alert">
-                  The walkthrough could not load. You can still review this engine’s scope below.
+                  The walkthrough could not load. You can still review this module’s scope below.
                 </p>
               ) : (
                 <video
@@ -138,7 +138,7 @@ export function CatalogEngineDemo({
               )}
             </div>
             <aside>
-              <h3>What this engine helps you do</h3>
+              <h3>What this module helps you do</h3>
               <ul>
                 <li>
                   <strong>Purpose</strong>
@@ -155,9 +155,9 @@ export function CatalogEngineDemo({
               </ul>
             </aside>
             <footer>
-              <p>Instructional walkthrough of this engine’s declared inputs and outputs.</p>
+              <p>Instructional walkthrough of this module’s declared inputs and outputs.</p>
               <Link className="button button-primary" to="/demo#start-here">
-                Try a live engine
+                Try free
               </Link>
             </footer>
           </div>

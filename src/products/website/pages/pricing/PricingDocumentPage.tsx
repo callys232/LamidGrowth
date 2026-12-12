@@ -65,9 +65,9 @@ function PricingPage() {
           !error && <SkeletonCards count={2} />
         )}
         <PricingAssist
-          lead="Need help picking engines for a bundle?"
+          lead="Need help picking modules for a bundle?"
           links={[
-            { to: '/product', label: 'Browse the engines' },
+            { to: '/product', label: 'Browse the modules' },
             { to: '/contact', label: 'Talk to our team' },
             { to: '/support', label: 'Contact support' },
           ]}
@@ -82,7 +82,7 @@ function PricingPage() {
         <p data-source-paragraph={closingBody.sourceParagraph}>{closingBody.text}</p>
         <div className="pricing-close-actions">
           <Link className="button button-primary" to="/signup">
-            Get Started Free
+            Get started free
           </Link>
           <Link className="button button-secondary" to="/contact">
             Talk to our team

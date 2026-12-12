@@ -28,7 +28,7 @@ export function AboutDocumentPage({ embedded = false }: DocumentPageProps) {
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'About',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />

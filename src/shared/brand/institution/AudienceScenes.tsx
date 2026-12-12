@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useSketchDraw } from './useSketchDraw';
+import { useId, useRef, type ReactNode } from 'react';
 import { LamidSignature } from '../LamidSignature';
 import {
   BRAND,
@@ -37,15 +38,17 @@ function Frame({
   children: ReactNode;
 }) {
   const id = useId();
+  const svgRef = useRef<SVGSVGElement>(null);
+  useSketchDraw(svgRef);
   return (
     <svg
+      ref={svgRef}
       className="inst-art inst-hero aud-scene"
       viewBox="0 0 640 480"
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
-      aria-labelledby={title ? `${id}-t` : undefined}
+      aria-label={title}
     >
-      {title && <title id={`${id}-t`}>{title}</title>}
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f3efe7" />

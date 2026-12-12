@@ -23,7 +23,7 @@ const menus: {
         title: 'Discover LAMID ONE',
         entries: [
           ['Overview', 'Meet your operating system.', '/product'],
-          ['Engine library', 'Every suite, what it does and who it suits.', '/product/engines'],
+          ['Module library', 'Every suite, what it does and who it suits.', '/product/engines'],
           ['Companion', 'Work through the decisions that matter.', '/product/companion'],
           ['Continuous Intelligence', 'Bring relevant context into view.', '/product/intelligence'],
         ],
@@ -464,7 +464,7 @@ export function PublicHeader() {
                 <Cta to="/os">Open workspace</Cta>
               </>
             ) : (
-              <Cta to="/start">Get Started</Cta>
+              <Cta to="/start">Get started free</Cta>
             )}
           </div>
         </div>

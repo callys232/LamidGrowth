@@ -124,13 +124,13 @@ export function DemoVideoLibrary({ primary = false }: { primary?: boolean }) {
           <p className="demo-video-disclosure">
             {selected.id === 'integrations'
               ? 'Illustrative connection flow with sample data. Live connections require provider authorization and administrator setup.'
-              : 'Illustrative data shown in a sample walkthrough. Engine demos use calculations from the implemented engines.'}
+              : 'Illustrative data shown in a sample walkthrough. Module demos use calculations from the implemented modules.'}
           </p>
           <Link
             className="button button-primary"
             to={selected.id === 'integrations' ? '/os/integrations' : '/demo#start-here'}
           >
-            {selected.id === 'integrations' ? 'Connect your services' : 'Try a live engine'}
+            {selected.id === 'integrations' ? 'Connect your services' : 'Try free'}
             <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <Link className="demo-guided-link" to={`/demo/request?tour=${selected.id}`}>

@@ -33,6 +33,7 @@ import './showcase.css';
 import './ui-refresh.css';
 import './theme.css';
 import './micro-interactions.css';
+import './shared/ui/pill-motion.css';
 import './public-refresh.css';
 import './workspace-ui.css';
 import './workspace-legacy.css';

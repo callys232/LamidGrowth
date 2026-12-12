@@ -81,13 +81,13 @@ function HowItWorksClarityEmbedded({ embedded = false }: DocumentPageProps) {
             <span className="clarity-suite-label">INSIDE THE CLARITY SUITE</span>
             <h2 id="clarity-suite-title">Understand the situation. Choose your next move.</h2>
             <p>
-              Clarity brings Strategy and Decisions engines together. Start with a question, supply
+              Clarity brings Strategy and Decisions modules together. Start with a question, supply
               the relevant evidence, and use the results to support your judgment.
             </p>
           </div>
           <div className="clarity-suite-grid">
             <article className="clarity-suite-card" {...cardInteraction('engine')}>
-              <span className="clarity-suite-label">THE ENGINE</span>
+              <span className="clarity-suite-label">THE MODULE</span>
               <h3>From a question to a clearer picture</h3>
               <ol className="clarity-engine-steps">
                 <li>
@@ -95,12 +95,12 @@ function HowItWorksClarityEmbedded({ embedded = false }: DocumentPageProps) {
                   <span>Identify what you want to understand.</span>
                 </li>
                 <li>
-                  <strong>Choose an engine</strong>
-                  <span>Select the engine that fits your question.</span>
+                  <strong>Choose a module</strong>
+                  <span>Select the module that fits your question.</span>
                 </li>
                 <li>
                   <strong>Provide the inputs</strong>
-                  <span>Add the information the engine requires.</span>
+                  <span>Add the information the module requires.</span>
                 </li>
                 <li>
                   <strong>Review the analysis</strong>
@@ -109,9 +109,9 @@ function HowItWorksClarityEmbedded({ embedded = false }: DocumentPageProps) {
               </ol>
             </article>
             <article className="clarity-suite-card" {...cardInteraction('strategy')}>
-              <span className="clarity-suite-label">STRATEGY ENGINES</span>
+              <span className="clarity-suite-label">STRATEGY MODULES</span>
               <h3>Find what matters most</h3>
-              <ToolReadMore label="strategy engines">
+              <ToolReadMore label="strategy modules">
                 <ul>
                   <li>
                     <strong>Purpose &amp; Strategic Direction</strong>
@@ -135,9 +135,9 @@ function HowItWorksClarityEmbedded({ embedded = false }: DocumentPageProps) {
               </ToolReadMore>
             </article>
             <article className="clarity-suite-card" {...cardInteraction('decisions')}>
-              <span className="clarity-suite-label">DECISION ENGINES</span>
+              <span className="clarity-suite-label">DECISION MODULES</span>
               <h3>Compare before you commit</h3>
-              <ToolReadMore label="decision engines">
+              <ToolReadMore label="decision modules">
                 <ul>
                   <li>
                     <strong>Decision Quality</strong>
@@ -163,7 +163,7 @@ function HowItWorksClarityEmbedded({ embedded = false }: DocumentPageProps) {
               <h3 data-source-paragraph={251}>{content.sections[3].title}</h3>
               <p data-source-paragraph={252}>{content.sections[3].paragraphs[1].text}</p>
               <Link className="clarity-suite-link" to="/os/engines">
-                Explore the engines <span aria-hidden="true">↗</span>
+                Explore the modules <span aria-hidden="true">↗</span>
               </Link>
             </article>
           </div>

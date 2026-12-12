@@ -114,8 +114,8 @@ export function DemoProfileLauncher() {
           continue from your personal email link on another device.
         </p>
         <p>
-          Email verification is required to open and resume a saved workspace. The live engine trials
-          above are available immediately without registration.
+          Email verification is required to open and resume a saved workspace. The live module
+          trials above are available immediately without registration.
         </p>
       </header>
 

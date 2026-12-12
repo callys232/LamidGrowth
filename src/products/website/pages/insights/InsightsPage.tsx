@@ -31,7 +31,10 @@ const guidePlaybooks: Card[] = [
         title: 'Ask the Growth Companion',
         text: 'Describe the decision or challenge and ask for a structured next step.',
       },
-      { title: 'Run one engine', text: 'Pick the engine that matches the job and add your own data.' },
+      {
+        title: 'Run one module',
+        text: 'Pick the module that matches the job and add your own data.',
+      },
       { title: 'Approve the step', text: 'Nothing consequential happens until you approve it.' },
     ],
   },
@@ -84,7 +87,7 @@ const enginePlaybooks: Card[] = playbooks.map((p) => ({
   pillar: p.category,
   title: p.title,
   summary: p.description,
-  time: 'Engine playbook',
+  time: 'Module playbook',
   source: 'engines',
   steps: p.tools.map((t) => ({ title: t.name, text: t.purpose })),
 }));
@@ -152,7 +155,7 @@ export function InsightsPage() {
             Browse playbooks
           </a>
           <Link className="ins-btn" to="/signup">
-            Get started
+            Get started free
           </Link>
         </div>
       </section>

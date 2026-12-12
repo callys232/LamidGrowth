@@ -55,7 +55,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { name: 'Decision Method Selector', clip: 'Q35' },
       { name: 'Scenarios & Expected Value', clip: 'Q03' },
     ],
-    cta: { label: 'Get started', to: '/signup' },
+    cta: { label: 'Get started free', to: '/signup' },
   },
   experience: {
     id: 'experience',
@@ -112,7 +112,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { name: 'Dependency Board', clip: 'R06' },
       { name: 'Root Cause Analysis', clip: 'R25' },
     ],
-    cta: { label: 'Get started', to: '/signup' },
+    cta: { label: 'Get started free', to: '/signup' },
   },
   organizations: {
     id: 'organizations',
@@ -125,7 +125,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { title: 'Shared rhythm', line: 'One cadence for planning and review.' },
       { title: 'Governance', line: 'Clear accountability, with a record of decisions.' },
     ],
-    tourTitle: 'Organisation engines in use',
+    tourTitle: 'Organisation modules in use',
     engines: [
       { name: 'Governance Assessment', clip: 'Q99' },
       { name: 'Decision Rights Matrix', clip: 'Q29' },
@@ -149,7 +149,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { name: 'Build', clip: 'A02' },
       { name: 'Deliver', clip: 'R05' },
     ],
-    cta: { label: 'Get started', to: '/signup' },
+    cta: { label: 'Get started free', to: '/signup' },
   },
   clarity: {
     id: 'clarity',
@@ -164,7 +164,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       },
       { title: 'Reveal patterns', line: 'Spot the recurring issues scattered information hides.' },
     ],
-    tourTitle: 'Clarity engines in use',
+    tourTitle: 'Clarity modules in use',
     engines: [
       { name: 'Option Comparison', clip: 'Q21' },
       { name: 'Decision Register', clip: 'Q02' },
@@ -182,7 +182,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { title: 'Organisational', line: 'Plan people, capacity and succession.' },
       { title: 'Even when unsure', line: '“Not sure yet” is a valid place to start.' },
     ],
-    tourTitle: 'Capability engines in use',
+    tourTitle: 'Capability modules in use',
     engines: [
       { name: 'Skills Gap Analysis', clip: 'A02' },
       { name: 'Workforce Plan', clip: 'A03' },
@@ -200,7 +200,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { title: 'Build a rhythm', line: 'Set a practical cadence around important work.' },
       { title: 'Review the result', line: 'Learn from what happened before moving on.' },
     ],
-    tourTitle: 'Consistency engines in use',
+    tourTitle: 'Consistency modules in use',
     engines: [
       { name: 'Workload & Capacity Balance', clip: 'R05' },
       { name: 'Delivery Flow Metrics', clip: 'R02' },
@@ -218,7 +218,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
       { title: 'Organisational', line: 'Better coordination, systems and team capability.' },
       { title: 'Without losing control', line: 'Scale while people stay in charge of decisions.' },
     ],
-    tourTitle: 'Growth engines in use',
+    tourTitle: 'Growth modules in use',
     engines: [
       { name: 'Growth Pathways', clip: 'G03' },
       { name: 'Growth Opportunity Scoring', clip: 'Z01' },
@@ -239,7 +239,7 @@ export const howItWorks: Record<string, HowItWorksContent> = {
         line: 'Where are priorities aligned and where is delivery slipping?',
       },
     ],
-    tourTitle: 'Rhythm engines in use',
+    tourTitle: 'Rhythm modules in use',
     engines: [
       { name: 'Operating Rhythm & Meeting Design', clip: 'S05' },
       { name: 'Drift & Stability Monitor', clip: 'R03' },
@@ -404,7 +404,7 @@ export function HowItWorksPage({ content }: { content: HowItWorksContent }) {
         <h2>Start with the step in front of you.</h2>
         <div className="hx-actions">
           <Link className="hx-btn hx-btn-solid" to="/signup">
-            Get started
+            Get started free
           </Link>
           {next ? (
             <Link className="hx-link" to={next.to}>

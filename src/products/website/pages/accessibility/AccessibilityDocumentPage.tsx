@@ -16,7 +16,7 @@ export function AccessibilityDocumentPage({ embedded = false }: DocumentPageProp
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'Accessibility',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />

@@ -16,7 +16,7 @@ export function HelpGettingStartedDocumentPage({ embedded = false }: DocumentPag
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'Getting started',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />

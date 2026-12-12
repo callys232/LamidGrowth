@@ -9,7 +9,7 @@ export function AboutLeadershipDocumentPage({ embedded = false }: DocumentPagePr
       <InfoPage
         content={fromContent(content, {
           eyebrow: 'Leadership',
-          primary: { label: 'Get started', to: '/signup' },
+          primary: { label: 'Get started free', to: '/signup' },
           secondary: { label: 'Contact us', to: '/contact' },
         })}
       />

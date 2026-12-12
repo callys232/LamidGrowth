@@ -13,12 +13,12 @@ export function EngineDemoPreview({ tool, onTry }: { tool: FeaturedTool; onTry: 
       <button
         type="button"
         className="button button-secondary"
-        aria-label={`Demo engine: ${tool.name}`}
+        aria-label={`Demo module: ${tool.name}`}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
         <Play size={16} aria-hidden="true" />
-        Demo engine
+        Demo module
       </button>
       {open && (
         <Modal title={`${tool.name} demo`} onClose={() => setOpen(false)} wide>
@@ -31,7 +31,7 @@ export function EngineDemoPreview({ tool, onTry }: { tool: FeaturedTool; onTry: 
               )}
             </div>
             <aside>
-              <h3>What this engine helps you do</h3>
+              <h3>What this module helps you do</h3>
               <ul>
                 {tool.benefits.map((benefit) => (
                   <li key={benefit.title}>

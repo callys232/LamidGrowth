@@ -85,7 +85,7 @@ export function EngineLibraryPage() {
         </h2>
         <div className="prod-actions">
           <Link className="prod-btn prod-btn-light" to="/signup">
-            Get Started Free
+            Get started free
           </Link>
           <Link className="prod-btn prod-btn-ghost" to="/demo">
             Get a Demo

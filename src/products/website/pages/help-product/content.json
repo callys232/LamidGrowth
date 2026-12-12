@@ -7,9 +7,9 @@
   "indexing": "index, follow",
   "canonical": "/help/product",
   "seo_title": "Product Guides | LAMID ONE",
-  "meta_description": "Clear answers on how engines, playbooks, and governance work together in your workspace.",
+  "meta_description": "Clear answers on how modules, playbooks, and governance work together in your workspace.",
   "title": "Understand LAMID ONE as you need it.",
-  "description": "Clear answers on how engines, playbooks, and governance work together in your workspace.",
+  "description": "Clear answers on how modules, playbooks, and governance work together in your workspace.",
   "hero": {
     "title": "Understand LAMID ONE as you need it.",
     "paragraphs": [
@@ -18,7 +18,7 @@
         "sourceParagraph": 846
       },
       {
-        "text": "Clear answers on how engines, playbooks, and governance work together in your workspace.",
+        "text": "Clear answers on how modules, playbooks, and governance work together in your workspace.",
         "sourceParagraph": 847
       },
       {
