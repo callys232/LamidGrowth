@@ -75,7 +75,8 @@ export async function getLearningAttention(store, userId) {
 
 export function mountLearning(app, store, { ecosystemAdminEmails = [] } = {}) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  // Decided once per request in app.mjs (verified email, and MFA in production).
+  const isAdmin = (req) => Boolean(req.user?.isEcosystemAdmin);
 
   async function pathFor(id) {
     const path = await db.prepare('SELECT * FROM learning_paths WHERE id = ?').get(id);

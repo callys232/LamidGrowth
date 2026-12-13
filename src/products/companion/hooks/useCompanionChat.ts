@@ -204,7 +204,12 @@ export function useCompanionChat(agents: AgentManifest[]) {
   }
 
   async function sign(runId: string, signerName: string) {
-    await api(`/agent-runs/${runId}/signatures`, { signerName });
+    try {
+      await api(`/agent-runs/${runId}/signatures`, { signerName });
+    } catch (e) {
+      setError((e as Error).message);
+      return;
+    }
     setTurns((prev) =>
       prev.map((turn) =>
         turn.runId === runId ? { ...turn, signedBy: [...(turn.signedBy ?? []), signerName] } : turn,

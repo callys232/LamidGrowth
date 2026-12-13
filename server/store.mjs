@@ -1416,6 +1416,11 @@ export async function openStore(filename, { poolMax } = {}) {
       ALTER TABLE submission_assets ADD COLUMN IF NOT EXISTS uploaded_file_id TEXT REFERENCES uploaded_files(id);
       ALTER TABLE submission_assets ADD COLUMN IF NOT EXISTS content_hash TEXT;
     `);
+    // Expert-team consent: a member added by a lead is 'invited' until they accept, and only
+    // 'active' members get project access. Rows that existed before this column default active.
+    await client.query(`
+      ALTER TABLE expert_team_members ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active';
+    `);
     // F-AI-01 (spec-review audit): model_registry records what's *approved* for a use case, but
     // nothing recorded what actually executed — env-selected providers/fallback determine real
     // execution independently of approval. model_executions is real provenance: which provider/

@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { createFundedTestApp as createApp } from './support/funded-app.mjs';
 
 let app, store, server, base;
@@ -96,8 +97,32 @@ async function approvedMilestone(client, freelancer, freelancerUserId) {
     { decision: 'approve', reason: 'Approved.' },
     client,
   );
+  // Escrow funding goes through the payment provider in production; the review gate only needs
+  // to see that it is held, so the row is written directly rather than mocking a full charge.
+  await store.db
+    .prepare(
+      "INSERT INTO milestone_fundings (id, milestone_id, workspace_id, provider, amount_minor, currency, provider_reference, status, created_at, held_at) VALUES (?, ?, ?, 'paystack', 75000, 'USD', ?, 'held', ?, ?)",
+    )
+    .run(
+      randomUUID(),
+      milestone.data.id,
+      project.data.workspace_id,
+      `TEST-${randomUUID()}`,
+      new Date().toISOString(),
+      new Date().toISOString(),
+    );
   return { milestoneId: milestone.data.id, projectId: project.data.id };
 }
+
+test('an approved milestone with no escrow funding cannot be reviewed (no self-review by a second account)', async () => {
+  const client = await signup('Sybil Client', 'sybil-client@example.test');
+  const freelancer = await signup('Sybil Freelancer', 'sybil-freelancer@example.test');
+  const freelancerState = (await request('/state', undefined, freelancer, 'GET')).data;
+  const { milestoneId } = await approvedMilestone(client, freelancer, freelancerState.user.id);
+  await store.db.prepare('DELETE FROM milestone_fundings WHERE milestone_id = ?').run(milestoneId);
+  const review = await request(`/milestones/${milestoneId}/review`, { rating: 5 }, client);
+  assert.equal(review.status, 400);
+});
 
 test('a review can only be submitted by a real party on an approved milestone, and not twice', async () => {
   const client = await signup('Review Client', 'review-client@example.test');

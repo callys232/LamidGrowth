@@ -137,12 +137,15 @@ test('SEC-03: replaying the exact same webhook event is deduplicated and cannot 
 });
 
 test('SEC-03: a webhook cannot re-decide a case that a human admin already decided', async () => {
-  const adminCookie = await request('/auth/signup', {
+  const adminSignup = await request('/auth/signup', {
     name: 'SEC03 Admin',
     email: 'sec03-admin@example.test',
     password: 'a-long-sec03-admin-password',
     context: 'Founder',
-  }).then((r) => r.cookie);
+  });
+  const adminCookie = adminSignup.cookie;
+  // Admin access needs a verified email (app.mjs), so the admin proves theirs first.
+  await request('/auth/verify', { token: adminSignup.data.verificationToken }, adminCookie, 'POST');
   const cookie = await signup();
   const reference = `sumsub-session-${randomUUID()}`;
   const openCase = await request('/kyc/cases', { provider: 'sumsub', providerReference: reference }, cookie);

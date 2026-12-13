@@ -324,6 +324,15 @@ export async function createApp({
   mountPaystackWebhook(app, store, { paymentProvider });
   mountKycWebhook(app, store, { kycProvider });
   mountConnectorWebhook(app, store);
+  // Health and readiness answer before the rate limiter: the limiter stores its counters in the
+  // database, so behind it a load balancer's probe would fail whenever the database is slow —
+  // or be throttled — and healthy instances would be pulled from service.
+  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  const checkReadiness = createReadinessCheck(store);
+  app.get('/api/ready', async (_req, res) => {
+    const ready = await checkReadiness();
+    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
+  });
   app.use('/api', apiLimiter);
   app.use('/api/auth', (req, res, next) => {
     if (req.method === 'GET') return next();
@@ -352,7 +361,6 @@ export async function createApp({
       path: '/',
     });
   };
-  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.post('/api/client-errors', (req, res) => {
     const input = z
       .object({
@@ -369,11 +377,6 @@ export async function createApp({
       message: input.message,
     });
     res.status(204).end();
-  });
-  const checkReadiness = createReadinessCheck(store);
-  app.get('/api/ready', async (_req, res) => {
-    const ready = await checkReadiness();
-    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
   });
   const accounts = await mountAccounts(app, store, {
     production,
@@ -401,13 +404,26 @@ export async function createApp({
     if (!token) return res.status(401).json({ error: 'Sign in to continue.' });
     const user = await db
       .prepare(
-        'SELECT users.id, users.name, users.email, users.demo, users.disabled_at, sessions.workspace_id AS "sessionWorkspaceId" FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?',
+        'SELECT users.id, users.name, users.email, users.demo, users.disabled_at, users.verified_at, sessions.workspace_id AS "sessionWorkspaceId" FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?',
       )
       .get(digest(token), Date.now());
     if (!user)
       return res.status(401).json({ error: 'Your session has expired. Please sign in again.' });
     if (user.disabled_at)
       return res.status(403).json({ error: 'This account has been disabled by an administrator.' });
+    // Ecosystem admin is decided here, once, for every admin route. A matching email is not
+    // enough on its own: signup hands out a session before the email is proven, so anyone who
+    // registered a configured-but-unclaimed admin address first would otherwise be an admin.
+    // The address must be verified, and in production the account must also have confirmed MFA.
+    user.isEcosystemAdmin = false;
+    if (user.verified_at && ecosystemAdminEmails.includes((user.email || '').toLowerCase())) {
+      user.isEcosystemAdmin =
+        !production ||
+        Boolean(
+          (await db.prepare('SELECT confirmed_at FROM mfa_secrets WHERE user_id = ?').get(user.id))
+            ?.confirmed_at,
+        );
+    }
     req.user = user;
     req.workspace = await db
       .prepare(
@@ -490,7 +506,7 @@ export async function createApp({
     res.json({ ok: true });
   });
   app.get('/api/admin/welcome-rewards', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!req.user.isEcosystemAdmin)
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     res.json(
       await db
@@ -501,7 +517,7 @@ export async function createApp({
     );
   });
   app.post('/api/admin/welcome-rewards/:id', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!req.user.isEcosystemAdmin)
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     const input = z
       .object({ decision: z.enum(['approve', 'deny']), reason: text.max(500) })
@@ -557,7 +573,7 @@ export async function createApp({
   // other route — so an enterprise entitlement always traces back to an explicit ecosystem-admin
   // decision (or, once wired, a real billing/subscription event that would call this same path).
   app.post('/api/admin/workspaces/:id/tier', async (req, res) => {
-    if (!ecosystemAdminEmails.includes((req.user.email || '').toLowerCase()))
+    if (!req.user.isEcosystemAdmin)
       return res
         .status(403)
         .json({ error: 'Only an ecosystem administrator can change a workspace tier.' });
@@ -594,7 +610,7 @@ export async function createApp({
     res.json({ id: workspaceRow.id, tier: input.tier, memberLimit });
   });
   app.get('/api/admin/operations', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!req.user.isEcosystemAdmin)
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     const [mail, scheduler, agents, duplicateRefunds, balanceMismatches, stuckRuns] =
       await Promise.all([
@@ -1098,7 +1114,7 @@ export async function createApp({
       })
       .strict()
       .parse(req.body);
-    if (!ecosystemAdminEmails.includes((req.user.email || '').toLowerCase()))
+    if (!req.user.isEcosystemAdmin)
       return res
         .status(403)
         .json({ error: 'Only an ecosystem administrator can permanently delete accounts.' });

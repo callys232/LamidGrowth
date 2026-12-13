@@ -8,12 +8,18 @@ import { logHandledError } from './errorLog.mjs';
 export function paystackProvider({
   secretKey = process.env.PAYSTACK_SECRET_KEY,
   fetchImpl = fetch,
+  timeoutMs = 15_000,
 } = {}) {
   if (!secretKey) return null;
+  // Every Paystack call gives up after timeoutMs instead of hanging a request (and its database
+  // connection) forever. A timed-out transfer or refund surfaces as a network error, which the
+  // callers already treat as outcome 'unknown' — locked for reconciliation, never retried blind.
+  const paystackFetch = (url, init) =>
+    fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   return {
     name: 'Paystack',
     async createRecipient({ accountName, accountNumber, bankCode }) {
-      const response = await fetchImpl('https://api.paystack.co/transferrecipient', {
+      const response = await paystackFetch('https://api.paystack.co/transferrecipient', {
         method: 'POST',
         headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -38,7 +44,7 @@ export function paystackProvider({
       // to treat as a definite, retry-safe failure.
       let response;
       try {
-        response = await fetchImpl('https://api.paystack.co/transfer', {
+        response = await paystackFetch('https://api.paystack.co/transfer', {
           method: 'POST',
           headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -66,7 +72,7 @@ export function paystackProvider({
       };
     },
     async initializeTransaction({ amountMinor, currency, email, reference }) {
-      const response = await fetchImpl('https://api.paystack.co/transaction/initialize', {
+      const response = await paystackFetch('https://api.paystack.co/transaction/initialize', {
         method: 'POST',
         headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: amountMinor, currency, email, reference }),
@@ -79,7 +85,7 @@ export function paystackProvider({
     /** Charges a saved card authorization (plan renewals). The result is only provisional: the
      * plan is renewed by the signed charge.success webhook, never by this response. */
     async chargeAuthorization({ authorizationCode, email, amountMinor, currency, reference }) {
-      const response = await fetchImpl('https://api.paystack.co/transaction/charge_authorization', {
+      const response = await paystackFetch('https://api.paystack.co/transaction/charge_authorization', {
         method: 'POST',
         headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -98,7 +104,7 @@ export function paystackProvider({
     async refundTransaction({ reference, amountMinor }) {
       let response;
       try {
-        response = await fetchImpl('https://api.paystack.co/refund', {
+        response = await paystackFetch('https://api.paystack.co/refund', {
           method: 'POST',
           headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ transaction: reference, amount: amountMinor }),
@@ -715,7 +721,7 @@ function providerAmountMatches(event, expectedAmountMinor, expectedCurrency) {
 }
 
 export function mountPaystackWebhook(app, store, deps) {
-  const { db, transaction } = store;
+  const { db, transaction, log } = store;
   app.post('/api/webhooks/paystack', async (req, res) => {
     const provider = deps.paymentProvider('paystack');
     if (!provider) return res.status(503).json({ error: 'Paystack is not configured.' });
@@ -787,12 +793,44 @@ export function mountPaystackWebhook(app, store, deps) {
               "UPDATE milestone_fundings SET status = 'released', released_at = ? WHERE milestone_id = ? AND status = 'held'",
             )
             .run(new Date().toISOString(), transfer.milestone_id);
-        } else if (event.event === 'transfer.failed') {
-          await db
+        } else if (event.event === 'transfer.failed' || event.event === 'transfer.reversed') {
+          // The provider has told us, signed, that no money reached the freelancer (a failed
+          // transfer) or that it came back (a reversal). Escrow is still held, so the milestone
+          // goes back to 'approved' and the client can release it again — previously it stayed
+          // locked in 'releasing' forever, with the funds stuck and no way to retry. Only a
+          // transfer that had not already succeeded is undone, so a late or replayed failure
+          // can never reopen a milestone that was paid.
+          const reason =
+            event.event === 'transfer.reversed'
+              ? 'Reversed by the payment provider.'
+              : 'Reported failed by provider webhook.';
+          const undone = await db
             .prepare(
-              "UPDATE payment_transfers SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ?",
+              "UPDATE payment_transfers SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ? AND status IN ('pending', 'processing', 'unknown') RETURNING id",
             )
-            .run('Reported failed by provider webhook.', new Date().toISOString(), transfer.id);
+            .get(reason, new Date().toISOString(), transfer.id);
+          if (undone) {
+            await db
+              .prepare(
+                "UPDATE milestones SET status = 'approved' WHERE id = ? AND status = 'releasing'",
+              )
+              .run(transfer.milestone_id);
+            await log(
+              transfer.workspace_id,
+              'Payment provider',
+              'Milestone payment failed — ready to release again',
+              transfer.id,
+              reason,
+            );
+          } else if (event.event === 'transfer.reversed' && transfer.status === 'succeeded') {
+            // Money came back after the milestone was marked paid. Nothing is reopened
+            // automatically; the transfer is flagged so operations can reconcile it.
+            await db
+              .prepare(
+                "UPDATE payment_transfers SET status = 'reversed', failure_reason = ?, updated_at = ? WHERE id = ?",
+              )
+              .run('Reversed after success. Requires manual reconciliation.', new Date().toISOString(), transfer.id);
+          }
         }
       }
       if (event.event === 'charge.success') {

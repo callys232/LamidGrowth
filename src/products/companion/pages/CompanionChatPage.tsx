@@ -121,7 +121,7 @@ export function CompanionChatPage() {
                           type="button"
                           onClick={() => {
                             const signerName = window.prompt(
-                              'Type your full legal name to sign (in-app attestation, not a qualified e-signature):',
+                              'Type your name exactly as it appears on your account to sign (in-app attestation, not a qualified e-signature):',
                             );
                             if (signerName?.trim()) void chat.sign(turn.runId!, signerName.trim());
                           }}

@@ -79,6 +79,15 @@ async function makeExpert(name, email) {
   assert.equal(profile.status, 200);
   return cookie;
 }
+// An expert an ecosystem admin has vetted. Only vetted experts may see or take handoffs from the
+// open pool, which carries clients' own words on regulated matters.
+async function makeVettedExpert(name, email) {
+  const cookie = await makeExpert(name, email);
+  await store.db
+    .prepare("UPDATE talent_profiles SET vetting_status = 'verified' WHERE user_id = ?")
+    .run(await userId(cookie));
+  return cookie;
+}
 async function userId(cookie) {
   return (await request('/state', undefined, cookie, 'GET')).data.user.id;
 }
@@ -282,6 +291,12 @@ test('F-EX-04: a non-lead pod member assigned to a project can see it and submit
   await request(`/expert-teams/${team.data.id}/members`, { userId: memberUserId, role: 'Analyst' }, lead);
   await request(`/projects/${project.data.id}/team`, { teamId: team.data.id }, client, 'PATCH');
 
+  // Added but not yet accepted: an invited expert gets no access to the client's project.
+  const invitedRead = await request(`/projects/${project.data.id}`, undefined, podMember, 'GET');
+  assert.equal(invitedRead.status, 403, 'an invitation alone grants no project access');
+  const joined = await request(`/expert-teams/${team.data.id}/accept`, {}, podMember);
+  assert.equal(joined.status, 200);
+
   // Before pod fix, a stranger and a pod member were treated identically — both 403.
   const strangerRead = await request(`/projects/${project.data.id}`, undefined, stranger, 'GET');
   assert.equal(strangerRead.status, 403, 'someone outside the pod and not the client is still denied');
@@ -318,7 +333,7 @@ test('F-EX-04: a non-lead pod member assigned to a project can see it and submit
 
 test('AI-human handoff: the Companion agent automatically raises a handoff for a regulated-sounding message', async () => {
   const client = await signup('Auto Handoff Client', 'auto-handoff-client@example.test');
-  const expert = await makeExpert('Auto Handoff Expert', 'auto-handoff-expert@example.test');
+  const expert = await makeVettedExpert('Auto Handoff Expert', 'auto-handoff-expert@example.test');
   // External AI is disabled by default (see ai.mjs); enable it for this workspace before driving
   // a real companion message through context-curator.
   await request('/ai/settings', { enabled: true, dailyLimit: 10, version: 0 }, client, 'PATCH');
@@ -354,7 +369,7 @@ test('AI-human handoff: the Companion agent automatically raises a handoff for a
 
 test('AI-human handoff: an agent-raised handoff can be accepted and completed by an expert', async () => {
   const client = await signup('Handoff Client', 'handoff-client@example.test');
-  const expert = await makeExpert('Handoff Expert', 'handoff-expert@example.test');
+  const expert = await makeVettedExpert('Handoff Expert', 'handoff-expert@example.test');
 
   const created = await request(
     '/handoffs',

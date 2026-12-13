@@ -19,7 +19,8 @@ const fail = (message, status) => {
 
 export function mountConcierge(app, store, { ecosystemAdminEmails }) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  // Decided once per request in app.mjs (verified email, and MFA in production).
+  const isAdmin = (req) => Boolean(req.user?.isEcosystemAdmin);
 
   app.post('/api/concierge/applications', async (req, res) => {
     const input = applicationSchema.parse(req.body);
