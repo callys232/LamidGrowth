@@ -130,3 +130,38 @@ test('AU-02: a child workspace is fully independent — its own owner controls i
   const rename = await request('/workspace', { name: 'Renamed Child' }, parentCookie, 'PATCH');
   assert.equal(rename.status, 200);
 });
+
+test('AU-02: only the owner creates children, and one person cannot own unlimited workspaces', async () => {
+  const ownerCookie = await signup('Institution');
+  const ownerState = (await request('/state', undefined, ownerCookie, 'GET')).data;
+
+  // A concierge holds workspace:manage but must not become owner of part of a client's org.
+  const conciergeCookie = await signup('Institution');
+  const conciergeState = (await request('/state', undefined, conciergeCookie, 'GET')).data;
+  await store.db
+    .prepare('INSERT INTO workspace_members VALUES (?, ?, ?, ?, ?)')
+    .run(ownerState.workspace.id, conciergeState.user.id, 'concierge', 'active', Date.now());
+  await store.db
+    .prepare('UPDATE sessions SET workspace_id = ? WHERE user_id = ?')
+    .run(ownerState.workspace.id, conciergeState.user.id);
+  const byConcierge = await request(
+    '/workspace/children',
+    { name: 'Concierge child', context: 'Institution' },
+    conciergeCookie,
+  );
+  assert.equal(byConcierge.status, 403);
+
+  // Fill the owner up to the default cap of 26 owned workspaces (1 already exists).
+  for (let i = 0; i < 25; i++)
+    await store.db
+      .prepare(
+        "INSERT INTO workspaces (id, user_id, name, context, tier, member_limit) VALUES (gen_random_uuid()::text, ?, ?, 'Institution', 'individual', 1)",
+      )
+      .run(ownerState.user.id, `Filler ${i}`);
+  const overCap = await request(
+    '/workspace/children',
+    { name: 'One too many', context: 'Institution' },
+    ownerCookie,
+  );
+  assert.equal(overCap.status, 409);
+});

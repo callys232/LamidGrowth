@@ -506,9 +506,10 @@ test('governance: a jurisdiction rule forces a scoping case to red, and the revi
   const admin = await signup('Extensions Admin', adminEmail);
   const client = await signup('Governance Client', 'governance-client@example.test');
   const expert = await makeExpert('Governance Expert', 'governance-expert@example.test');
-  // F-SC-02: the review queue is eligibility-gated on verification, declared domain and, for a
-  // jurisdiction-license-required red case, matching declared jurisdiction. Elevate this expert
-  // to match what the case below will require.
+  // F-SC-02, tightened by the 2026-10-05 audit (H6): the review queue is gated on a verified
+  // profile whose domain covers the case and — for a red case under a licence-required
+  // jurisdiction rule — a current, admin-verified licence for that jurisdiction. A declared
+  // jurisdiction is no longer enough, so the expert submits a licence and the admin verifies it.
   await request(
     '/talent/profile',
     { headline: 'Governance Expert — consultant', skills: ['strategy'], domains: ['Legal and compliance'], jurisdiction: 'Germany' },
@@ -517,6 +518,25 @@ test('governance: a jurisdiction rule forces a scoping case to red, and the revi
   await store.db
     .prepare("UPDATE talent_profiles SET vetting_status = 'verified' WHERE user_id = ?")
     .run(await userId(expert));
+  const licence = await request(
+    '/talent/credentials',
+    {
+      type: 'license',
+      title: 'Rechtsanwalt (admitted lawyer)',
+      issuer: 'Rechtsanwaltskammer Berlin',
+      jurisdiction: 'Germany',
+      scope: 'Legal and compliance',
+    },
+    expert,
+  );
+  assert.equal(licence.status, 201);
+  const verifiedLicence = await request(
+    `/admin/talent/credentials/${licence.data[0].id}`, // the route returns the expert's credentials
+    { decision: 'verified' },
+    admin,
+    'PATCH',
+  );
+  assert.equal(verifiedLicence.status, 200);
 
   const rule = await request(
     '/admin/jurisdiction-rules',

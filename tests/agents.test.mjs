@@ -237,6 +237,10 @@ test('a workspace member cannot use the mutating workflow-orchestration agent', 
     201,
   );
   assert.equal(
+    (await request(`/workspace/invitations/${ownerState.workspace.id}/accept`, {}, member.cookie)).status,
+    200,
+  );
+  assert.equal(
     (await request('/workspace/switch', { workspaceId: ownerState.workspace.id }, member.cookie))
       .status,
     200,

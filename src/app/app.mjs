@@ -160,6 +160,11 @@ const proposalSchema = z
   .strict();
 const digest = (token) => createHash('sha256').update(token).digest('hex');
 const jobPostCost = 40;
+// A person's own workspace plus child workspaces they create under it (AU-02).
+const maxOwnedWorkspaces = Math.min(
+  500,
+  Math.max(1, Number.parseInt(process.env.MAX_OWNED_WORKSPACES || '26', 10) || 26),
+);
 const bidCost = 20;
 
 export async function createApp({
@@ -1163,16 +1168,34 @@ export async function createApp({
       )
       .get(req.workspace.id, req.params.id);
     if (!member) return res.status(404).json({ error: 'Workspace member not found.' });
+    let outcome = input.status;
     await transaction(async () => {
       const current = await db
         .prepare('SELECT status FROM workspace_members WHERE workspace_id = ? AND user_id = ?')
         .get(req.workspace.id, member.userId);
+      if (current.status === 'invited') {
+        // An owner cannot turn an invitation into a membership: only the invited person can.
+        if (input.status === 'active')
+          throw Object.assign(
+            new Error('This person has not accepted the invitation yet. Only they can join.'),
+            { status: 409 },
+          );
+        // Disabling a pending invitation withdraws it and frees the seat it was holding.
+        await db
+          .prepare(
+            "DELETE FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'invited'",
+          )
+          .run(req.workspace.id, member.userId);
+        await log(req.workspace.id, req.user.name, 'Invitation withdrawn', member.userId, '');
+        outcome = 'withdrawn';
+        return;
+      }
       if (current.status === input.status) return;
       if (input.status === 'active') {
         const count = (
           await db
             .prepare(
-              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status IN ('active', 'invited')",
             )
             .get(req.workspace.id)
         ).count;
@@ -1191,7 +1214,7 @@ export async function createApp({
           .run(member.userId, req.workspace.id);
       await log(req.workspace.id, req.user.name, 'Membership updated', member.userId, input.status);
     });
-    res.json({ ok: true, status: input.status });
+    res.json({ ok: true, status: outcome });
   });
   app.post('/api/admin/members', async (req, res) => {
     const input = z
@@ -1217,10 +1240,11 @@ export async function createApp({
     const count = (
       await db
         .prepare(
-          "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+          "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status IN ('active', 'invited')",
         )
         .get(req.workspace.id)
     ).count;
+    // Pending invitations hold a seat, so an owner cannot invite more people than the plan allows.
     if (count >= req.workspace.member_limit)
       return res
         .status(409)
@@ -1236,7 +1260,7 @@ export async function createApp({
         const active = (
           await db
             .prepare(
-              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status IN ('active', 'invited')",
             )
             .get(req.workspace.id)
         ).count;
@@ -1253,10 +1277,12 @@ export async function createApp({
           throw Object.assign(new Error('This user is already a workspace member.'), {
             status: 409,
           });
+        // An invitation, not a membership: the person decides whether to join. Until they
+        // accept, 'invited' grants nothing — every access check requires status 'active'.
         await db
           .prepare('INSERT INTO workspace_members VALUES (?, ?, ?, ?, ?)')
-          .run(req.workspace.id, member.id, input.role, 'active', Date.now());
-        await log(req.workspace.id, req.user.name, 'Member added', member.id, input.role);
+          .run(req.workspace.id, member.id, input.role, 'invited', Date.now());
+        await log(req.workspace.id, req.user.name, 'Member invited', member.id, input.role);
       });
     } catch (error) {
       // Postgres's unique_violation SQLSTATE (23505) also covers primary-key violations.
@@ -1264,7 +1290,72 @@ export async function createApp({
         return res.status(409).json({ error: 'This user is already a workspace member.' });
       throw error;
     }
-    res.status(201).json({ ok: true, userId: member.id, role: input.role });
+    res.status(201).json({ ok: true, userId: member.id, role: input.role, status: 'invited' });
+  });
+  // Invitations to join someone else's workspace, decided by the invited person alone.
+  app.get('/api/workspace/invitations', async (req, res) => {
+    res.json(
+      await db
+        .prepare(
+          `SELECT w.id AS "workspaceId", w.name AS "workspaceName", o.name AS "ownerName",
+             wm.role, wm.created_at AS "invitedAt"
+           FROM workspace_members wm
+           JOIN workspaces w ON w.id = wm.workspace_id
+           JOIN users o ON o.id = w.user_id
+           WHERE wm.user_id = ? AND wm.status = 'invited' ORDER BY wm.created_at DESC`,
+        )
+        .all(req.user.id),
+    );
+  });
+  app.post('/api/workspace/invitations/:workspaceId/accept', async (req, res) => {
+    const workspaceId = z.string().uuid().parse(req.params.workspaceId);
+    await transaction(async () => {
+      const workspace = await db
+        .prepare('SELECT id, member_limit FROM workspaces WHERE id = ? FOR UPDATE')
+        .get(workspaceId);
+      const invited =
+        workspace &&
+        (await db
+          .prepare(
+            "SELECT 1 FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'invited'",
+          )
+          .get(workspaceId, req.user.id));
+      if (!invited)
+        throw Object.assign(new Error('You have no pending invitation to that workspace.'), {
+          status: 404,
+        });
+      // Re-checked at join time: the plan may have shrunk since the invitation was sent.
+      const active = (
+        await db
+          .prepare(
+            "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+          )
+          .get(workspaceId)
+      ).count;
+      if (active >= workspace.member_limit)
+        throw Object.assign(
+          new Error('That workspace is full. Ask its owner to free a seat, then accept again.'),
+          { status: 409 },
+        );
+      await db
+        .prepare(
+          "UPDATE workspace_members SET status = 'active' WHERE workspace_id = ? AND user_id = ?",
+        )
+        .run(workspaceId, req.user.id);
+      await log(workspaceId, req.user.name, 'Member joined', req.user.id, 'accepted invitation');
+    });
+    res.json({ ok: true, workspaceId });
+  });
+  app.post('/api/workspace/invitations/:workspaceId/decline', async (req, res) => {
+    const workspaceId = z.string().uuid().parse(req.params.workspaceId);
+    const declined = await db
+      .prepare(
+        "DELETE FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'invited'",
+      )
+      .run(workspaceId, req.user.id);
+    if (declined.changes === 0)
+      return res.status(404).json({ error: 'You have no pending invitation to that workspace.' });
+    res.json({ ok: true });
   });
   const state = async (req) => {
     const workspaces = await db
@@ -1476,8 +1567,27 @@ export async function createApp({
       .object({ name: text.max(100), context: contexts })
       .strict()
       .parse(req.body);
+    // The new workspace is owned by the caller, so only the parent's owner may create one. A
+    // concierge (who also holds workspace:manage) must not end up owning part of a client's org.
+    if (req.workspace.role !== 'owner')
+      return res
+        .status(403)
+        .json({ error: 'Only the workspace owner can create child workspaces.' });
     const childId = randomUUID();
     await transaction(async () => {
+      // Each workspace carries its own daily AI allowance and storage, so an unbounded number of
+      // owned workspaces would let one person drain the shared AI quota or flood the database.
+      await db
+        .prepare('SELECT pg_advisory_xact_lock(hashtext(?))')
+        .get(`owned-workspaces:${req.user.id}`);
+      const owned = (
+        await db.prepare('SELECT COUNT(*) AS n FROM workspaces WHERE user_id = ?').get(req.user.id)
+      ).n;
+      if (owned >= maxOwnedWorkspaces)
+        throw Object.assign(
+          new Error(`You can own at most ${maxOwnedWorkspaces} workspaces.`),
+          { status: 409 },
+        );
       await db
         .prepare(
           `INSERT INTO workspaces (id, user_id, name, context, tier, member_limit, parent_workspace_id, created_at)

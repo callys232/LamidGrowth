@@ -317,6 +317,10 @@ test('enterprise administrators disable workspace membership without disabling a
     ).status,
     201,
   );
+  assert.equal(
+    (await request(`/workspace/invitations/${ownerState.workspace.id}/accept`, {}, member.cookie)).status,
+    200,
+  );
   const workspaces = await request('/workspaces', undefined, member.cookie);
   assert.equal(workspaces.status, 200);
   assert.ok(workspaces.data.some((workspace) => workspace.id === ownerState.workspace.id));

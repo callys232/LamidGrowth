@@ -379,6 +379,12 @@ test('a workspace member is blocked from the Consistency engine (workflow-orches
   );
 
   const ownerState = (await request('/state', undefined, owner, 'GET')).data;
+  const accepted = await request(
+    `/workspace/invitations/${ownerState.workspace.id}/accept`,
+    {},
+    memberAccount,
+  );
+  assert.equal(accepted.status, 200);
   const switched = await request(
     '/workspace/switch',
     { workspaceId: ownerState.workspace.id },

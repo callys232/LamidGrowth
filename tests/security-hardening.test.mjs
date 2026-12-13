@@ -87,6 +87,7 @@ async function orgWith(owner, ...members) {
       owner,
     );
     assert.equal(added.status, 201);
+    assert.equal((await request(`/workspace/invitations/${workspaceId}/accept`, {}, member)).status, 200);
     await request('/workspace/switch', { workspaceId }, member);
   }
   return workspaceId;
@@ -338,4 +339,77 @@ test('expert teams: rosters are private, and an added expert must accept', async
   const joined = await request(`/expert-teams/${team.data.id}/accept`, {}, invitee);
   assert.equal(joined.status, 200);
   assert.equal(joined.data.members.find((m) => m.role === 'Analyst').status, 'active');
+});
+
+test('workspace members: an invitation grants nothing until the person accepts, and they can decline', async () => {
+  const owner = await signup('Invite Owner');
+  const invitee = await signup('Invitee');
+  const decliner = await signup('Decliner');
+  const workspaceId = (await state(owner)).workspace.id;
+  await store.db.prepare('UPDATE workspaces SET member_limit = 3 WHERE id = ?').run(workspaceId);
+  const inviteeId = await userId(invitee);
+
+  const invited = await request('/admin/members', { email: (await state(invitee)).user.email }, owner);
+  assert.equal(invited.status, 201);
+  assert.equal(invited.data.status, 'invited');
+
+  // No access before consent: no switch, and the owner cannot force them in.
+  assert.notEqual((await request('/workspace/switch', { workspaceId }, invitee)).status, 200);
+  assert.equal(
+    (await request(`/admin/members/${inviteeId}`, { status: 'active' }, owner, 'PATCH')).status,
+    409,
+  );
+  // Only the invited person sees the invitation.
+  const pending = await request('/workspace/invitations', undefined, invitee);
+  assert.equal(pending.status, 200);
+  assert.ok(pending.data.some((i) => i.workspaceId === workspaceId));
+  assert.equal(
+    (await request('/workspace/invitations', undefined, decliner)).data.some(
+      (i) => i.workspaceId === workspaceId,
+    ),
+    false,
+  );
+  assert.equal(
+    (await request(`/workspace/invitations/${workspaceId}/accept`, {}, decliner)).status,
+    404,
+  );
+
+  // Pending invitations hold seats: owner + invitee + decliner fills a 3-seat plan.
+  assert.equal(
+    (await request('/admin/members', { email: (await state(decliner)).user.email }, owner)).status,
+    201,
+  );
+  const third = await signup('Over Limit');
+  assert.equal(
+    (await request('/admin/members', { email: (await state(third)).user.email }, owner)).status,
+    409,
+  );
+
+  // Declining removes the invitation and frees the seat.
+  assert.equal(
+    (await request(`/workspace/invitations/${workspaceId}/decline`, {}, decliner)).status,
+    200,
+  );
+  assert.notEqual((await request('/workspace/switch', { workspaceId }, decliner)).status, 200);
+
+  // Accepting grants access.
+  assert.equal(
+    (await request(`/workspace/invitations/${workspaceId}/accept`, {}, invitee)).status,
+    200,
+  );
+  assert.equal((await request('/workspace/switch', { workspaceId }, invitee)).status, 200);
+
+  // The owner can withdraw a pending invitation, freeing its seat.
+  const thirdId = await userId(third);
+  assert.equal(
+    (await request('/admin/members', { email: (await state(third)).user.email }, owner)).status,
+    201,
+  );
+  const withdrawn = await request(`/admin/members/${thirdId}`, { status: 'disabled' }, owner, 'PATCH');
+  assert.equal(withdrawn.status, 200);
+  assert.equal(withdrawn.data.status, 'withdrawn');
+  assert.equal(
+    (await request(`/workspace/invitations/${workspaceId}/accept`, {}, third)).status,
+    404,
+  );
 });

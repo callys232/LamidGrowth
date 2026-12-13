@@ -62,6 +62,17 @@ export function ConciergePage() {
           <p>
             A one-time ecosystem fee applies at assignment, plus the provider's own recurring rate.
           </p>
+          {page.current && (
+            <div className="audit-event">
+              <div>
+                <strong>{page.current.name}</strong>
+                <p>Your current concierge. They can manage this workspace until you remove them.</p>
+              </div>
+              <Button variant="secondary" disabled={page.busy} onClick={() => void page.remove()}>
+                Remove concierge
+              </Button>
+            </div>
+          )}
           {page.providers.length === 0 ? (
             <Empty title="No approved providers yet">Check back once providers are approved.</Empty>
           ) : (

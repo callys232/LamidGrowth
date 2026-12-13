@@ -5995,3 +5995,19 @@ small {
     break-inside: avoid;
   }
 }
+
+/* Invitations to join another workspace, shown under the workspace switcher. */
+.workspace-invitations {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.workspace-invitation {
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.workspace-invitation p {
+  margin: 0 0 8px;
+}

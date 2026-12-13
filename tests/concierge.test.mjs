@@ -190,4 +190,33 @@ test('an owner can only assign an approved provider, and only one active concier
     approvedProvider,
   );
   assert.equal(blockedMemberAction.status, 403);
+
+  // The concierge cannot assign concierges, and nobody can make the owner a concierge.
+  assert.equal(
+    (await request('/workspace/concierge', { userId: secondState.user.id }, approvedProvider)).status,
+    403,
+  );
+  assert.equal(
+    (await request('/workspace/concierge', { userId: ownerState.user.id }, owner)).status,
+    400,
+  );
+  assert.equal((await request('/workspace/concierge', {}, approvedProvider, 'DELETE')).status, 403);
+
+  // The owner sees who holds concierge access and can take it back on any plan.
+  const current = await request('/workspace/concierge', undefined, owner, 'GET');
+  assert.equal(current.data.userId, approvedState.user.id);
+  assert.equal((await request('/workspace/concierge', {}, owner, 'DELETE')).status, 200);
+  const afterRemoval = (await request('/state', undefined, approvedProvider, 'GET')).data;
+  assert.notEqual(afterRemoval.workspace.id, ownerState.workspace.id);
+  assert.notEqual(
+    (await request('/workspace/switch', { workspaceId: ownerState.workspace.id }, approvedProvider))
+      .status,
+    200,
+  );
+  assert.equal((await request('/workspace/concierge', undefined, owner, 'GET')).data, null);
+  // The slot is free again.
+  assert.equal(
+    (await request('/workspace/concierge', { userId: secondState.user.id }, owner)).status,
+    201,
+  );
 });
