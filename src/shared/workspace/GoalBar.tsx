@@ -7,6 +7,8 @@ import './goal-bar.css';
 export type GoalBrief = {
   goal: { id: string; title: string; success: string; targetDate: string; priority: string };
   stage: string;
+  /** The kind of goal, which shapes the guidance and suggested tools. */
+  goalType?: string;
   advanceMode: 'block' | 'ask' | 'allow';
   guidance: string;
   next: { kind: 'tool'; id: string; code: string; title: string; accessible: boolean }[];

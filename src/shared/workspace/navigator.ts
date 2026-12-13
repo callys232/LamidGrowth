@@ -17,9 +17,16 @@ export type NavigatorSuggestion =
   | { kind: 'area'; id: string; title: string; why: string; href: string };
 
 export type NavigatorRoute = {
-  goal: { id: string; title: string; stage: string; matchedBy: 'selected' | 'message' } | null;
-  captureGoal: { title: string } | null;
-  nextMove: { stage: string; guidance: string } | null;
+  goal: {
+    id: string;
+    title: string;
+    stage: string;
+    matchedBy: 'selected' | 'message';
+    /** The kind of goal (career, fundraising, compliance…), which shapes its next steps. */
+    goalType: string;
+  } | null;
+  captureGoal: { title: string; goalType: string | null } | null;
+  nextMove: { stage: string; goalType: string; guidance: string } | null;
   suggestions: NavigatorSuggestion[];
   reply: string;
 };

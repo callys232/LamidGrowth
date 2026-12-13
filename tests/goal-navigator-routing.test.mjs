@@ -14,7 +14,13 @@ import {
   TOOL_PHRASES,
   STAGE_PLAYS,
   STAGE_EVIDENCE,
+  GOAL_TYPES,
+  CONCEPTS,
+  classifyGoal,
+  playFor,
+  stem,
 } from '../src/app/goalNavigator.mjs';
+import { ROUTING_CORPUS } from './fixtures/goal-routing-corpus.mjs';
 import { TOOLS } from '../src/app/toolCatalog/catalog.mjs';
 import { STAGES, TRANSITIONS } from '../src/app/goals.mjs';
 import { aiRulesSchema } from '../src/app/aiRules.mjs';
@@ -221,4 +227,112 @@ test('Companion agents put the active goal, its actions and its results first', 
   const none = focusOnGoal(sources, 'not-mine');
   assert.equal(none.focus, null);
   assert.equal(none.sources, sources);
+});
+
+/* ── How each kind of user states goals (tests/fixtures/goal-routing-corpus.mjs) ─────────── */
+
+const topThree = (text) =>
+  scoreTools(text, { limit: 3 })
+    .filter((r) => r.confidence >= 0.5)
+    .map((r) => r.toolId);
+
+for (const who of [...new Set(ROUTING_CORPUS.map((c) => c.who))])
+  test(`${who} goals reach a tool that answers them`, () => {
+    for (const c of ROUTING_CORPUS.filter((x) => x.who === who)) {
+      const got = topThree(c.text);
+      assert.ok(
+        c.expect.some((t) => got.includes(t)),
+        `"${c.text}" → ${got.join(', ') || 'nothing'}; expected one of ${c.expect.join(', ')}`,
+      );
+    }
+  });
+
+test('a saved goal is recognised as the kind of goal it is', () => {
+  for (const c of ROUTING_CORPUS.filter((x) => x.type)) {
+    const want = [c.type].flat();
+    const got = classifyGoal({ title: c.text });
+    assert.ok(want.includes(got), `"${c.text}" classified ${got}; expected ${want.join(' or ')}`);
+  }
+});
+
+test('requests about the app itself are not sent to a calculator', () => {
+  for (const text of [
+    'can you change my password',
+    'how do I invite my team',
+    'where are my notification settings',
+    'log me out',
+    'hello',
+    'what can you do',
+  ])
+    assert.deepEqual(topThree(text), [], text);
+});
+
+test('word families meet in the middle (promoted/promotion, decide/decisions, digital/digitally)', () => {
+  for (const [a, b] of [
+    ['promoted', 'promotion'],
+    ['decide', 'decisions'],
+    ['digitally', 'digital'],
+    ['automation', 'automate'],
+    ['transformation', 'transform'],
+    ['compliance', 'compliant'],
+    ['hiring', 'hire'],
+  ])
+    assert.equal(stem(a), stem(b), `${a} / ${b}`);
+  // Ambiguous everyday words do not drag requests to the wrong tool.
+  assert.notEqual(top('buy a house in five years'), 'T25');
+  assert.notEqual(top('make sure we comply with the data protection law'), 'T17');
+});
+
+test('every goal type tailors the three early stages with real tools', () => {
+  for (const [type, def] of Object.entries(GOAL_TYPES)) {
+    assert.deepEqual(
+      Object.keys(def.plays).sort(),
+      ['baseline_established', 'captured', 'clarified'],
+      type,
+    );
+    for (const play of Object.values(def.plays)) {
+      assert.ok(play.next.length > 20, `${type} guidance`);
+      for (const id of play.tools) assert.ok(TOOLS[id], `${type}: ${id}`);
+    }
+    for (const c of def.concepts) assert.ok(CONCEPTS[c], `${type}: concept ${c}`);
+  }
+  for (const c of Object.values(CONCEPTS)) for (const id of c.tools) assert.ok(TOOLS[id], id);
+});
+
+test('the next step depends on the kind of goal, and later stages are shared', () => {
+  const promotion = playFor({ title: 'Get promoted to senior manager within a year' }, 'captured');
+  assert.equal(promotion.type, 'career');
+  assert.equal(promotion.tools[0], 'T48');
+  const raise = playFor({ title: 'Raise a seed round by March' }, 'clarified');
+  assert.equal(raise.type, 'fundraising');
+  assert.deepEqual(raise.tools.slice(0, 2), ['T56', 'T57']);
+  const audit = playFor({ title: 'Pass the external audit' }, 'clarified');
+  assert.equal(audit.type, 'compliance');
+  assert.equal(audit.tools[0], 'T34');
+  // An unclear goal keeps the general playbook; every type shares it from path_defined on.
+  assert.deepEqual(
+    playFor({ title: 'Make things better' }, 'captured').tools,
+    STAGE_PLAYS.captured.tools,
+  );
+  assert.deepEqual(playFor({ title: 'Get promoted' }, 'active').tools, STAGE_PLAYS.active.tools);
+});
+
+test('the step a goal type suggests is evidence that moves that goal on', () => {
+  const done = { status: 'completed', summary: {} };
+  for (const [type, def] of Object.entries(GOAL_TYPES))
+    for (const [stage, play] of Object.entries(def.plays))
+      for (const toolId of play.tools) {
+        const move = proposeAdvance(stage, toolId, done, { goalType: type });
+        assert.equal(move?.to, STAGE_EVIDENCE[stage].to, `${type} ${stage} ${toolId}`);
+      }
+  // Without the goal's type, a type-specific tool is not general evidence.
+  assert.equal(proposeAdvance('captured', 'T48', done), null);
+});
+
+test('an edited goal is re-read: its description and success measure inform its type', () => {
+  assert.equal(
+    classifyGoal({ title: 'Next year', description: 'Close a seed round with two investors' }),
+    'fundraising',
+  );
+  assert.equal(classifyGoal({ title: '' }), 'general');
 });

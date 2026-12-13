@@ -33,24 +33,47 @@ const STOPWORDS = new Set(
   what which who whom how why when where can could should would will shall may might must need
   want wants wanted like get got make made let lets please help also just so very really more most
   some any all each every than then there here out up down over under again new one two use using
-  thing things way something`.split(/\s+/),
+  thing things way something next keep keeps sure everyone every business businesses company
+  companies day days week weeks month months year years time`.split(/\s+/),
 );
 
 /** Word families the stemmer cannot see (growth/grow, sales/sell). */
-const FOLD = { growth: 'grow', sale: 'sell', sold: 'sell', hir: 'hire', hiring: 'hire' };
+const FOLD = {
+  growth: 'grow',
+  sale: 'sell',
+  sold: 'sell',
+  hir: 'hire',
+  hiring: 'hire',
+  transformat: 'transform',
+  decis: 'decid',
+  deci: 'decid',
+  digitis: 'digital',
+  digitiz: 'digital',
+  automat: 'automat',
+  complianc: 'compliant',
+  complian: 'compliant',
+  certificat: 'certifi',
+  certify: 'certifi',
+  certifi: 'certifi',
+};
 
 /** Light stemmer: enough to fold plurals and verb forms (risks→risk, hiring→hire, planned→plan). */
 export function stem(word) {
   let w = word;
-  if (w.length > 5 && w.endsWith('ies')) return `${w.slice(0, -3)}y`;
-  if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
-  else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
-  else if (w.length > 4 && w.endsWith('es') && /(ss|sh|ch|x|z)es$/.test(w)) w = w.slice(0, -2);
+  // Plurals first, so "decisions" and "decision" reach the same family below.
+  if (w.length > 5 && w.endsWith('ies')) return FOLD[`${w.slice(0, -3)}y`] ?? `${w.slice(0, -3)}y`;
+  if (w.length > 4 && /(ss|sh|ch|x|z)es$/.test(w)) w = w.slice(0, -2);
   else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
+  // Word families across parts of speech: promotion/promoted, automation/automate,
+  // digitally/digital, adoption/adopt; then verb forms: hiring/hire, planned/plan.
+  if (w.length > 6 && w.endsWith('ion')) w = w.slice(0, -3);
+  else if (w.length > 6 && w.endsWith('ally')) w = w.slice(0, -2);
+  else if (w.length > 5 && w.endsWith('ly') && !w.endsWith('ply')) w = w.slice(0, -2);
+  else if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
   if (w.length > 3 && /([b-df-hj-np-tv-z])\1$/.test(w)) w = w.slice(0, -1); // planning → plann → plan
   if (w.length > 4 && w.endsWith('e')) w = w.slice(0, -1); // hire / hiring → hir
-  if (FOLD[w]) return FOLD[w];
-  return w;
+  return FOLD[w] ?? w;
 }
 
 export function normalise(text) {
@@ -72,7 +95,7 @@ export function tokens(text) {
 
 /** Everyday phrasing per catalog tool. Names and purposes alone miss how people ask ("am I going
  * to run out of money" → 13-week cash). Multi-word entries match as phrases and weigh more. */
-export const TOOL_PHRASES = {
+const CORE_PHRASES = {
   T01: ['purpose', 'mission', 'vision', 'values', 'why we exist', 'what we stand for', 'direction'],
   T02: ['alignment', 'aligned', 'initiatives', 'spend', 'budget allocation', 'strategy alignment'],
   T03: [
@@ -140,7 +163,7 @@ export const TOOL_PHRASES = {
   T14: ['collaboration', 'silos', 'network', 'who works with', 'communication'],
   T15: ['software', 'technology', 'tools cost', 'licence', 'license', 'roi of tech', 'saas'],
   T16: ['innovation', 'ideas', 'pipeline', 'new products', 'funnel'],
-  T17: ['data quality', 'bad data', 'reporting accuracy', 'data'],
+  T17: ['data quality', 'bad data', 'reporting accuracy', 'data errors', 'wrong numbers'],
   T18: ['decision quality', 'good decision', 'right decision', 'should i decide'],
   T19: ['decision log', 'decisions pending', 'stalled decisions', 'decision register'],
   T20: ['raci', 'who decides', 'decision rights', 'accountability', 'sign off', 'approval limits'],
@@ -232,6 +255,232 @@ export const TOOL_PHRASES = {
   T62: ['finance function', 'accounting maturity', 'month end', 'finance team'],
 };
 
+/** How people state goals rather than problems, by who is asking — an individual's career move, a
+ * creator's audience, a founder's raise, an institution's audit. Kept apart from the core
+ * phrases so the vocabulary each kind of user brings is easy to review and extend; checked by
+ * tests/fixtures/goal-routing-corpus.mjs. */
+const GOAL_LANGUAGE = {
+  // Careers (individuals, professionals)
+  T48: [
+    'promoted',
+    'promote',
+    'senior',
+    'new job',
+    'better job',
+    'better paying',
+    'switch careers',
+    'career change',
+    'team lead',
+    'apply for',
+    'role',
+  ],
+  T40: [
+    'learn',
+    'missing skills',
+    'new skills',
+    'digital skills',
+    'skills am i missing',
+    'qualifications',
+  ],
+  T47: ['performance review', 'ask for a raise', 'pay rise', 'salary review', 'useful feedback'],
+  // Decisions
+  T21: [
+    'decide whether',
+    'whether to',
+    'job offer',
+    'or stay',
+    'freelance',
+    'pivot',
+    'compare',
+    'vendors',
+    'which platform',
+    'go with',
+  ],
+  T18: ['hard call', 'big decision', 'tough decision', 'cancel the project'],
+  T22: [
+    'what happens if',
+    'what would happen if',
+    'runs late',
+    'pricing',
+    'raise prices',
+    'day rate',
+    'rate',
+  ],
+  // Money (personal and business)
+  T59: [
+    'save money',
+    'pay off',
+    'debt',
+    'spend less',
+    'monthly spending',
+    'stock',
+    'inventory',
+    'warehouse',
+    'operating costs',
+  ],
+  T57: [
+    'paying us late',
+    'paid late',
+    'late payments',
+    'invoices',
+    'unpredictable',
+    'income',
+    'running out',
+    'run out',
+    'months of runway',
+  ],
+  T56: ['bank loan', 'loan', 'profit margins', 'creditworthy'],
+  T58: ['recurring revenue', 'mrr', 'arr', 'revenue'],
+  T60: [
+    'seed round',
+    'raise a',
+    'raise funding',
+    'fundraising',
+    'funding round',
+    'investors',
+    'investor meetings',
+    'startup worth',
+    'company worth',
+    'sell the business',
+    'exit',
+  ],
+  // Growth (creators, founders, SMEs)
+  T51: [
+    'audience',
+    'followers',
+    'subscribers',
+    'sponsorships',
+    'sponsors',
+    'customers',
+    'repeat customers',
+    'new countries',
+    'new location',
+    'second shop',
+    'paid course',
+    'launch',
+    'users',
+    'product market fit',
+    'win more',
+    'more clients',
+  ],
+  T52: ['grow my', 'income streams', 'monetise', 'monetize'],
+  T53: ['paid course', 'launch plan', 'strategic plan', 'five year plan'],
+  // Work and delivery (teams)
+  T09: [
+    'overwhelmed',
+    'too many things',
+    'burning out',
+    'burnout',
+    'burn out',
+    'too busy',
+    'missing deadlines',
+  ],
+  T12: ['publish consistently', 'routine', 'consistently'],
+  T06: [
+    'ship',
+    'take too long',
+    'lead time',
+    'delivery time',
+    'ship features',
+    'speed up',
+    'slipping',
+  ],
+  T10: ['speed up', 'manual', 'take too long', 'waste'],
+  T11: ['keep coming back', 'same bugs', 'bugs', 'recurring problem', 'cancelling', 'quitting'],
+  T14: ['do not talk', 'dont talk', 'silo', 'work together', 'between teams', 'talk to each other'],
+  T08: ['blocked', 'waiting on another', 'another department'],
+  T20: ['signs off', 'who approves', 'who decides'],
+  T04: [
+    'set goals',
+    'track goals',
+    'goals for the year',
+    'track them',
+    'track progress',
+    'kpis',
+    'clear goals',
+  ],
+  T03: ['focus on first', 'what to focus on', 'focus', 'priorities for'],
+  // People (SMEs, enterprises)
+  T43: ['keep leaving', 'staff leaving', 'people quitting', 'quit'],
+  T45: ['morale', 'unhappy staff', 'motivation'],
+  T41: ['first five engineers', 'engineers', 'workforce plan', 'next three years'],
+  T42: ['executive team', 'succession'],
+  // Change and transformation (enterprises, institutions)
+  T55: [
+    'digitally',
+    'digital transformation',
+    'transform',
+    'automate',
+    'manual reporting',
+    'paperless',
+  ],
+  T54: ['migration', 'erp', 'new system', 'legacy', 'platform migration', 'replace our system'],
+  T49: ['roll out', 'adopt', 'get staff to use', 'every site', 'resistance to change'],
+  T50: ['migration', 'deliver the', 'roll out', 'every site', 'by june'],
+  T63: [
+    'restructure',
+    'product lines',
+    'reorganisation',
+    'reorganization',
+    'merge the',
+    'merge two',
+  ],
+  T62: ['finance teams', 'merge the two finance'],
+  T02: ['business unit', 'align every', 'new strategy'],
+  // Risk, compliance and governance (institutions, regulated businesses)
+  T34: [
+    'compliant',
+    'data protection',
+    'gdpr',
+    'tax',
+    'taxes',
+    'file on time',
+    'iso',
+    'certification',
+    'certified',
+    'law',
+    'regulator',
+    'external audit',
+    '27001',
+  ],
+  T33: [
+    'grant condition',
+    'grant conditions',
+    'reporting deadline',
+    'deadlines we owe',
+    'file on time',
+  ],
+  T32: ['board governance', 'board to approve', 'board approval'],
+  T61: ['external audit', 'procurement'],
+  T38: ['procurement fraud', 'bribery', 'kickbacks'],
+  T37: ['ransomware', 'malware', 'cyber attack', 'hacked'],
+  T36: [
+    'went down',
+    'goes down',
+    'data centre',
+    'data center',
+    'keep services running',
+    'supplier goes bust',
+    'supplier fails',
+    'crisis',
+  ],
+  T39: ['crisis', 'keep running', 'bounce back'],
+  T29: ['risk culture', 'runs late'],
+  T25: ['get the board', 'disagree', 'win support', 'convince'],
+  T01: ['mission and values', 'our direction', 'company mission'],
+  T30: ['impact', 'donors', 'show results', 'show impact'],
+  T46: ['impact of our programmes', 'programme impact'],
+  T15: ['technology investments', 'paying off', 'software vendors'],
+  T05: ['new countries', 'product market fit', 'market fit'],
+};
+
+export const TOOL_PHRASES = Object.fromEntries(
+  Object.entries(CORE_PHRASES).map(([id, phrases]) => [
+    id,
+    [...new Set([...phrases, ...(GOAL_LANGUAGE[id] ?? [])])],
+  ]),
+);
+
 /** Workspace areas a request may belong to instead of a calculator. Paths are internal: the UI
  * navigates there; the person is never asked to know them. */
 export const DESTINATIONS = [
@@ -317,6 +566,475 @@ const SPECIALIST_TITLES = {
   'goal-advisor': 'Get goal advice',
 };
 
+/** Concepts: families of everyday words that all point at the same kind of need, so a phrasing
+ * nobody wrote down still lands ("more views on my videos", "fans", "listeners" → audience
+ * growth). A message that uses any word of a family gives that family's tools a boost; the first
+ * tool listed is the closest fit and gets the most. Words are stemmed like the message. */
+export const CONCEPTS = {
+  career: {
+    words: [
+      'career',
+      'promoted',
+      'promotion',
+      'become',
+      'manager',
+      'job',
+      'role',
+      'position',
+      'interview',
+      'cv',
+      'resume',
+      'employer',
+      'salary',
+      'ask for a raise',
+      'pay rise',
+      'my performance review',
+    ],
+    tools: ['T48', 'T40'],
+  },
+  skills: {
+    words: [
+      'skill',
+      'learn',
+      'certified',
+      'certificate',
+      'qualification',
+      'course',
+      'upskill',
+      'study',
+      'expertise',
+    ],
+    tools: ['T40', 'T48'],
+  },
+  decision: {
+    words: [
+      'decide',
+      'decision',
+      'choose',
+      'choice',
+      'between',
+      'whether',
+      'accept',
+      'offer',
+      'option',
+      'pick',
+      'versus',
+      'dilemma',
+      'compare',
+      'independent',
+      'freelance',
+      'in house',
+      'agency',
+    ],
+    tools: ['T21', 'T18', 'T22'],
+  },
+  audience: {
+    words: [
+      'audience',
+      'views',
+      'viewers',
+      'fans',
+      'followers',
+      'subscribers',
+      'listeners',
+      'readers',
+      'community',
+      'reach',
+      'visibility',
+      'brand',
+    ],
+    tools: ['T51', 'T52'],
+  },
+  sell: {
+    words: [
+      'sell',
+      'merch',
+      'monetise',
+      'monetize',
+      'sponsor',
+      'customers',
+      'clients',
+      'paying',
+      'sales',
+      'deals',
+      'win',
+      'bigger',
+      'leads',
+    ],
+    tools: ['T51', 'T52'],
+  },
+  fundraise: {
+    words: [
+      'investor',
+      'investors',
+      'seed',
+      'series a',
+      'series b',
+      'fundraise',
+      'fundraising',
+      'funding',
+      'valuation',
+      'valued at',
+      'worth',
+      'equity',
+      'raise money',
+      'raise funds',
+      'raise capital',
+      'raise a',
+      'loan',
+      'exit',
+      'sell the business',
+      'sell my business',
+      'sell the company',
+    ],
+    tools: ['T60', 'T57', 'T56'],
+  },
+  cash: {
+    words: [
+      'cash',
+      'runway',
+      'owe',
+      'overdue',
+      'invoice',
+      'late',
+      'receivable',
+      'payment',
+      'liquidity',
+      'bills',
+    ],
+    tools: ['T57', 'T56'],
+  },
+  spend: {
+    words: [
+      'spend',
+      'spending',
+      'expense',
+      'cost',
+      'save',
+      'saving',
+      'savings',
+      'budget',
+      'debt',
+      'afford',
+      'cheaper',
+      'prices',
+    ],
+    tools: ['T59', 'T57'],
+  },
+  overload: {
+    words: [
+      'overwhelmed',
+      'overloaded',
+      'burnt',
+      'burnout',
+      'exhausted',
+      'busy',
+      'procrastinating',
+      'procrastinate',
+      'juggling',
+      'capacity',
+      'stretched',
+      'bandwidth',
+    ],
+    tools: ['T09', 'T03', 'T13'],
+  },
+  speed: {
+    words: [
+      'velocity',
+      'throughput',
+      'slow',
+      'faster',
+      'speed',
+      'ship',
+      'delays',
+      'delayed',
+      'late',
+    ],
+    tools: ['T06', 'T10'],
+  },
+  ownership: {
+    words: [
+      'owns',
+      'owner',
+      'ownership',
+      'accountable',
+      'accountability',
+      'responsible',
+      'unclear',
+      'approve',
+      'approval',
+    ],
+    tools: ['T20'],
+  },
+  systems: {
+    words: [
+      'cloud',
+      'servers',
+      'migrate',
+      'migration',
+      'system',
+      'systems',
+      'platform',
+      'erp',
+      'crm',
+      'legacy',
+      'software',
+      'infrastructure',
+    ],
+    tools: ['T54', 'T55', 'T50'],
+  },
+  digital: {
+    words: ['ai', 'digital', 'automate', 'automation', 'paperless', 'technology', 'tech', 'online'],
+    tools: ['T55', 'T49'],
+  },
+  development: {
+    words: ['training', 'development', 'coaching', 'mentoring', 'programme', 'program'],
+    tools: ['T46', 'T40'],
+  },
+  impact: {
+    words: ['funders', 'donors', 'grant', 'outcomes', 'impact', 'beneficiaries', 'results'],
+    tools: ['T30', 'T04'],
+  },
+  theft: {
+    words: [
+      'fraud',
+      'theft',
+      'stolen',
+      'stealing',
+      'missing',
+      'embezzle',
+      'bribery',
+      'corruption',
+      'leakage',
+    ],
+    tools: ['T38', 'T61'],
+  },
+  disaster: {
+    words: [
+      'flood',
+      'fire',
+      'pandemic',
+      'outage',
+      'disaster',
+      'crisis',
+      'earthquake',
+      'strike',
+      'disruption',
+      'continue operating',
+      'keep operating',
+      'keep running',
+      'goes down',
+      'went down',
+    ],
+    tools: ['T36', 'T39'],
+  },
+  governingBody: {
+    words: ['trustees', 'board', 'governors', 'council', 'committee', 'shareholders'],
+    tools: ['T32', 'T25'],
+  },
+  agreement: {
+    words: [
+      'agree',
+      'agreement',
+      'disagree',
+      'convince',
+      'persuade',
+      'buy in',
+      'win support',
+      'consensus',
+      'approve',
+      'sign off',
+      'backing',
+    ],
+    tools: ['T25', 'T24'],
+  },
+  people: {
+    words: ['staff', 'employees', 'workers', 'volunteers', 'workforce'],
+    tools: ['T43', 'T45'],
+  },
+  morale: {
+    words: ['morale', 'engagement', 'motivation', 'unhappy', 'happy', 'satisfaction', 'feel'],
+    tools: ['T45', 'T31'],
+  },
+  regulation: {
+    words: [
+      'regulation',
+      'regulations',
+      'regulatory',
+      'compliant',
+      'compliance',
+      'law',
+      'legal',
+      'licence',
+      'license',
+      'vat',
+      'tax',
+      'gdpr',
+      'safeguarding',
+      'register',
+      'inspection',
+      'audit',
+      'iso',
+      'certification',
+      'accreditation',
+    ],
+    tools: ['T34', 'T33'],
+  },
+  security: {
+    words: ['cyber', 'hack', 'hacked', 'ransomware', 'phishing', 'breach', 'malware', 'attack'],
+    tools: ['T37'],
+  },
+  workload: {
+    words: ['projects', 'priorities', 'once', 'too many', 'focus'],
+    tools: ['T09', 'T03'],
+  },
+  problems: {
+    words: [
+      'cancel',
+      'cancelling',
+      'complaints',
+      'complain',
+      'churn',
+      'refunds',
+      'returns',
+      'bugs',
+      'failing',
+      'broken',
+      'errors',
+      'defects',
+      'mistakes',
+      'keeps happening',
+      'coming back',
+    ],
+    tools: ['T11', 'T43'],
+  },
+  retention: {
+    words: [
+      'resigning',
+      'resign',
+      'resignations',
+      'quitting',
+      'quit',
+      'leaving',
+      'dropping out',
+      'turnover',
+      'attrition',
+      'retain',
+      'retention',
+    ],
+    tools: ['T43', 'T42', 'T11'],
+  },
+  personalFinance: {
+    words: [
+      'my finances',
+      'our finances',
+      'personal finances',
+      'house',
+      'mortgage',
+      'pension',
+      'retire',
+      'retirement',
+      'savings',
+      'emergency fund',
+      'salary',
+      'household',
+    ],
+    tools: ['T59', 'T57'],
+  },
+  expansion: {
+    words: [
+      'franchise',
+      'branch',
+      'branches',
+      'location',
+      'expand',
+      'expansion',
+      'new market',
+      'abroad',
+      'export',
+      'diversify',
+      'scale',
+      'product market fit',
+      'market fit',
+    ],
+    tools: ['T51', 'T53', 'T52'],
+  },
+  filings: {
+    words: [
+      'accounts',
+      'annual',
+      'filing',
+      'file',
+      'returns',
+      'deadline',
+      'deadlines',
+      'reporting',
+      'submit',
+    ],
+    tools: ['T33', 'T34'],
+  },
+  merger: {
+    words: ['merge', 'merger', 'combine', 'integrate', 'acquisition', 'acquire'],
+    tools: ['T63', 'T49', 'T22'],
+  },
+  sustainability: {
+    words: [
+      'carbon',
+      'emissions',
+      'net zero',
+      'sustainability',
+      'sustainable',
+      'esg',
+      'climate',
+      'waste',
+    ],
+    tools: ['T04', 'T58', 'T53'],
+  },
+  workPattern: {
+    words: ['four day', 'remote', 'hybrid', 'flexible working', 'shift'],
+    tools: ['T22', 'T49', 'T13'],
+  },
+  strategy: {
+    words: [
+      'strategy',
+      'strategic',
+      'direction',
+      'vision',
+      'mission',
+      'purpose',
+      'priorities',
+      'long term',
+    ],
+    tools: ['T01', 'T04', 'T03'],
+  },
+  hobby: {
+    words: ['hobby', 'side hustle', 'side project', 'passion'],
+    tools: ['T52', 'T51', 'T53'],
+  },
+  adoption: {
+    words: [
+      'adopt',
+      'adoption',
+      'rollout',
+      'roll out',
+      'resistance',
+      'resist',
+      'change programme',
+      'change management',
+      'onboard',
+      'uptake',
+    ],
+    tools: ['T49', 'T50'],
+  },
+};
+
+const CONCEPT_INDEX = Object.entries(CONCEPTS).map(([id, c]) => ({
+  id,
+  words: new Set(c.words.filter((w) => !w.includes(' ')).map(stem)),
+  phrases: c.words.filter((w) => w.includes(' ')).map(normalise),
+  tools: c.tools,
+}));
+
 /* ── Index ───────────────────────────────────────────────────────────────── */
 
 const TOOL_INDEX = Object.entries(TOOLS).map(([toolId, tool]) => {
@@ -332,9 +1050,30 @@ const TOOL_INDEX = Object.entries(TOOLS).map(([toolId, tool]) => {
 });
 
 /** Ranks catalog tools for a request. Scores are relative; `confidence` is 0–1 against the best. */
+/** Requests about using the app itself — passwords, signing in, settings, invites — are answered
+ * by the app, never by a calculator ("change my password" is not change management). */
+const APP_TALK =
+  /\b(my password|reset password|change password|log ?in|log ?out|sign ?in|sign ?out|settings|my account|my profile|invite|notifications?)\b/i;
+
 export function scoreTools(message, { limit = 5 } = {}) {
+  if (APP_TALK.test(String(message ?? ''))) return [];
   const text = ` ${normalise(message)} `;
   const words = tokens(message);
+  // Each concept the message touches boosts its tools once, however many of its words appear:
+  // closest fit +3, the next +2, the rest +1.
+  const conceptBoost = new Map();
+  const wordSet = new Set(words);
+  for (const c of CONCEPT_INDEX) {
+    const hit =
+      [...c.words].find((w) => wordSet.has(w)) ?? c.phrases.find((p) => text.includes(` ${p} `));
+    if (!hit) continue;
+    c.tools.forEach((toolId, i) => {
+      const b = conceptBoost.get(toolId) ?? { score: 0, words: new Set() };
+      b.score += Math.max(1, 3 - i);
+      b.words.add(hit);
+      conceptBoost.set(toolId, b);
+    });
+  }
   const out = [];
   for (const entry of TOOL_INDEX) {
     let score = 0;
@@ -353,6 +1092,11 @@ export function scoreTools(message, { limit = 5 } = {}) {
         matched.add(w);
       } else if (entry.purpose.has(w)) score += 0.75;
       if (w === entry.area) score += 1;
+    }
+    const boost = conceptBoost.get(entry.toolId);
+    if (boost) {
+      score += boost.score;
+      for (const w of boost.words) matched.add(w);
     }
     if (score >= 2) out.push({ toolId: entry.toolId, score, matched: [...matched] });
   }
@@ -507,6 +1251,304 @@ export const STAGE_PLAYS = {
   abandoned: { next: 'Note what was learned so the next goal starts stronger.', tools: ['T30'] },
 };
 
+/* ── Goal types ──────────────────────────────────────────────────────────── */
+
+/** What kind of goal this is decides its first moves: a promotion starts with role readiness, a
+ * seed round with the investors, an audit with the rules that apply. Each type tailors the three
+ * early stages; from path_defined on every goal follows the shared STAGE_PLAYS. A type's tools are
+ * also evidence for leaving that stage, so the step it suggests is the step that moves the goal. */
+export const GOAL_TYPES = {
+  career: {
+    label: 'career move',
+    concepts: ['career', 'skills'],
+    areas: [],
+    plays: {
+      captured: {
+        next: 'See how ready you are for the role you want, and what stands between you and it.',
+        tools: ['T48', 'T26'],
+      },
+      clarified: {
+        next: 'Measure the gap: the skills and experience the role needs that you do not have yet.',
+        tools: ['T40', 'T47'],
+      },
+      baseline_established: {
+        next: 'Lay out the path: compare the routes to the role and when to make each move.',
+        tools: ['T21', 'T23'],
+      },
+    },
+  },
+  decision: {
+    label: 'decision',
+    concepts: ['decision'],
+    areas: ['Decisions'],
+    plays: {
+      captured: {
+        next: 'Decide how to decide: what kind of decision this is, and who needs a say.',
+        tools: ['T27', 'T25'],
+      },
+      clarified: {
+        next: 'Check the decision itself: the options, the information you have, and what waiting costs.',
+        tools: ['T18', 'T23'],
+      },
+      baseline_established: {
+        next: 'Compare the options side by side and test them against what might happen.',
+        tools: ['T21', 'T22'],
+      },
+    },
+  },
+  fundraising: {
+    label: 'fundraising goal',
+    concepts: ['fundraise'],
+    areas: [],
+    plays: {
+      captured: {
+        next: 'Map who decides: the investors or lenders, what they look for, and who can introduce you.',
+        tools: ['T25', 'T05'],
+      },
+      clarified: {
+        next: 'Get your numbers ready: your financial health and how long your cash lasts.',
+        tools: ['T56', 'T57'],
+      },
+      baseline_established: {
+        next: 'Work out what the business is worth and test the plan the money pays for.',
+        tools: ['T60', 'T53', 'T22'],
+      },
+    },
+  },
+  growth: {
+    label: 'growth goal',
+    concepts: ['audience', 'sell', 'expansion', 'hobby'],
+    areas: ['Growth'],
+    plays: {
+      captured: {
+        next: 'Look at the market around this goal: who you reach, who you compete with, and what is changing.',
+        tools: ['T05', 'T26'],
+      },
+      clarified: {
+        next: 'Measure where growth comes from today, so you know which numbers to move.',
+        tools: ['T58', 'T04'],
+      },
+      baseline_established: {
+        next: 'Score the growth opportunities and check the plan can be delivered.',
+        tools: ['T51', 'T52', 'T53'],
+      },
+    },
+  },
+  finance: {
+    label: 'money goal',
+    concepts: ['cash', 'spend', 'personalFinance'],
+    areas: ['Finance'],
+    plays: {
+      captured: {
+        next: 'Pin down what is driving the money problem before deciding how to fix it.',
+        tools: ['T11', 'T26'],
+      },
+      clarified: {
+        next: 'Measure the starting point: money coming in and going out, and where it goes.',
+        tools: ['T57', 'T59', 'T56'],
+      },
+      baseline_established: {
+        next: 'Plan the fix: weigh the options and the risks before committing.',
+        tools: ['T22', 'T29', 'T53'],
+      },
+    },
+  },
+  operations: {
+    label: 'delivery goal',
+    concepts: ['overload', 'speed', 'ownership', 'workload', 'problems'],
+    areas: ['Operations'],
+    plays: {
+      captured: {
+        next: 'Find out what is really causing it before fixing anything.',
+        tools: ['T11', 'T26'],
+      },
+      clarified: {
+        next: 'Measure how work flows today: speed, load, and where it waits.',
+        tools: ['T06', 'T09', 'T13'],
+      },
+      baseline_established: {
+        next: 'Decide what to fix first, and what it costs to wait.',
+        tools: ['T03', 'T10', 'T23'],
+      },
+    },
+  },
+  people: {
+    label: 'people goal',
+    concepts: ['people', 'morale', 'retention', 'development'],
+    areas: ['People'],
+    plays: {
+      captured: {
+        next: 'Understand what is behind it: who is affected, and what helps or hurts.',
+        tools: ['T25', 'T26'],
+      },
+      clarified: {
+        next: 'Measure the people picture: engagement, turnover and skills.',
+        tools: ['T45', 'T43', 'T40'],
+      },
+      baseline_established: {
+        next: 'Plan the response: who you need, who could step up, and in what order.',
+        tools: ['T41', 'T42', 'T03'],
+      },
+    },
+  },
+  compliance: {
+    label: 'compliance goal',
+    concepts: ['regulation', 'filings', 'governingBody'],
+    areas: ['Governance'],
+    plays: {
+      captured: {
+        next: 'Work out exactly which rules apply, and who is accountable for each.',
+        tools: ['T05', 'T20'],
+      },
+      clarified: {
+        next: 'Assess where you stand against those rules today.',
+        tools: ['T34', 'T32', 'T61'],
+      },
+      baseline_established: {
+        next: 'Plan how to close the gaps: what you owe, by when, and the risk of missing it.',
+        tools: ['T33', 'T29', 'T23'],
+      },
+    },
+  },
+  risk: {
+    label: 'risk goal',
+    concepts: ['security', 'disaster', 'theft'],
+    areas: ['Risk'],
+    plays: {
+      captured: {
+        next: 'Name the threats, and who would be hurt if they happened.',
+        tools: ['T29', 'T25'],
+      },
+      clarified: { next: 'Measure how exposed you are today.', tools: ['T37', 'T36', 'T39'] },
+      baseline_established: {
+        next: 'Plan the defences: which risks to reduce first, and what that costs.',
+        tools: ['T22', 'T03', 'T23'],
+      },
+    },
+  },
+  transformation: {
+    label: 'change programme',
+    concepts: ['systems', 'digital', 'adoption', 'merger', 'workPattern'],
+    areas: ['Change'],
+    plays: {
+      captured: {
+        next: 'Gauge whether people are ready for the change, and who needs to back it.',
+        tools: ['T49', 'T25'],
+      },
+      clarified: {
+        next: 'Measure where you are starting from: how digital and modern the work is today.',
+        tools: ['T55', 'T06'],
+      },
+      baseline_established: {
+        next: 'Lay out the roadmap and the programme that will deliver it.',
+        tools: ['T54', 'T53', 'T50'],
+      },
+    },
+  },
+  strategy: {
+    label: 'strategic goal',
+    concepts: ['agreement', 'sustainability', 'strategy'],
+    areas: ['Strategy'],
+    plays: {
+      captured: {
+        next: 'Clarify the direction: the purpose, what is changing outside, and who has a say.',
+        tools: ['T01', 'T05', 'T25'],
+      },
+      clarified: {
+        next: 'Measure where you stand against your goals and how well work lines up behind them.',
+        tools: ['T04', 'T02'],
+      },
+      baseline_established: {
+        next: 'Rank the priorities and check the plan can be delivered.',
+        tools: ['T03', 'T53', 'T24'],
+      },
+    },
+  },
+};
+
+/** The goal type each tool most often serves — the best routed tool is the strongest single hint
+ * of what kind of goal this is. */
+const TOOL_TYPE = {
+  career: ['T40', 'T48'],
+  decision: ['T18', 'T19', 'T21', 'T22', 'T23', 'T27', 'T35'],
+  growth: ['T16', 'T51', 'T52', 'T53', 'T58'],
+  fundraising: ['T60'],
+  finance: ['T56', 'T57', 'T59', 'T62'],
+  operations: ['T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T17', 'T20'],
+  people: ['T31', 'T41', 'T42', 'T43', 'T44', 'T45', 'T46', 'T47'],
+  compliance: ['T32', 'T33', 'T34', 'T61'],
+  risk: ['T28', 'T29', 'T36', 'T37', 'T38', 'T39'],
+  transformation: ['T15', 'T49', 'T50', 'T54', 'T55'],
+  strategy: ['T01', 'T02', 'T03', 'T04', 'T05', 'T24', 'T25', 'T26', 'T30', 'T63'],
+};
+const TYPE_OF_TOOL = Object.fromEntries(
+  Object.entries(TOOL_TYPE).flatMap(([type, ids]) => ids.map((id) => [id, type])),
+);
+/** Families that name what the person is doing (merging, deciding, raising money, rolling
+ * something out) outweigh families that only name the subject it is done to. */
+const ACTION_CONCEPTS = new Set(['merger', 'decision', 'fundraise', 'adoption']);
+
+/** The concepts a text touches (see CONCEPTS), each marked 'phrase' when a multi-word phrase of
+ * that family matched — a phrase ("ask for a raise") is more specific than a single word. */
+function conceptsIn(text) {
+  const padded = ` ${normalise(text)} `;
+  const words = new Set(tokens(text));
+  const hits = new Map();
+  for (const c of CONCEPT_INDEX) {
+    if (c.phrases.some((p) => padded.includes(` ${p} `))) hits.set(c.id, 'phrase');
+    else if ([...c.words].some((w) => words.has(w))) hits.set(c.id, 'word');
+  }
+  return hits;
+}
+
+const DECIDING =
+  /^(should|which|decide|choose|compare|pick|whether)\b|\b(decide|choose) (whether|between)|\bshould (i|we)\b/i;
+
+/** The kind of goal a goal is, from its own words — title first, then description and success
+ * measure. Never stored: re-reading the goal means an edited goal is re-typed. 'general' when
+ * nothing points clearly anywhere. */
+export function classifyGoal(goal) {
+  const title = goal?.title ?? '';
+  const rest = `${goal?.description ?? ''} ${goal?.success ?? ''}`;
+  const score = Object.fromEntries(Object.keys(GOAL_TYPES).map((t) => [t, 0]));
+  const add = (text, weight) => {
+    const hit = conceptsIn(text);
+    for (const [type, def] of Object.entries(GOAL_TYPES))
+      for (const c of def.concepts)
+        if (hit.has(c))
+          score[type] += (ACTION_CONCEPTS.has(c) ? 5 : hit.get(c) === 'phrase' ? 4 : 3) * weight;
+    scoreTools(text, { limit: 3 })
+      .filter((r) => r.confidence >= 0.5)
+      .forEach((r, i) => {
+        const type = TYPE_OF_TOOL[r.toolId];
+        if (type) score[type] += [4, 2, 1][i] * weight;
+      });
+    if (DECIDING.test(text.trim())) score.decision += 5 * weight;
+    // Skills and roles for staff are a people goal; for oneself they are a career goal.
+    if (hit.has('people')) {
+      score.people += score.career;
+      score.career = 0;
+    }
+  };
+  add(title, 1);
+  if (rest.trim()) add(rest, 0.5);
+  let best = 'general';
+  let bestScore = 0;
+  for (const [type, value] of Object.entries(score))
+    if (value > bestScore) {
+      best = type;
+      bestScore = value;
+    }
+  return best;
+}
+
+/** The next move for this goal at this stage, tailored to its type where the type has a view. */
+export function playFor(goal, stage) {
+  const type = goal ? classifyGoal(goal) : 'general';
+  const tailored = GOAL_TYPES[type]?.plays[stage];
+  return { type, ...(tailored ?? STAGE_PLAYS[stage]) };
+}
+
 /** Whether a completed monitoring result says the goal is slipping or on course. */
 export function healthSignal(toolId, summary) {
   if (!summary || typeof summary !== 'object') return null;
@@ -555,10 +1597,11 @@ export function healthSignal(toolId, summary) {
 }
 
 /** The single lifecycle move a completed result justifies for a goal now at `stage`, or null. */
-export function proposeAdvance(stage, toolId, result) {
+export function proposeAdvance(stage, toolId, result, { goalType = 'general' } = {}) {
   if (!stage || TERMINAL.has(stage) || result?.status !== 'completed') return null;
   const rule = STAGE_EVIDENCE[stage];
-  if (rule && rule.tools.includes(toolId))
+  const typeTools = GOAL_TYPES[goalType]?.plays[stage]?.tools ?? [];
+  if (rule && (rule.tools.includes(toolId) || typeTools.includes(toolId)))
     return {
       from: stage,
       to: rule.to,
@@ -737,7 +1780,11 @@ export async function advanceAfterRun(store, { workspace, principal, subject, to
   const mode = rules.changes[ADVANCE_RULE];
   if (mode === 'block') return null;
   const stage = await stageOf(store.db, subject.id, { lock: mode === 'allow' });
-  const move = proposeAdvance(stage, toolId, result);
+  const row = await store.db
+    .prepare("SELECT data FROM records WHERE id = ? AND workspace_id = ? AND kind = 'objective'")
+    .get(subject.id, workspace.id);
+  const goalType = row ? classifyGoal(JSON.parse(row.data)) : 'general';
+  const move = proposeAdvance(stage, toolId, result, { goalType });
   if (!move) return null;
   if (mode === 'allow') {
     const applied = await setStage(store, {
@@ -879,8 +1926,8 @@ export function mountGoalNavigator(app, store) {
     // The goal's own next move, so every answer also moves the goal on — not only the question.
     let nextMove = null;
     if (goal) {
-      const play = STAGE_PLAYS[stage];
-      nextMove = { stage, guidance: play.next };
+      const play = playFor(goal, stage);
+      nextMove = { stage, goalType: play.type, guidance: play.next };
       for (const toolId of play.tools) {
         if (seen.has(toolId) || suggestions.length >= 6) continue;
         seen.add(toolId);
@@ -895,12 +1942,43 @@ export function mountGoalNavigator(app, store) {
     }
 
     const capture = !goal ? goalFromText(input.message) : null;
+    // A goal stated for the first time gets the first step for its kind of goal straight away,
+    // even when no tool matched the wording — so "get promoted" is never met with nothing.
+    let captureType = null;
+    if (capture) {
+      const play = playFor({ title: capture }, 'captured');
+      captureType = play.type;
+      for (const toolId of play.tools) {
+        if (seen.has(toolId) || suggestions.length >= 6) continue;
+        seen.add(toolId);
+        suggestions.push(
+          await toolCard(
+            req.workspace,
+            toolId,
+            `A good first step for a ${GOAL_TYPES[play.type]?.label ?? 'goal'}: ${play.next}`,
+            {
+              goal: null,
+              purchased,
+            },
+          ),
+        );
+        if (suggestions.filter((x) => x.kind === 'tool').length >= 3) break;
+      }
+    }
     res.json({
-      goal: goal ? { id: goal.id, title: goal.title, stage, matchedBy } : null,
-      captureGoal: capture ? { title: capture } : null,
+      goal: goal
+        ? { id: goal.id, title: goal.title, stage, matchedBy, goalType: classifyGoal(goal) }
+        : null,
+      captureGoal: capture ? { title: capture, goalType: captureType } : null,
       nextMove,
       suggestions,
-      reply: replyFor({ goal, stage, capture, suggestions }),
+      reply: replyFor({
+        goal,
+        stage,
+        capture,
+        suggestions,
+        play: goal ? playFor(goal, stage) : null,
+      }),
     });
   });
 
@@ -914,7 +1992,7 @@ export function mountGoalNavigator(app, store) {
       )
       .all(req.workspace.id, goal.id);
     const purchased = await purchasedIds(store, req.workspace);
-    const play = STAGE_PLAYS[stage];
+    const play = playFor(goal, stage);
     const next = [];
     for (const toolId of play.tools)
       next.push(await toolCard(req.workspace, toolId, play.next, { goal, purchased }));
@@ -928,6 +2006,7 @@ export function mountGoalNavigator(app, store) {
         priority: goal.priority,
       },
       stage,
+      goalType: play.type,
       advanceMode: rules.changes[ADVANCE_RULE],
       guidance: play.next,
       next,
@@ -1008,14 +2087,20 @@ export function mountGoalNavigator(app, store) {
       const out = await transaction(async () => {
         const run = await db
           .prepare(
-            "SELECT output FROM agent_runs WHERE id = ? AND workspace_id = ? AND subject_kind = 'goal' AND subject_id = ?",
+            "SELECT agent_id, output FROM agent_runs WHERE id = ? AND workspace_id = ? AND subject_kind = 'goal' AND subject_id = ?",
           )
           .get(input.runId, req.workspace.id, goal.id);
         if (!run) fail('That tool run was not made for this goal.', 404);
+        // The tool is read from the run, never taken from the request: otherwise a run of one
+        // tool could be cited as evidence only a different tool provides.
+        if (CODE_TO_TOOL[String(run.agent_id).toUpperCase()] !== input.toolId)
+          fail('That result does not support this change.', 409);
         const stage = await stageOf(db, goal.id, { lock: true });
         if (stage !== input.from)
           fail('This goal has moved on since. Reload to see where it stands.', 409);
-        const move = proposeAdvance(stage, input.toolId, JSON.parse(run.output));
+        const move = proposeAdvance(stage, input.toolId, JSON.parse(run.output), {
+          goalType: classifyGoal(goal),
+        });
         if (!move || move.to !== input.to) fail('That result does not support this change.', 409);
         return setStage(store, {
           workspaceId: req.workspace.id,
@@ -1030,7 +2115,7 @@ export function mountGoalNavigator(app, store) {
 }
 
 /** One plain sentence answering the person, without route or system talk. */
-export function replyFor({ goal, stage, capture, suggestions }) {
+export function replyFor({ goal, stage, capture, suggestions, play = null }) {
   const top = suggestions[0];
   if (!top && !goal && !capture)
     return 'Tell me a little more about what you are trying to achieve, and I will point you to the right place.';
@@ -1044,6 +2129,7 @@ export function replyFor({ goal, stage, capture, suggestions }) {
     parts.push(
       `Start with ${top.title}${top.kind === 'tool' && top.prefilled ? ' — I have filled in what you already told me' : ''}.`,
     );
-  if (goal && stage && STAGE_PLAYS[stage]) parts.push(STAGE_PLAYS[stage].next);
+  const guidance = play?.next ?? (stage ? STAGE_PLAYS[stage]?.next : null);
+  if (goal && guidance) parts.push(guidance);
   return parts.join(' ');
 }

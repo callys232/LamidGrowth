@@ -231,3 +231,26 @@ test('another workspace’s goal cannot be briefed, prefilled or advanced', asyn
     404,
   );
 });
+
+test('a newly stated goal gets the first step for its kind of goal, even when no tool matched the words', async () => {
+  const { cookie } = await demo();
+  const routed = await request(
+    '/navigator/route',
+    { message: 'I want to get promoted to senior manager within a year' },
+    cookie,
+  );
+  assert.equal(routed.status, 200);
+  assert.equal(routed.data.captureGoal.goalType, 'career');
+  const tools = routed.data.suggestions.filter((s) => s.kind === 'tool').map((s) => s.id);
+  assert.ok(tools.includes('T48'), `expected Next-Role Readiness, got ${tools.join(', ')}`);
+
+  const saved = await request(
+    '/navigator/goals',
+    { message: 'I want to get promoted to senior manager within a year' },
+    cookie,
+  );
+  assert.equal(saved.status, 201);
+  const brief = await request(`/navigator/goals/${saved.data.id}/brief`, undefined, cookie);
+  assert.equal(brief.data.goalType, 'career');
+  assert.equal(brief.data.next[0].id, 'T48');
+});
