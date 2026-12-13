@@ -1,0 +1,1046 @@
+/**
+ * Goal Navigator — one front door for every request, so a person states what they want in their
+ * own words and the workspace works out which tool, specialist or area handles it, against which
+ * of their goals, without them learning the route map or retyping a goal.
+ *
+ *   route()      free text  → the goal it is about (or a goal worth capturing) + ranked, tailored
+ *                             suggestions (catalog tools, Companion specialists, workspace areas)
+ *   prefill()    tool+goal  → that tool's input, from this goal's last run of the tool, else from
+ *                             the goal's own fields (title, success measure, dates, all goals)
+ *   advance      after a completed tool run on a goal, the goal's lifecycle moves forward when the
+ *                             result is evidence for the next stage — governed by the user's AI
+ *                             rule `changes['goal.advance']` (block / ask / allow)
+ *
+ * Everything here is deterministic: no model call, no invented figures. Prefill only copies what
+ * the person already recorded (goal fields, their own earlier input) — never example numbers.
+ */
+import { z } from 'zod';
+import { TOOLS, PRIMARY, CODE_TO_TOOL, inputSpecFor } from './toolCatalog/catalog.mjs';
+import { STAGES, TRANSITIONS, TERMINAL } from './goals.mjs';
+import { chooseAgent } from './companionRouting.mjs';
+import { readAIRules } from './aiRules.mjs';
+import { hasToolAccess } from './entitlements.mjs';
+import { purchasedIds, sourceIds, ENGINE_POINTS_COST } from './engines.mjs';
+import { invalidateRecommendations } from './recommendations.mjs';
+import { emitDomainEvent } from './connectors.mjs';
+import { requirePermission } from './policy.mjs';
+
+/* ── Language ─────────────────────────────────────────────────────────────── */
+
+const STOPWORDS = new Set(
+  `a an the and or but of to in on at by for with from into onto about as is are was were be been
+  being am do does did doing have has had i me my we our us you your it its this that these those
+  what which who whom how why when where can could should would will shall may might must need
+  want wants wanted like get got make made let lets please help also just so very really more most
+  some any all each every than then there here out up down over under again new one two use using
+  thing things way something`.split(/\s+/),
+);
+
+/** Word families the stemmer cannot see (growth/grow, sales/sell). */
+const FOLD = { growth: 'grow', sale: 'sell', sold: 'sell', hir: 'hire', hiring: 'hire' };
+
+/** Light stemmer: enough to fold plurals and verb forms (risks→risk, hiring→hire, planned→plan). */
+export function stem(word) {
+  let w = word;
+  if (w.length > 5 && w.endsWith('ies')) return `${w.slice(0, -3)}y`;
+  if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
+  else if (w.length > 4 && w.endsWith('es') && /(ss|sh|ch|x|z)es$/.test(w)) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
+  if (w.length > 3 && /([b-df-hj-np-tv-z])\1$/.test(w)) w = w.slice(0, -1); // planning → plann → plan
+  if (w.length > 4 && w.endsWith('e')) w = w.slice(0, -1); // hire / hiring → hir
+  if (FOLD[w]) return FOLD[w];
+  return w;
+}
+
+export function normalise(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9%]+/g, ' ')
+    .trim();
+}
+
+export function tokens(text) {
+  return normalise(text)
+    .split(' ')
+    .filter((w) => w.length > 1 && !STOPWORDS.has(w))
+    .map(stem);
+}
+
+/* ── What each tool is for, in the words people actually use ─────────────── */
+
+/** Everyday phrasing per catalog tool. Names and purposes alone miss how people ask ("am I going
+ * to run out of money" → 13-week cash). Multi-word entries match as phrases and weigh more. */
+export const TOOL_PHRASES = {
+  T01: ['purpose', 'mission', 'vision', 'values', 'why we exist', 'what we stand for', 'direction'],
+  T02: ['alignment', 'aligned', 'initiatives', 'spend', 'budget allocation', 'strategy alignment'],
+  T03: [
+    'prioritise',
+    'prioritize',
+    'priorities',
+    'rank',
+    'ranking',
+    'which first',
+    'focus on',
+    'enter first',
+    'do first',
+    'start with',
+  ],
+  T04: [
+    'okr',
+    'key results',
+    'on track',
+    'on pace',
+    'execution',
+    'progress against target',
+    'target',
+  ],
+  T05: [
+    'market',
+    'competitor',
+    'pestle',
+    'external',
+    'environment',
+    'regulation change',
+    'economy',
+    'trends',
+  ],
+  T63: ['operating model', 'structure', 'org design', 'organisation design', 'reorganise'],
+  T06: ['throughput', 'cycle time', 'delivery speed', 'flow', 'wip', 'how fast we deliver'],
+  T07: ['drift', 'stable', 'stability', 'variation', 'trend', 'control chart', 'metric moving'],
+  T08: ['dependency', 'dependencies', 'waiting on', 'blocked by', 'handoff'],
+  T09: ['capacity', 'workload', 'overloaded', 'too much work', 'stretched', 'bandwidth'],
+  T10: [
+    'bottleneck',
+    'process improvement',
+    'slow process',
+    'efficiency',
+    'streamline',
+    'optimise',
+  ],
+  T11: [
+    'root cause',
+    'why is',
+    'why are',
+    'why do',
+    'why does',
+    'why did',
+    'problem',
+    'went wrong',
+    'failing',
+    'keeps happening',
+    'diagnose',
+    'churn',
+    'cancel',
+    'complaints',
+  ],
+  T12: ['meetings', 'operating rhythm', 'cadence', 'too many meetings', 'standup'],
+  T13: ['productivity', 'output', 'rework', 'per hour', 'efficiency'],
+  T14: ['collaboration', 'silos', 'network', 'who works with', 'communication'],
+  T15: ['software', 'technology', 'tools cost', 'licence', 'license', 'roi of tech', 'saas'],
+  T16: ['innovation', 'ideas', 'pipeline', 'new products', 'funnel'],
+  T17: ['data quality', 'bad data', 'reporting accuracy', 'data'],
+  T18: ['decision quality', 'good decision', 'right decision', 'should i decide'],
+  T19: ['decision log', 'decisions pending', 'stalled decisions', 'decision register'],
+  T20: ['raci', 'who decides', 'decision rights', 'accountability', 'sign off', 'approval limits'],
+  T21: [
+    'compare options',
+    'choose between',
+    'which option',
+    'which of',
+    'should we choose',
+    'alternatives',
+    'versus',
+    'vs',
+    'choose',
+    'pick',
+  ],
+  T22: ['scenario', 'what if', 'expected value', 'best case', 'worst case', 'uncertain'],
+  T23: ['cost of delay', 'urgent', 'timing', 'deadline', 'when to', 'delay'],
+  T24: ['conflict', 'competing goals', 'contradict', 'trade off', 'tradeoff', 'clash'],
+  T25: ['stakeholder', 'stakeholders', 'buy in', 'influence', 'who cares', 'sponsor'],
+  T26: ['force field', 'resistance', 'barriers', 'drivers', 'what helps', 'what stops'],
+  T27: ['how to decide', 'decision method', 'approach to decide', 'cynefin'],
+  T30: [
+    'benefits',
+    'lessons learned',
+    'after action',
+    'retrospective',
+    'did it work',
+    'review results',
+  ],
+  T35: ['forecast accuracy', 'predictions', 'calibration', 'how good are our forecasts'],
+  T28: ['early warning', 'warning signs', 'indicators', 'red flags', 'leading indicators'],
+  T29: ['risk', 'risks', 'risk register', 'threat', 'what could go wrong', 'mitigate'],
+  T36: ['continuity', 'disaster', 'outage', 'business continuity', 'recovery', 'backup plan'],
+  T37: ['cyber', 'security', 'hack', 'breach', 'phishing', 'it security'],
+  T39: ['resilience', 'resilient', 'shocks', 'withstand'],
+  T32: ['governance', 'board', 'oversight', 'directors'],
+  T33: ['commitments', 'obligations', 'contracts due', 'promises', 'renewals'],
+  T34: ['compliance', 'regulatory', 'regulation', 'audit', 'legal requirements', 'policy'],
+  T38: ['ethics', 'integrity', 'fraud', 'conduct', 'whistleblowing'],
+  T61: ['financial controls', 'controls', 'approvals process', 'segregation of duties'],
+  T31: ['culture', 'values in practice', 'behaviours', 'morale'],
+  T40: ['skills gap', 'skills', 'competence', 'capability gap', 'training needs', 'upskill'],
+  T41: ['workforce plan', 'headcount', 'hiring plan', 'hire', 'recruit', 'staffing'],
+  T42: ['succession', 'bench strength', 'key person', 'successor', 'if someone leaves'],
+  T43: [
+    'hr metrics',
+    'staff turnover',
+    'employee turnover',
+    'turnover',
+    'attrition',
+    'absence',
+    'time to hire',
+    'retention',
+    'people leaving',
+  ],
+  T44: ['performance potential', '9 box', 'nine box', 'talent review', 'high potential'],
+  T45: ['engagement', 'enps', 'employee survey', 'staff happiness', 'satisfaction'],
+  T46: ['training roi', 'development roi', 'learning impact', 'programme value'],
+  T47: ['360', 'competency review', 'feedback', 'appraisal'],
+  T48: ['promotion', 'ready for', 'next role', 'career', 'readiness'],
+  T49: ['change readiness', 'ready for change', 'rollout', 'transformation readiness', 'adoption'],
+  T50: [
+    'transformation',
+    'programme',
+    'milestones',
+    'project tracker',
+    'slippage',
+    'behind schedule',
+  ],
+  T51: [
+    'growth opportunity',
+    'opportunities',
+    'new market',
+    'markets',
+    'enter',
+    'expand',
+    'expansion',
+    'grow',
+  ],
+  T52: ['growth pathways', 'growth options', 'how to grow', 'scale', 'scaling'],
+  T53: ['growth plan', 'feasibility', 'can we deliver', 'plan', 'roadmap', 'sequence'],
+  T54: ['modernise', 'modernize', 'digital roadmap', 'upgrade systems', 'modernisation'],
+  T55: ['digital maturity', 'digital', 'automation', 'digitise', 'digitize'],
+  T56: ['financial health', 'ratios', 'profitability', 'margins', 'liquidity', 'p&l'],
+  T57: ['cash', 'cash flow', 'run out of money', 'runway', 'forecast', '13 week', 'burn'],
+  T58: ['kpi tree', 'what drives', 'drivers', 'revenue growth', 'return on equity', 'roe'],
+  T59: ['costs', 'spending', 'expenses', 'cut costs', 'cost reduction', 'overspend'],
+  T60: ['valuation', 'worth', 'value of business', 'dcf', 'investor', 'sell the business'],
+  T62: ['finance function', 'accounting maturity', 'month end', 'finance team'],
+};
+
+/** Workspace areas a request may belong to instead of a calculator. Paths are internal: the UI
+ * navigates there; the person is never asked to know them. */
+export const DESTINATIONS = [
+  {
+    id: 'opportunities',
+    title: 'Find or post work',
+    why: 'Post a job for specialists to bid on, or find work to bid on yourself.',
+    href: '/os/opportunities',
+    phrases: [
+      'hire',
+      'freelancer',
+      'contractor',
+      'post a job',
+      'job post',
+      'bid',
+      'gig',
+      'find work',
+      'outsource',
+    ],
+  },
+  {
+    id: 'scoping',
+    title: 'Scope a project with an expert',
+    why: 'Turn the need into a clear scope an expert can quote and deliver.',
+    href: '/os/scoping/new',
+    phrases: ['expert', 'consultant', 'specialist', 'advisor', 'scope', 'need someone'],
+  },
+  {
+    id: 'learning',
+    title: 'Learning paths',
+    why: 'Build the skill yourself with a structured path and certificate.',
+    href: '/os/learning',
+    phrases: ['learn', 'course', 'training', 'certificate', 'study', 'teach me', 'upskill myself'],
+  },
+  {
+    id: 'actions',
+    title: 'Plan the next actions',
+    why: 'Break the goal into dated actions with owners, and track them.',
+    href: '/os/consistency',
+    phrases: ['task', 'to do', 'todo', 'next step', 'action plan', 'break down', 'steps'],
+  },
+  {
+    id: 'workflows',
+    title: 'Automate it',
+    why: 'Set up a workflow that repeats the work on a schedule, under your approval rules.',
+    href: '/os/workflows',
+    phrases: [
+      'automate',
+      'workflow',
+      'every week',
+      'every month',
+      'recurring',
+      'remind me',
+      'schedule',
+    ],
+  },
+  {
+    id: 'progress',
+    title: 'Review progress',
+    why: 'See what has moved, what has stalled, and record a reflection.',
+    href: '/os/progress',
+    phrases: ['progress', 'how am i doing', 'how are we doing', 'status update', 'reflect'],
+  },
+];
+
+/** Companion specialists worth surfacing by name — they draft documents or act on records,
+ * which no calculator does. General chat (context-curator) is the fallback, not a suggestion. */
+const SPECIALIST_TITLES = {
+  'proposal-drafter': 'Draft the proposal',
+  'scope-builder': 'Draft the scope',
+  'sow-builder': 'Draft a statement of work',
+  'brief-builder': 'Draft the brief',
+  'acceptance-builder': 'Write acceptance criteria',
+  'deliverable-builder': 'Define the deliverables',
+  'invoice-generator': 'Prepare the invoice',
+  'quote-generator': 'Prepare a quote',
+  'estimate-generator': 'Prepare an estimate',
+  'contract-builder': 'Draft the contract',
+  'change-order': 'Raise a change order',
+  'market-intelligence': 'Read the market',
+  'experiment-builder': 'Design an experiment',
+  'performance-analytics': 'Analyse performance',
+  'goal-advisor': 'Get goal advice',
+};
+
+/* ── Index ───────────────────────────────────────────────────────────────── */
+
+const TOOL_INDEX = Object.entries(TOOLS).map(([toolId, tool]) => {
+  const phrases = TOOL_PHRASES[toolId] ?? [];
+  return {
+    toolId,
+    name: new Set(tokens(tool.name)),
+    purpose: new Set(tokens(tool.purpose)),
+    area: stem(tool.area.toLowerCase()),
+    words: new Set(phrases.filter((p) => !p.includes(' ')).flatMap(tokens)),
+    phrases: phrases.filter((p) => p.includes(' ')).map(normalise),
+  };
+});
+
+/** Ranks catalog tools for a request. Scores are relative; `confidence` is 0–1 against the best. */
+export function scoreTools(message, { limit = 5 } = {}) {
+  const text = ` ${normalise(message)} `;
+  const words = tokens(message);
+  const out = [];
+  for (const entry of TOOL_INDEX) {
+    let score = 0;
+    const matched = new Set();
+    for (const phrase of entry.phrases)
+      if (text.includes(` ${phrase} `)) {
+        score += 4;
+        matched.add(phrase);
+      }
+    for (const w of words) {
+      if (entry.words.has(w)) {
+        score += 2.5;
+        matched.add(w);
+      } else if (entry.name.has(w)) {
+        score += 2;
+        matched.add(w);
+      } else if (entry.purpose.has(w)) score += 0.75;
+      if (w === entry.area) score += 1;
+    }
+    if (score >= 2) out.push({ toolId: entry.toolId, score, matched: [...matched] });
+  }
+  out.sort((a, b) => b.score - a.score || a.toolId.localeCompare(b.toolId));
+  const best = out[0]?.score || 1;
+  return out
+    .slice(0, limit)
+    .map((r) => ({ ...r, confidence: Math.round((r.score / best) * 100) / 100 }));
+}
+
+export function scoreDestinations(message) {
+  const text = ` ${normalise(message)} `;
+  const words = new Set(tokens(message));
+  return DESTINATIONS.map((d) => {
+    let score = 0;
+    for (const p of d.phrases) {
+      if (p.includes(' ') ? text.includes(` ${normalise(p)} `) : words.has(stem(p)))
+        score += p.includes(' ') ? 4 : 2.5;
+    }
+    return { ...d, score };
+  })
+    .filter((d) => d.score >= 2.5)
+    .sort((a, b) => b.score - a.score);
+}
+
+/* ── Goals ───────────────────────────────────────────────────────────────── */
+
+const QUESTION =
+  /^(what|why|how|which|who|when|where|is|are|am|can|could|should|would|will|do|does|did)\b/i;
+const EXPLICIT_GOAL = /\b(i want to|we want to|my goal|our goal|goal is|aim to)\b/i;
+const GOAL_LIKE =
+  /\b(i want to|we want to|i need to|we need to|my goal|our goal|goal is|aim to|plan to|trying to|hope to|reach|achieve|grow|increase|reduce|launch|hit|double|by (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|q[1-4]|end of|next|\d{4}))\b/i;
+
+/** The recorded goal a request is about, if one clearly matches. */
+export function matchGoal(message, goals) {
+  const words = new Set(tokens(message));
+  if (!words.size) return null;
+  let best = null;
+  for (const goal of goals) {
+    const title = new Set(tokens(goal.title));
+    const body = new Set(tokens(`${goal.description ?? ''} ${goal.success ?? ''}`));
+    let titleHits = 0;
+    let bodyHits = 0;
+    for (const w of words) {
+      if (title.has(w)) titleHits += 1;
+      else if (body.has(w)) bodyHits += 1;
+    }
+    const titleCoverage = title.size ? titleHits / title.size : 0;
+    const score = titleHits * 2 + bodyHits;
+    const strong = titleHits >= 2 || titleCoverage >= 0.5 || (titleHits >= 1 && bodyHits >= 2);
+    if (strong && (!best || score > best.score)) best = { goal, score };
+  }
+  return best;
+}
+
+/** A clean goal title from how someone phrased it ("I want to grow revenue 20% by June" →
+ * "Grow revenue 20% by June"), or null when the text does not read like a goal. */
+export function goalFromText(message) {
+  const text = String(message ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
+  if (text.length < 8 || !GOAL_LIKE.test(text)) return null;
+  // A question about something ("what could go wrong with the launch?") is not a goal statement,
+  // unless it says so outright ("how do I reach my goal of …").
+  if ((QUESTION.test(text) || text.endsWith('?')) && !EXPLICIT_GOAL.test(text)) return null;
+  const title = text
+    .replace(/^(hi|hello|hey)[,!. ]+/i, '')
+    .replace(/^(so|ok|okay)[, ]+/i, '')
+    .replace(/^(i|we) (really )?(want|need|plan|hope|aim|am trying|are trying|would like) to /i, '')
+    .replace(/^(my|our) (main )?goal is (to )?/i, '')
+    .replace(/[.?!]+$/, '');
+  const clean = title.charAt(0).toUpperCase() + title.slice(1);
+  return clean.length >= 4 ? clean.slice(0, 120) : null;
+}
+
+/* ── Stage playbook ──────────────────────────────────────────────────────── */
+
+/** What moves a goal out of each early stage, and the tools that produce that evidence. Moving
+ * from path_defined to active is a human commitment (actions, owners) — never automatic. */
+const CLARIFY = ['T01', 'T05', 'T25', 'T26', 'T27', 'T18', 'T63', 'T24'];
+const BASELINE = [
+  'T04',
+  'T06',
+  'T07',
+  'T13',
+  'T40',
+  'T43',
+  'T45',
+  'T56',
+  'T58',
+  'T59',
+  'T57',
+  'T09',
+];
+const PLAN = ['T53', 'T54', 'T52', 'T22', 'T21', 'T03', 'T23', 'T41', 'T29', 'T02', 'T51'];
+const anchoredTools = Object.keys(TOOLS).filter((t) => TOOLS[t].engine === 'anchored');
+
+export const STAGE_EVIDENCE = {
+  captured: {
+    to: 'clarified',
+    tools: CLARIFY,
+    label: 'clarifies what the goal is and what shapes it',
+  },
+  clarified: {
+    to: 'baseline_established',
+    tools: [...BASELINE, ...anchoredTools],
+    label: 'measures where things stand today',
+  },
+  baseline_established: { to: 'path_defined', tools: PLAN, label: 'lays out the path to the goal' },
+};
+
+/** The next move for a goal at each stage: plain-language guidance and the tools that do it. */
+export const STAGE_PLAYS = {
+  captured: {
+    next: 'Clarify what this goal really involves: who it affects, what helps and what stands in the way.',
+    tools: ['T26', 'T25', 'T05'],
+  },
+  clarified: {
+    next: 'Measure your starting point so progress can be seen.',
+    tools: ['T04', 'T58', 'T07'],
+  },
+  baseline_established: {
+    next: 'Lay out the path: options, sequence and the risks on the way.',
+    tools: ['T53', 'T22', 'T29'],
+  },
+  path_defined: {
+    next: 'Commit to the first actions with owners and dates to make this goal active.',
+    tools: ['T23', 'T50'],
+  },
+  active: {
+    next: 'Track progress against your key results and watch the warning signs.',
+    tools: ['T04', 'T28', 'T50'],
+  },
+  progressing: {
+    next: 'Keep measuring, and look ahead for anything that could knock it off course.',
+    tools: ['T04', 'T28', 'T29'],
+  },
+  at_risk: {
+    next: 'Find out why it is slipping and what to do about it.',
+    tools: ['T11', 'T29', 'T08'],
+  },
+  blocked: {
+    next: 'Map what it is waiting on and who can unblock it.',
+    tools: ['T08', 'T20', 'T11'],
+  },
+  adapted: {
+    next: 'Weigh the revised options before re-committing.',
+    tools: ['T22', 'T21', 'T23'],
+  },
+  achieved: { next: 'Capture the benefits and lessons while they are fresh.', tools: ['T30'] },
+  superseded: { next: 'Record what carried over to the goal that replaced it.', tools: ['T30'] },
+  abandoned: { next: 'Note what was learned so the next goal starts stronger.', tools: ['T30'] },
+};
+
+/** Whether a completed monitoring result says the goal is slipping or on course. */
+export function healthSignal(toolId, summary) {
+  if (!summary || typeof summary !== 'object') return null;
+  switch (toolId) {
+    case 'T04': {
+      const krs = Array.isArray(summary.keyResults) ? summary.keyResults : [];
+      if (!krs.length) return null;
+      const behind = krs.filter((k) => k.status === 'off track' || k.status === 'at risk');
+      return behind.length
+        ? {
+            health: 'at_risk',
+            reason: `${behind.length} of ${krs.length} key results are behind pace`,
+          }
+        : { health: 'progressing', reason: 'every key result is on pace' };
+    }
+    case 'T28': {
+      const c = summary.counts ?? {};
+      if (c.red > 0) return { health: 'at_risk', reason: `${c.red} warning indicator(s) are red` };
+      if (c.amber > 0)
+        return { health: 'at_risk', reason: `${c.amber} warning indicator(s) are amber` };
+      return c.green > 0
+        ? { health: 'progressing', reason: 'all warning indicators are green' }
+        : null;
+    }
+    case 'T50': {
+      const ms = Array.isArray(summary.milestones) ? summary.milestones : [];
+      const overdue = ms.filter((m) => m.state === 'overdue');
+      if (overdue.length)
+        return { health: 'at_risk', reason: `${overdue.length} milestone(s) are overdue` };
+      if (typeof summary.benefitsForecastPct === 'number' && summary.benefitsForecastPct < 80)
+        return {
+          health: 'at_risk',
+          reason: `benefits are forecast at ${summary.benefitsForecastPct}% of plan`,
+        };
+      return ms.length ? { health: 'progressing', reason: 'milestones are on schedule' } : null;
+    }
+    case 'T29': {
+      const above = Array.isArray(summary.aboveAppetite) ? summary.aboveAppetite.length : 0;
+      return above
+        ? { health: 'at_risk', reason: `${above} risk(s) are above your appetite` }
+        : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** The single lifecycle move a completed result justifies for a goal now at `stage`, or null. */
+export function proposeAdvance(stage, toolId, result) {
+  if (!stage || TERMINAL.has(stage) || result?.status !== 'completed') return null;
+  const rule = STAGE_EVIDENCE[stage];
+  if (rule && rule.tools.includes(toolId))
+    return {
+      from: stage,
+      to: rule.to,
+      reason: `${TOOLS[toolId].name} ${rule.label}.`,
+    };
+  if (['active', 'progressing', 'at_risk'].includes(stage)) {
+    const signal = healthSignal(toolId, result.summary);
+    if (signal && signal.health !== stage && TRANSITIONS[stage].includes(signal.health))
+      return {
+        from: stage,
+        to: signal.health,
+        reason: `${TOOLS[toolId].name}: ${signal.reason}.`,
+      };
+  }
+  return null;
+}
+
+/* ── Prefill ─────────────────────────────────────────────────────────────── */
+
+const PRIORITY_WEIGHT = { High: 3, Medium: 2, Low: 1 };
+const firstLine = (s) =>
+  String(s ?? '')
+    .split(/\n|;|\. /)[0]
+    .trim()
+    .slice(0, 300);
+const day = (iso) =>
+  typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : '';
+
+/** Tool input built from what the person already recorded about their goals. Only fields with a
+ * clear meaning are filled; figures are never guessed. Returns { input, filled } or null. */
+export function goalPrefill(
+  toolId,
+  { goal, goals = [], ownerName = '', today = new Date().toISOString().slice(0, 10) },
+) {
+  if (!TOOLS[toolId] || !goal) return null;
+  const spec = inputSpecFor(toolId);
+  const title = goal.title;
+  const success = firstLine(goal.success);
+  const target = day(goal.targetDate);
+  const portfolio = (goals.length ? goals : [goal]).filter((g) => g.status !== 'Complete');
+  const input = {};
+  const filled = [];
+  const put = (key, value, what) => {
+    if (value === '' || value === undefined || value === null) return;
+    input[key] = value;
+    filled.push(what);
+  };
+
+  if (spec.kind === 'schema') {
+    for (const f of spec.fields) {
+      if (f.key === 'asOf' && f.type === 'date') put('asOf', today, 'today’s date');
+      if (['subject', 'change', 'decision'].includes(f.key)) put(f.key, title, 'your goal');
+      if (f.key === 'problem' && toolId === 'T11')
+        put(
+          'problem',
+          `${title} is not on track${goal.description ? ` — ${firstLine(goal.description)}` : ''}`,
+          'your goal',
+        );
+      if (f.key === 'periodStart')
+        put('periodStart', day(goal.createdAt) || today, 'when the goal started');
+      if (f.key === 'periodEnd') put('periodEnd', target, 'your target date');
+    }
+    const owner = ownerName ? { owner: ownerName } : {};
+    switch (toolId) {
+      case 'T02':
+        input.objectives = portfolio.map((g) => ({
+          name: g.title,
+          weight: PRIORITY_WEIGHT[g.priority] ?? 2,
+        }));
+        filled.push(portfolio.length > 1 ? `all ${portfolio.length} of your goals` : 'your goal');
+        break;
+      case 'T04':
+        input.keyResults = [{ objective: title, keyResult: success, ...owner }];
+        filled.push(success ? 'your goal and its success measure' : 'your goal');
+        break;
+      case 'T23':
+        input.items = [{ item: title, deadline: target }];
+        filled.push('your goal and target date');
+        break;
+      case 'T29':
+        input.risks = [
+          { risk: `${title} is not achieved${target ? ` by ${target}` : ''}`, ...owner },
+        ];
+        filled.push('the main risk to your goal');
+        break;
+      case 'T30':
+        input.items = [{ item: title, benefit: success }];
+        filled.push('your goal and its success measure');
+        break;
+      case 'T50':
+        input.milestones = [{ milestone: title, planned: target, ...owner }];
+        filled.push('your goal as the headline milestone');
+        break;
+      case 'T51':
+        input.opportunities = [{ opportunity: title }];
+        filled.push('your goal');
+        break;
+      case 'T33':
+        input.items = [{ commitment: title, due: target, ...owner }];
+        filled.push('your goal as a commitment');
+        break;
+      default:
+    }
+  } else if (spec.kind === 'conflict') {
+    input.objectives = portfolio.map((g, i) => ({
+      id: `goal-${i}`,
+      name: g.title,
+      priority: { High: 5, Medium: 3, Low: 1 }[g.priority] ?? 3,
+      effects: [],
+    }));
+    filled.push(portfolio.length > 1 ? `all ${portfolio.length} of your goals` : 'your goal');
+  } else if (spec.kind === 'selection' && toolId === 'T03') {
+    input.options = portfolio.map((g) => ({ id: g.title, name: g.title, scores: {} }));
+    filled.push(
+      portfolio.length > 1 ? `all ${portfolio.length} of your goals as options` : 'your goal',
+    );
+  } else if (spec.kind === 'roadmap') {
+    input.initiatives = [
+      {
+        id: 'goal',
+        name: title,
+        value: { High: 5, Medium: 3, Low: 2 }[goal.priority] ?? 3,
+        effort: 2,
+        mandatory: goal.priority === 'High',
+      },
+    ];
+    filled.push('your goal as the first initiative');
+  }
+
+  const unique = [...new Set(filled)];
+  return Object.keys(input).length ? { input, filled: unique } : null;
+}
+
+/* ── Advancing a goal ────────────────────────────────────────────────────── */
+
+export const ADVANCE_RULE = 'goal.advance';
+
+async function stageOf(db, goalId, { lock = false } = {}) {
+  const row = await db
+    .prepare(`SELECT stage FROM goal_lifecycle WHERE goal_id = ?${lock ? ' FOR UPDATE' : ''}`)
+    .get(goalId);
+  return row?.stage ?? 'captured';
+}
+
+async function setStage(store, { workspaceId, goalId, from, to, actor, reason }) {
+  const { db, log } = store;
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      'INSERT INTO goal_lifecycle VALUES (?, ?, ?, ?) ON CONFLICT (goal_id) DO UPDATE SET stage = ?, updated_at = ?',
+    )
+    .run(goalId, workspaceId, to, now, to, now);
+  await log(workspaceId, actor, 'Goal stage changed', goalId, `${from} → ${to}: ${reason}`);
+  // Recommendations were made for the old stage. Tool results are left current: they are the
+  // evidence for this move, not something the move made outdated.
+  await invalidateRecommendations(store, { workspaceId, subjectKind: 'goal', subjectId: goalId });
+  await emitDomainEvent(store, {
+    workspaceId,
+    eventType: 'goal.stage_changed',
+    payload: { goalId, fromStage: from, toStage: to, reason, by: 'goal-navigator' },
+  });
+  return { goalId, from, to, reason, updatedAt: now };
+}
+
+/**
+ * Called inside the tool-run transaction. Applies or proposes the lifecycle move a completed
+ * result justifies, as the workspace's AI rules say: block → nothing, ask → returned as a
+ * proposal the person confirms, allow → applied and logged.
+ */
+export async function advanceAfterRun(store, { workspace, principal, subject, toolId, result }) {
+  if (subject?.kind !== 'goal') return null;
+  const { rules } = await readAIRules(store, workspace.id);
+  const mode = rules.changes[ADVANCE_RULE];
+  if (mode === 'block') return null;
+  const stage = await stageOf(store.db, subject.id, { lock: mode === 'allow' });
+  const move = proposeAdvance(stage, toolId, result);
+  if (!move) return null;
+  if (mode === 'allow') {
+    const applied = await setStage(store, {
+      workspaceId: workspace.id,
+      goalId: subject.id,
+      ...move,
+      actor: principal.name,
+    });
+    return { mode, applied: true, ...applied };
+  }
+  return { mode, applied: false, goalId: subject.id, toolId, ...move };
+}
+
+/* ── Routes ──────────────────────────────────────────────────────────────── */
+
+const routeInput = z
+  .object({
+    message: z.string().trim().min(1).max(2000),
+    goalId: z.string().uuid().optional(),
+    page: z.string().max(200).optional(),
+  })
+  .strict();
+const captureInput = z.object({ message: z.string().trim().min(4).max(2000) }).strict();
+const advanceInput = z
+  .object({
+    toolId: z.string().regex(/^T\d\d$/),
+    runId: z.string().uuid(),
+    from: z.enum(STAGES),
+    to: z.enum(STAGES),
+  })
+  .strict();
+
+const fail = (message, status) => {
+  throw Object.assign(new Error(message), { status });
+};
+
+function goalRecord(row) {
+  const data = JSON.parse(row.data);
+  return { ...data, id: row.id, version: row.version, createdAt: data.createdAt ?? row.created_at };
+}
+
+export function mountGoalNavigator(app, store) {
+  const { db, transaction, log } = store;
+
+  async function activeGoals(workspaceId) {
+    const rows = await db
+      .prepare(
+        "SELECT * FROM records WHERE workspace_id = ? AND kind = 'objective' ORDER BY created_at",
+      )
+      .all(workspaceId);
+    return rows.map(goalRecord);
+  }
+  async function goalById(workspaceId, id) {
+    const row = await db
+      .prepare("SELECT * FROM records WHERE id = ? AND workspace_id = ? AND kind = 'objective'")
+      .get(id, workspaceId);
+    if (!row) fail('Goal not found.', 404);
+    return goalRecord(row);
+  }
+
+  async function toolCard(workspace, toolId, why, { goal, purchased }) {
+    const code = PRIMARY[toolId];
+    const accessible =
+      (await hasToolAccess(store, workspace, code.toLowerCase())) ||
+      sourceIds(toolId).some((id) => purchased.has(id));
+    const tool = TOOLS[toolId];
+    return {
+      kind: 'tool',
+      id: toolId,
+      code,
+      title: tool.name,
+      why,
+      area: tool.area,
+      pointsCost: ENGINE_POINTS_COST,
+      accessible,
+      prefilled: Boolean(goal && goalPrefill(toolId, { goal })),
+    };
+  }
+
+  /** Suggestions for one request, tailored to the goal it is about and that goal's stage. */
+  app.post('/api/navigator/route', async (req, res) => {
+    const input = routeInput.parse(req.body);
+    const goals = await activeGoals(req.workspace.id);
+    const open = goals.filter((g) => g.status !== 'Complete');
+    let goal = input.goalId ? (goals.find((g) => g.id === input.goalId) ?? null) : null;
+    let matchedBy = goal ? 'selected' : null;
+    const matched = matchGoal(input.message, open);
+    if (matched && matched.goal.id !== goal?.id && (!goal || matched.score >= 4)) {
+      goal = matched.goal;
+      matchedBy = 'message';
+    }
+    const stage = goal ? await stageOf(db, goal.id) : null;
+    const purchased = await purchasedIds(store, req.workspace);
+    const suggestions = [];
+    const seen = new Set();
+
+    const ranked = scoreTools(input.message);
+    for (const r of ranked.slice(0, 3)) {
+      if (r.confidence < 0.5) break;
+      seen.add(r.toolId);
+      const fit = r.matched.length ? `Matches “${r.matched.slice(0, 2).join('”, “')}”. ` : '';
+      const forGoal = goal ? `Runs against “${goal.title}”` : 'Works from your own figures';
+      const prefill = goal && goalPrefill(r.toolId, { goal, goals: open });
+      suggestions.push(
+        await toolCard(
+          req.workspace,
+          r.toolId,
+          `${fit}${forGoal}${prefill ? `, with ${prefill.filled.join(' and ')} already filled in` : ''}.`,
+          { goal, purchased },
+        ),
+      );
+    }
+
+    // Specialists draft and act; offer one only when the request names that kind of work.
+    const agentId = chooseAgent(input.message, {
+      page: input.page ?? '',
+      context: req.workspace.context,
+    });
+    if (SPECIALIST_TITLES[agentId])
+      suggestions.push({
+        kind: 'specialist',
+        id: agentId,
+        title: SPECIALIST_TITLES[agentId],
+        why: goal
+          ? `Your Companion brings in the right specialist, with “${goal.title}” as context.`
+          : 'Your Companion brings in the right specialist for this.',
+      });
+
+    // A workspace area that fits the request better than any calculator ("hire two developers" is
+    // a job post before it is a workforce plan) goes first.
+    const areas = scoreDestinations(input.message).slice(0, 2);
+    const topTool = ranked[0]?.score ?? 0;
+    for (const d of areas) {
+      const card = { kind: 'area', id: d.id, title: d.title, why: d.why, href: d.href };
+      if (d.score >= topTool) suggestions.unshift(card);
+      else suggestions.push(card);
+    }
+
+    // The goal's own next move, so every answer also moves the goal on — not only the question.
+    let nextMove = null;
+    if (goal) {
+      const play = STAGE_PLAYS[stage];
+      nextMove = { stage, guidance: play.next };
+      for (const toolId of play.tools) {
+        if (seen.has(toolId) || suggestions.length >= 6) continue;
+        seen.add(toolId);
+        suggestions.push(
+          await toolCard(req.workspace, toolId, `Next step for this goal: ${play.next}`, {
+            goal,
+            purchased,
+          }),
+        );
+        break;
+      }
+    }
+
+    const capture = !goal ? goalFromText(input.message) : null;
+    res.json({
+      goal: goal ? { id: goal.id, title: goal.title, stage, matchedBy } : null,
+      captureGoal: capture ? { title: capture } : null,
+      nextMove,
+      suggestions,
+      reply: replyFor({ goal, stage, capture, suggestions }),
+    });
+  });
+
+  /** Everything a screen needs to work on a goal without asking for it again. */
+  app.get('/api/navigator/goals/:id/brief', async (req, res) => {
+    const goal = await goalById(req.workspace.id, req.params.id);
+    const stage = await stageOf(db, goal.id);
+    const results = await db
+      .prepare(
+        "SELECT agent_id, status, conclusion, computed_at FROM intelligence_results WHERE workspace_id = ? AND subject_kind = 'goal' AND subject_id = ? AND agent_id LIKE 'tool:%' ORDER BY computed_at DESC LIMIT 20",
+      )
+      .all(req.workspace.id, goal.id);
+    const purchased = await purchasedIds(store, req.workspace);
+    const play = STAGE_PLAYS[stage];
+    const next = [];
+    for (const toolId of play.tools)
+      next.push(await toolCard(req.workspace, toolId, play.next, { goal, purchased }));
+    const { rules } = await readAIRules(store, req.workspace.id);
+    res.json({
+      goal: {
+        id: goal.id,
+        title: goal.title,
+        success: goal.success,
+        targetDate: goal.targetDate,
+        priority: goal.priority,
+      },
+      stage,
+      advanceMode: rules.changes[ADVANCE_RULE],
+      guidance: play.next,
+      next,
+      results: results.map((r) => ({
+        toolId: r.agent_id.slice('tool:'.length),
+        tool: TOOLS[r.agent_id.slice('tool:'.length)]?.name ?? r.agent_id,
+        status: r.status,
+        conclusion: r.conclusion,
+        computedAt: r.computed_at,
+      })),
+    });
+  });
+
+  /** A tool's input for a goal: this goal's last run of the tool, else built from the goal. */
+  app.get('/api/navigator/prefill', async (req, res) => {
+    const code = String(req.query.tool ?? '');
+    const toolId = /^T\d\d$/.test(code) ? code : CODE_TO_TOOL[code.toUpperCase()];
+    if (!toolId || !TOOLS[toolId]) return res.status(404).json({ error: 'Unknown tool.' });
+    const goalId = String(req.query.goalId ?? '');
+    if (!z.string().uuid().safeParse(goalId).success)
+      return res.status(400).json({ error: 'Choose a goal first.' });
+    const goal = await goalById(req.workspace.id, goalId);
+    const last = await db
+      .prepare(
+        "SELECT input, created_at FROM agent_runs WHERE workspace_id = ? AND agent_id = ? AND subject_kind = 'goal' AND subject_id = ? ORDER BY created_at DESC LIMIT 1",
+      )
+      .get(req.workspace.id, PRIMARY[toolId].toLowerCase(), goal.id);
+    if (last) {
+      return res.json({
+        source: 'previous_run',
+        input: JSON.parse(last.input),
+        filled: ['your last run for this goal'],
+        at: last.created_at,
+      });
+    }
+    const goals = (await activeGoals(req.workspace.id)).filter((g) => g.status !== 'Complete');
+    const built = goalPrefill(toolId, { goal, goals, ownerName: req.user.name });
+    res.json(built ? { source: 'goal', ...built } : { source: 'none', input: null, filled: [] });
+  });
+
+  /** Captures a goal from how the person phrased it — no form to fill in again. */
+  app.post('/api/navigator/goals', requirePermission('work:write'), async (req, res) => {
+    const { message } = captureInput.parse(req.body);
+    const title = goalFromText(message) ?? message.replace(/\s+/g, ' ').slice(0, 120);
+    const result = await transaction(async () => {
+      const created = await store.insert(req.workspace.id, 'objective', {
+        title,
+        description: message.slice(0, 2000),
+        context: req.workspace.context,
+        priority: 'Medium',
+        status: 'Active',
+        targetDate: '',
+        constraints: '',
+        success: '',
+      });
+      await db
+        .prepare(
+          "INSERT INTO goal_lifecycle VALUES (?, ?, 'captured', ?) ON CONFLICT (goal_id) DO NOTHING",
+        )
+        .run(created.id, req.workspace.id, new Date().toISOString());
+      await log(req.workspace.id, req.user.name, 'Objective created', created.id, title);
+      return created;
+    });
+    res.status(201).json(result);
+  });
+
+  /** Confirms a move proposed after a run (AI rule "ask"). Re-checked: the rule must still allow
+   * it, the goal must still be at `from`, and the cited run must justify the move. */
+  app.post(
+    '/api/navigator/goals/:id/advance',
+    requirePermission('work:write'),
+    async (req, res) => {
+      const input = advanceInput.parse(req.body);
+      const goal = await goalById(req.workspace.id, req.params.id);
+      const { rules } = await readAIRules(store, req.workspace.id);
+      if (rules.changes[ADVANCE_RULE] === 'block')
+        fail('Your AI rules block goal stage changes. Update AI Settings to allow them.', 403);
+      const out = await transaction(async () => {
+        const run = await db
+          .prepare(
+            "SELECT output FROM agent_runs WHERE id = ? AND workspace_id = ? AND subject_kind = 'goal' AND subject_id = ?",
+          )
+          .get(input.runId, req.workspace.id, goal.id);
+        if (!run) fail('That tool run was not made for this goal.', 404);
+        const stage = await stageOf(db, goal.id, { lock: true });
+        if (stage !== input.from)
+          fail('This goal has moved on since. Reload to see where it stands.', 409);
+        const move = proposeAdvance(stage, input.toolId, JSON.parse(run.output));
+        if (!move || move.to !== input.to) fail('That result does not support this change.', 409);
+        return setStage(store, {
+          workspaceId: req.workspace.id,
+          goalId: goal.id,
+          ...move,
+          actor: req.user.name,
+        });
+      });
+      res.json(out);
+    },
+  );
+}
+
+/** One plain sentence answering the person, without route or system talk. */
+export function replyFor({ goal, stage, capture, suggestions }) {
+  const top = suggestions[0];
+  if (!top && !goal && !capture)
+    return 'Tell me a little more about what you are trying to achieve, and I will point you to the right place.';
+  const parts = [];
+  if (goal) parts.push(`This is about “${goal.title}”.`);
+  else if (capture)
+    parts.push(
+      `That sounds like a goal: “${capture.title}”. Save it once and every tool will work from it.`,
+    );
+  if (top)
+    parts.push(
+      `Start with ${top.title}${top.kind === 'tool' && top.prefilled ? ' — I have filled in what you already told me' : ''}.`,
+    );
+  if (goal && stage && STAGE_PLAYS[stage]) parts.push(STAGE_PLAYS[stage].next);
+  return parts.join(' ');
+}

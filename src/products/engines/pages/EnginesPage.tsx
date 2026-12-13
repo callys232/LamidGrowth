@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { api } from '../../../api';
+import { Button } from '../../../shared/ui/Button';
 import { Empty } from '../../../shared/ui/Empty';
 import { SkeletonList } from '../../../shared/ui/Skeleton';
 import { useEngineCatalog, type EngineSummary } from '../hooks/useEngineCatalog';
@@ -24,6 +25,12 @@ import { SchemaForm } from '../components/SchemaForm';
 import { AnchoredForm } from '../components/AnchoredForm';
 import { EngineResultView } from '../components/EngineResultView';
 import { EngineScope } from '../components/EngineScope';
+import { useWorkspace } from '../../workspace/components/WorkspaceShell';
+import { useActiveGoal, STAGE_LABEL } from '../../../shared/workspace/useActiveGoal';
+import { GoalBar } from '../../../shared/workspace/GoalBar';
+import { GoalNavigator } from '../../../shared/workspace/GoalNavigator';
+import { confirmAdvance, type GoalAdvance } from '../../../shared/workspace/navigator';
+import type { Objective } from '../../../types';
 import './engines-page.css';
 
 const AREAS = [
@@ -58,7 +65,34 @@ export function EnginesPage() {
   const { catalog, error } = useEngineCatalog();
   const [tab, setTab] = useState('All');
   const [selected, setSelected] = useState<EngineSummary | null>(null);
-  const run = useEngineRun(selected?.code ?? null);
+  const { state, refresh, notify } = useWorkspace();
+  const { goal, goals, setGoal } = useActiveGoal(state.workspace.id, state.objectives);
+  const [goalRefresh, setGoalRefresh] = useState(0);
+  const run = useEngineRun(selected?.code ?? null, false, goal?.id);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const [params, setParams] = useSearchParams();
+
+  /** Opens a tool by code — from a suggestion here, or a ?tool= link from the Companion. */
+  function pickTool(code: string) {
+    const engine = catalog?.engines.find((e) => e.code === code);
+    if (!engine) {
+      notify('That tool is not included in your plan yet.');
+      return;
+    }
+    setTab('All');
+    setSelected(engine);
+    requestAnimationFrame(() =>
+      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  }
+  useEffect(() => {
+    const code = params.get('tool');
+    if (!code || !catalog) return;
+    pickTool(code);
+    params.delete('tool');
+    setParams(params, { replace: true });
+    // Runs once the catalog has loaded; pickTool reads the latest catalog.
+  }, [catalog, params]);
   const [coverage, setCoverage] = useState<Coverage | null>(null);
   useEffect(() => {
     api<Coverage>('/engines/catalog/coverage', undefined, 'GET')
@@ -90,12 +124,23 @@ export function EnginesPage() {
         </p>
       )}
 
+      <GoalBar goal={goal} goals={goals} onChange={setGoal} refreshKey={goalRefresh} />
+      <GoalNavigator
+        goal={goal}
+        onPickTool={pickTool}
+        onGoalMatched={setGoal}
+        onGoalCaptured={async (goalId) => {
+          await refresh();
+          setGoal(goalId);
+          notify('Goal saved. Every tool will now work from it.');
+        }}
+      />
+
       {coverage && (
         <p className="activity-feed-status">
           {coverage.totalEntries} tools, each built on a named method or standard.{' '}
-          {coverage.validation.calculationTested} have figures checked against hand-worked
-          answers; {coverage.validation.methodReviewed} have had their method independently
-          reviewed.
+          {coverage.validation.calculationTested} have figures checked against hand-worked answers;{' '}
+          {coverage.validation.methodReviewed} have had their method independently reviewed.
         </p>
       )}
 
@@ -144,13 +189,22 @@ export function EnginesPage() {
             ))}
           </ul>
 
-          <div className="engines-detail">
+          <div className="engines-detail" ref={detailRef}>
             {!selected ? (
               <Empty title="Pick a diagnostic">
                 Choose one from the list to see what it measures and run it.
               </Empty>
             ) : (
-              <EngineDetailPanel key={selected.code} engine={selected} run={run} />
+              <EngineDetailPanel
+                key={selected.code}
+                engine={selected}
+                run={run}
+                goal={goal}
+                onGoalMoved={(message) => {
+                  setGoalRefresh((n) => n + 1);
+                  notify(message);
+                }}
+              />
             )}
           </div>
         </div>
@@ -197,11 +251,15 @@ export function EnginesPage() {
 function EngineDetailPanel({
   engine,
   run,
+  goal,
+  onGoalMoved,
 }: {
   engine: EngineSummary;
   run: ReturnType<typeof useEngineRun>;
+  goal: Objective | null;
+  onGoalMoved: (message: string) => void;
 }) {
-  const { manifest, running, result, error, run: submit } = run;
+  const { manifest, running, result, error, run: submit, reset, prefill, prefillReady } = run;
 
   return (
     <div className="engines-detail-inner">
@@ -222,17 +280,45 @@ function EngineDetailPanel({
         </p>
       )}
 
-      {!manifest ? (
+      {goal && !result && (
+        <p className="engines-goal-note">
+          Running for <strong>{goal.title}</strong>
+          {prefill?.filled.length
+            ? ` — filled in from ${prefill.filled.join(' and ')}. Check it and add your figures.`
+            : '.'}
+        </p>
+      )}
+
+      {!manifest || !prefillReady ? (
         <SkeletonList rows={3} />
       ) : result ? (
-        <EngineResultView
-          pointsCharged={result.pointsCharged}
-          balance={result.balance}
-          nextSteps={result.nextSteps}
-          result={result.result}
-        />
+        <>
+          {result.goalAdvance && result.runId && (
+            <GoalMove
+              advance={result.goalAdvance}
+              runId={result.runId}
+              goalTitle={goal?.title}
+              onMoved={onGoalMoved}
+            />
+          )}
+          <EngineResultView
+            pointsCharged={result.pointsCharged}
+            balance={result.balance}
+            nextSteps={result.nextSteps}
+            result={result.result}
+          />
+          <Button variant="secondary" onClick={reset}>
+            Adjust and run again
+          </Button>
+        </>
       ) : (
-        <EngineForm manifest={manifest} submitting={running} onSubmit={submit} />
+        <EngineForm
+          key={`${manifest.code}:${prefill?.source ?? 'blank'}`}
+          manifest={manifest}
+          submitting={running}
+          onSubmit={submit}
+          prefill={prefill?.input ?? null}
+        />
       )}
     </div>
   );
@@ -244,10 +330,13 @@ export function EngineForm({
   manifest,
   submitting,
   onSubmit,
+  prefill = null,
 }: {
   manifest: NonNullable<ReturnType<typeof useEngineRun>['manifest']>;
   submitting: boolean;
   onSubmit: (input: Record<string, unknown>) => void;
+  /** Starting values already known for the active goal (see useEngineRun). */
+  prefill?: Record<string, unknown> | null;
 }) {
   switch (manifest.inputs.kind) {
     case 'schema': {
@@ -259,6 +348,7 @@ export function EngineForm({
           fields={spec.fields}
           tables={spec.tables}
           example={manifest.example}
+          prefill={prefill}
           onSubmit={onSubmit}
           submitting={submitting}
         />
@@ -274,6 +364,7 @@ export function EngineForm({
           levels={spec.levels}
           evidence={spec.evidence}
           example={manifest.example}
+          prefill={prefill}
           onSubmit={onSubmit}
           submitting={submitting}
         />
@@ -338,13 +429,13 @@ export function EngineForm({
     case 'scenario-decision':
       return <ScenarioDecisionForm onSubmit={onSubmit} submitting={submitting} />;
     case 'roadmap':
-      return <RoadmapForm onSubmit={onSubmit} submitting={submitting} />;
+      return <RoadmapForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'optimisation':
       return <OptimisationForm onSubmit={onSubmit} submitting={submitting} />;
     case 'selection':
-      return <SelectorForm onSubmit={onSubmit} submitting={submitting} />;
+      return <SelectorForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'conflict':
-      return <ConflictForm onSubmit={onSubmit} submitting={submitting} />;
+      return <ConflictForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     default:
       return (
         <Empty title="Form coming soon">
@@ -353,4 +444,72 @@ export function EngineForm({
         </Empty>
       );
   }
+}
+
+/** What a completed run did for the goal: moved it on (AI rules "allow"), or proposes the move
+ * for the person to confirm (AI rules "ask"). */
+function GoalMove({
+  advance,
+  runId,
+  goalTitle,
+  onMoved,
+}: {
+  advance: GoalAdvance;
+  runId: string;
+  goalTitle?: string;
+  onMoved: (message: string) => void;
+}) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'dismissed'>(
+    advance.applied ? 'done' : 'idle',
+  );
+  const [error, setError] = useState('');
+  const to = STAGE_LABEL[advance.to] ?? advance.to;
+  const name = goalTitle ? `“${goalTitle}”` : 'This goal';
+  useEffect(() => {
+    if (advance.applied) onMoved(`${name} moved to ${to}.`);
+    // Announce an automatic move once, when the result arrives.
+  }, [advance]);
+  if (state === 'dismissed') return null;
+  return (
+    <div className="engines-goal-move" role="status">
+      {state === 'done' ? (
+        <p>
+          {name} is now <strong>{to}</strong>. {advance.reason}
+        </p>
+      ) : (
+        <>
+          <p>
+            {advance.reason} Move {name} to <strong>{to}</strong>?
+          </p>
+          <div className="engines-goal-move-actions">
+            <Button
+              disabled={state === 'busy'}
+              onClick={async () => {
+                setState('busy');
+                setError('');
+                try {
+                  await confirmAdvance(advance, runId);
+                  setState('done');
+                  onMoved(`${name} moved to ${to}.`);
+                } catch (e) {
+                  setError((e as Error).message);
+                  setState('idle');
+                }
+              }}
+            >
+              Yes, move it
+            </Button>
+            <Button variant="ghost" onClick={() => setState('dismissed')}>
+              Not yet
+            </Button>
+          </div>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
 }

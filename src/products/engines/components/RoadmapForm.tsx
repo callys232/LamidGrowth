@@ -13,9 +13,12 @@ const FIELDS: FieldDef[] = [
 /** Roadmap sequencing (C06, G04, G07, Q31, Q56, A03, A26) — initiatives sequenced into a phased
  * schedule under a per-period capacity constraint. Dependencies between initiatives aren't
  * captured in this cut of the form; add them as separate rows and sequence manually if needed. */
+type PrefillInitiative = { name?: string; value?: number; effort?: number; mandatory?: boolean };
+
 export function RoadmapForm({
   onSubmit,
   submitting,
+  prefill,
 }: {
   onSubmit: (input: {
     initiatives: unknown[];
@@ -24,11 +27,31 @@ export function RoadmapForm({
     periodLabel: string;
   }) => void;
   submitting: boolean;
+  /** Initiatives and settings already known (the goal, or this goal's last run). */
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [rows, setRows] = useState<Row[]>([defaultRow(FIELDS, 0)]);
-  const [periods, setPeriods] = useState(4);
-  const [capacityPerPeriod, setCapacityPerPeriod] = useState(10);
-  const [periodLabel, setPeriodLabel] = useState('Quarter');
+  const [rows, setRows] = useState<Row[]>(() => {
+    const src = Array.isArray(prefill?.initiatives)
+      ? (prefill.initiatives as PrefillInitiative[])
+      : [];
+    return src.length
+      ? src.map((r, i) => ({
+          ...defaultRow(FIELDS, i),
+          id: `row-prefill-${i}`,
+          name: r.name ?? '',
+          value: r.value ?? 3,
+          effort: r.effort ?? 2,
+          mandatory: Boolean(r.mandatory),
+        }))
+      : [defaultRow(FIELDS, 0)];
+  });
+  const [periods, setPeriods] = useState(() => Number(prefill?.periods) || 4);
+  const [capacityPerPeriod, setCapacityPerPeriod] = useState(
+    () => Number(prefill?.capacityPerPeriod) || 10,
+  );
+  const [periodLabel, setPeriodLabel] = useState(() =>
+    typeof prefill?.periodLabel === 'string' ? prefill.periodLabel : 'Quarter',
+  );
 
   return (
     <form

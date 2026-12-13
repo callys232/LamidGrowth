@@ -11,7 +11,11 @@ export interface Policy {
     maxPointsPerRequest: number;
     instructions: string;
     changes: Record<
-      'action.prepare' | 'progress.snapshot' | 'review.reminder' | 'capability.run',
+      | 'action.prepare'
+      | 'progress.snapshot'
+      | 'review.reminder'
+      | 'capability.run'
+      | 'goal.advance',
       'block' | 'ask' | 'allow'
     >;
   };

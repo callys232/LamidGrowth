@@ -105,6 +105,7 @@ export function IntelligencePolicySlide({
                   ['progress.snapshot', 'Record progress'],
                   ['review.reminder', 'Create reminders'],
                   ['capability.run', 'Run tools (charges points)'],
+                  ['goal.advance', 'Move a goal to its next stage when a tool result supports it'],
                 ] as const
               ).map(([key, label]) => (
                 <Field key={key} label={label}>

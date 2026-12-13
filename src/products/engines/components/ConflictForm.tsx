@@ -22,14 +22,38 @@ const FIELDS: FieldDef[] = [
 
 /** Q06 — objectives checked pairwise for directional contradiction. One metric-effect per
  * objective in this cut of the form; leave "Metric" blank to skip pairwise checking for a row. */
+type Effect = { metric?: string; direction?: string; magnitude?: number };
+type PrefillObjective = { name?: string; priority?: number; effects?: Effect[] };
+
+/** Rows from a prefill (all the person's goals, or their last run), padded to the two the check needs. */
+function startRows(prefill?: Record<string, unknown> | null): Row[] {
+  const src = Array.isArray(prefill?.objectives) ? (prefill.objectives as PrefillObjective[]) : [];
+  const rows: Row[] = src.map((o, i) => {
+    const e = o.effects?.[0] ?? {};
+    return {
+      ...defaultRow(FIELDS, i),
+      id: `row-prefill-${i}`,
+      name: o.name ?? '',
+      priority: o.priority ?? 3,
+      metric: e.metric ?? '',
+      direction: e.direction ?? 'increases',
+      magnitude: e.magnitude ?? 3,
+    };
+  });
+  while (rows.length < 2) rows.push(defaultRow(FIELDS, rows.length));
+  return rows;
+}
+
 export function ConflictForm({
   onSubmit,
   submitting,
+  prefill,
 }: {
   onSubmit: (input: { objectives: unknown[] }) => void;
   submitting: boolean;
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [rows, setRows] = useState<Row[]>([defaultRow(FIELDS, 0), defaultRow(FIELDS, 1)]);
+  const [rows, setRows] = useState<Row[]>(() => startRows(prefill));
 
   return (
     <form

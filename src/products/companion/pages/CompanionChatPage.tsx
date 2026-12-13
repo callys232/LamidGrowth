@@ -5,6 +5,9 @@ import { Button } from '../../../shared/ui/Button';
 import { Field } from '../../../shared/ui/Field';
 import { documentAgentIds, useCompanionChat, type AgentManifest } from '../hooks/useCompanionChat';
 import { CompanionTasks } from '../components/CompanionTasks';
+import { useNavigate } from 'react-router-dom';
+import { GoalBar } from '../../../shared/workspace/GoalBar';
+import { SuggestionList } from '../../../shared/workspace/GoalNavigator';
 
 const gateLabel: Record<AgentManifest['humanGate'], string> = {
   none: 'Observes only',
@@ -32,6 +35,7 @@ export function CompanionChatPage() {
       .catch(() => {});
   }, []);
   const chat = useCompanionChat(agents);
+  const navigate = useNavigate();
 
   return (
     <section className="companion-chat">
@@ -42,6 +46,8 @@ export function CompanionChatPage() {
           yourself.
         </p>
       </header>
+
+      <GoalBar goal={chat.goal} goals={chat.goals} onChange={chat.setGoal} />
 
       {agents.length > 0 && (
         <details className="companion-chat-roster">
@@ -84,6 +90,13 @@ export function CompanionChatPage() {
                   </div>
                 )}
                 <p>{turn.text}</p>
+                {turn.role === 'agent' && turn.suggestions && (
+                  <SuggestionList
+                    suggestions={turn.suggestions}
+                    message={chat.turns[index - 1]?.text ?? ''}
+                    onPickTool={(code) => navigate(`/os/engines?tool=${encodeURIComponent(code)}`)}
+                  />
+                )}
                 {turn.role === 'agent' && turn.humanHandoffRequested && (
                   <p className="companion-chat-handoff-note">
                     This also went to a qualified human expert for review — you'll see it move in

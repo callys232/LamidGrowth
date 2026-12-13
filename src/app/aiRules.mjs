@@ -35,6 +35,9 @@ export const aiRulesSchema = z
         'progress.snapshot': z.enum(changeModes).default('ask'),
         'review.reminder': z.enum(changeModes).default('ask'),
         'capability.run': z.enum(changeModes).default('ask'),
+        // Moving a goal to its next lifecycle stage when a completed tool result is evidence for
+        // it (see goalNavigator.mjs). "ask" returns the move for the person to confirm.
+        'goal.advance': z.enum(changeModes).default('ask'),
       })
       .strict()
       .default({}),
