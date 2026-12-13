@@ -196,3 +196,29 @@ test('the reply speaks to the goal and the next move, never the route', () => {
   assert.match(reply, /Force Field Analysis/);
   assert.doesNotMatch(reply, /\/os\/|\/api\/|T\d\d/);
 });
+
+test('growth pathways start from the goal as the first pathway', () => {
+  const growth = goalPrefill('T52', { goal: goals[0], goals });
+  assert.deepEqual(growth.input, { pathways: [{ name: 'Grow revenue 20% by December' }] });
+});
+
+test('Companion agents put the active goal, its actions and its results first', async () => {
+  const { focusOnGoal } = await import('../src/app/agents.mjs');
+  const sources = [
+    { kind: 'objective', id: 'a', data: { title: 'Other goal' } },
+    { kind: 'action', id: 'x', data: { objectiveId: 'b' } },
+    { kind: 'tool_result', id: 't-a', data: { subject: { kind: 'goal', id: 'a' } } },
+    { kind: 'objective', id: 'b', data: { title: 'Active goal' } },
+    { kind: 'tool_result', id: 't-b', data: { subject: { kind: 'goal', id: 'b' } } },
+  ];
+  const { sources: ordered, focus } = focusOnGoal(sources, 'b');
+  assert.equal(focus.id, 'b');
+  assert.deepEqual(
+    ordered.map((s) => s.id),
+    ['b', 'x', 't-b', 'a', 't-a'],
+  );
+  // A goal id not among this workspace's own sources focuses nothing.
+  const none = focusOnGoal(sources, 'not-mine');
+  assert.equal(none.focus, null);
+  assert.equal(none.sources, sources);
+});

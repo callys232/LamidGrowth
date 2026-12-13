@@ -386,6 +386,7 @@ export function EngineForm({
           periods={spec.periods}
           onSubmit={onSubmit}
           submitting={submitting}
+          prefill={prefill}
         />
       );
     }
@@ -418,20 +419,21 @@ export function EngineForm({
           questions={manifest.decisionQuality.questions}
           onSubmit={onSubmit}
           submitting={submitting}
+          prefill={prefill}
         />
       ) : (
         <SkeletonList rows={3} />
       );
     case 'growth-pathways':
-      return <GrowthPathwaysForm onSubmit={onSubmit} submitting={submitting} />;
+      return <GrowthPathwaysForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'bench-strength':
-      return <BenchStrengthForm onSubmit={onSubmit} submitting={submitting} />;
+      return <BenchStrengthForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'scenario-decision':
-      return <ScenarioDecisionForm onSubmit={onSubmit} submitting={submitting} />;
+      return <ScenarioDecisionForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'roadmap':
       return <RoadmapForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'optimisation':
-      return <OptimisationForm onSubmit={onSubmit} submitting={submitting} />;
+      return <OptimisationForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'selection':
       return <SelectorForm onSubmit={onSubmit} submitting={submitting} prefill={prefill} />;
     case 'conflict':

@@ -105,7 +105,6 @@ export function IntelligencePolicySlide({
                   ['progress.snapshot', 'Record progress'],
                   ['review.reminder', 'Create reminders'],
                   ['capability.run', 'Run tools (charges points)'],
-                  ['goal.advance', 'Move a goal to its next stage when a tool result supports it'],
                 ] as const
               ).map(([key, label]) => (
                 <Field key={key} label={label}>
@@ -120,6 +119,21 @@ export function IntelligencePolicySlide({
                 Allow applies only to the steps and inputs in a workflow you explicitly start, until
                 its expiry. Changing these rules takes effect before the next step. Goal edits,
                 deletion, dates, and budgets are controlled directly by people.
+              </p>
+            </fieldset>
+            <fieldset>
+              <legend>Moving goals forward</legend>
+              <Field label="When a tool result shows a goal can move to its next stage">
+                <select name="goal.advance" defaultValue={policy.rules.changes['goal.advance']}>
+                  <option value="block">Never move my goals</option>
+                  <option value="ask">Ask me after each result</option>
+                  <option value="allow">Move them automatically</option>
+                </select>
+              </Field>
+              <p>
+                This covers results from any tool, specialist or workflow run for a goal. Moves are
+                one stage at a time, logged, and never make a goal active, achieved or abandoned:
+                those stay your decision.
               </p>
             </fieldset>
             <Field label="Planning preferences for AI">

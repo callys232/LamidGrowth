@@ -675,6 +675,9 @@ export function goalPrefill(
     filled.push(
       portfolio.length > 1 ? `all ${portfolio.length} of your goals as options` : 'your goal',
     );
+  } else if (spec.kind === 'growth-pathways') {
+    input.pathways = [{ name: title }];
+    filled.push('your goal as the first pathway');
   } else if (spec.kind === 'roadmap') {
     input.initiatives = [
       {

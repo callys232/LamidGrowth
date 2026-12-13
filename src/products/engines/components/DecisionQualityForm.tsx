@@ -11,6 +11,7 @@ export function DecisionQualityForm({
   questions,
   onSubmit,
   submitting,
+  prefill,
 }: {
   requirements: DecisionQualityRequirement[];
   questions: DecisionQualityQuestion[];
@@ -20,10 +21,20 @@ export function DecisionQualityForm({
     reversibility: string;
   }) => void;
   submitting: boolean;
+  /** Starting values already known (this goal's last run of the tool, or the goal). */
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [consequence, setConsequence] = useState('moderate');
-  const [reversibility, setReversibility] = useState('costly');
+  const [answers, setAnswers] = useState<Record<string, number>>(() =>
+    prefill?.answers && typeof prefill.answers === 'object'
+      ? (prefill.answers as Record<string, number>)
+      : {},
+  );
+  const [consequence, setConsequence] = useState(() =>
+    typeof prefill?.consequence === 'string' ? prefill.consequence : 'moderate',
+  );
+  const [reversibility, setReversibility] = useState(() =>
+    typeof prefill?.reversibility === 'string' ? prefill.reversibility : 'costly',
+  );
 
   const answeredCount = Object.keys(answers).length;
 

@@ -67,15 +67,33 @@ const FIELDS: FieldDef[] = [
 ];
 
 /** G03 — candidate growth pathways compared against each other under a capacity constraint. */
+
+const listOf = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
 export function GrowthPathwaysForm({
   onSubmit,
   submitting,
+  prefill,
 }: {
   onSubmit: (input: { pathways: unknown[]; capacity: number }) => void;
   submitting: boolean;
+  /** Starting values already known (this goal's last run of the tool, or the goal). */
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [rows, setRows] = useState<Row[]>([defaultRow(FIELDS, 0)]);
-  const [capacity, setCapacity] = useState(3);
+  const [rows, setRows] = useState<Row[]>(() => {
+    const rows: Row[] = listOf<Record<string, unknown>>(prefill?.pathways).map((p, i) => {
+      const row = defaultRow(FIELDS, i);
+      for (const f of FIELDS) {
+        const v = p[f.key];
+        // Selects hold strings (horizon '1', confidence '0'); the run sent numbers.
+        if (v !== undefined && v !== null)
+          row[f.key] = f.type === 'select' ? String(v) : (v as string | number);
+      }
+      return { ...row, id: `row-prefill-${i}` };
+    });
+    return rows.length ? rows : [defaultRow(FIELDS, 0)];
+  });
+  const [capacity, setCapacity] = useState(() => Number(prefill?.capacity) || 3);
 
   return (
     <form
