@@ -129,8 +129,9 @@ test('consent, version, feature, source and provider failures do not invoke AI',
   await assert.rejects(f.run({ ...f.input, today: '2026-02-30' }));
   await assert.rejects(f.run({ ...f.input, rulesVersion: 0 }), /rules changed/);
   await assert.rejects(f.run(f.input, null), /not configured/);
-  f.policy.rules = { reviews: false };
-  await assert.rejects(f.run(), /block reviews/);
+  // The briefing has its own switch, separate from goal reviews.
+  f.policy.rules = { briefings: false };
+  await assert.rejects(f.run(), /block briefings/);
   f.policy.rules = { allowedSources: [] };
   await assert.rejects(f.run(), /data rules/);
   f.policy.rules = {};

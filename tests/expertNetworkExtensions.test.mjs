@@ -340,7 +340,7 @@ test('AI-human handoff: the Companion agent automatically raises a handoff for a
 
   const plain = await request(
     '/companion/messages',
-    { message: 'What is going on right now?', consent: true },
+    { confirm: true, message: 'What is going on right now?', consent: true },
     client,
   );
   assert.equal(plain.status, 201);
@@ -348,7 +348,7 @@ test('AI-human handoff: the Companion agent automatically raises a handoff for a
 
   const regulated = await request(
     '/companion/messages',
-    {
+    { confirm: true,
       message: 'I need licensed legal review of this vendor contract before signing.',
       consent: true,
     },

@@ -209,18 +209,18 @@ test('Companion enforces verification, workspace opt-in and consent, with one pr
   // before ever reaching those gates, hiding what this test is meant to prove.
   await f.store.db.prepare("UPDATE workspaces SET tier = 'enterprise'").run();
   assert.equal(
-    (await f.call('/companion/messages', { message: 'Help me', consent: true }, a.cookie)).status,
+    (await f.call('/companion/messages', { confirm: true, message: 'Help me', consent: true }, a.cookie)).status,
     403,
   );
   await f.verify(a);
   assert.equal(
-    (await f.call('/companion/messages', { message: 'Help me', consent: true }, a.cookie)).status,
+    (await f.call('/companion/messages', { confirm: true, message: 'Help me', consent: true }, a.cookie)).status,
     403,
   );
   assert.equal(calls, 0);
   await f.call('/ai/settings', { enabled: true, dailyLimit: 10, version: 0 }, a.cookie, 'PATCH');
-  assert.equal((await f.call('/companion/messages', { message: 'Help me' }, a.cookie)).status, 403);
-  const body = { message: 'Help me', consent: true },
+  assert.equal((await f.call('/companion/messages', { confirm: true, message: 'Help me' }, a.cookie)).status, 403);
+  const body = { message: 'Help me', consent: true, confirm: true },
     headers = { 'Idempotency-Key': 'concurrent-launch-test' };
   const first = f.call('/companion/messages', body, a.cookie, 'POST', headers);
   await waitForProvider(() => release, first);
@@ -267,7 +267,7 @@ test('revocation during a provider request rejects the late result and refunds o
   // specialist gated by entitlements.mjs, independent of the AI-rules revocation this test exercises.
   await f.store.db.prepare("UPDATE workspaces SET tier = 'enterprise'").run();
   await f.call('/ai/settings', { enabled: true, dailyLimit: 10, version: 0 }, a.cookie, 'PATCH');
-  const result = f.call('/companion/messages', { message: 'Help me', consent: true }, a.cookie);
+  const result = f.call('/companion/messages', { confirm: true, message: 'Help me', consent: true }, a.cookie);
   await waitForProvider(() => release, result);
   await f.call('/ai/settings', { enabled: false, dailyLimit: 10, version: 1 }, a.cookie, 'PATCH');
   release();

@@ -343,7 +343,7 @@ test('the invoice generator only invoices approved milestones, with an exact det
   // Before approval: the invoice generator must refuse, not invent an amount.
   const tooEarly = await request(
     '/companion/messages',
-    { message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
+    { confirm: true, message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
     client,
   );
   assert.equal(tooEarly.status, 201);
@@ -370,7 +370,7 @@ test('the invoice generator only invoices approved milestones, with an exact det
 
   const invoice = await request(
     '/companion/messages',
-    { message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
+    { confirm: true, message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
     client,
   );
   assert.equal(invoice.status, 201);
@@ -385,7 +385,7 @@ test('the invoice generator only invoices approved milestones, with an exact det
   const stranger = await signup('Invoice Stranger', 'invoice-stranger@example.test');
   const strangerAttempt = await request(
     '/companion/messages',
-    { message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
+    { confirm: true, message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
     stranger,
   );
   assert.equal(strangerAttempt.status, 403);
@@ -437,7 +437,7 @@ test('invoice numbers start at 0001 per issuer and year, and re-invoicing a mile
   const invoiceFor = (milestoneId, cookie) =>
     request(
       '/companion/messages',
-      { message: 'generate an invoice for this milestone', milestoneId },
+      { confirm: true, message: 'generate an invoice for this milestone', milestoneId },
       cookie,
     );
 
@@ -472,7 +472,7 @@ test('an invoice names who it is from and who it is billed to, with no internal 
   await approveMilestone(milestone.data.id, client, freelancer);
   const invoice = await request(
     '/companion/messages',
-    { message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
+    { confirm: true, message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
     freelancer,
   );
   assert.equal(invoice.status, 201);
@@ -688,7 +688,7 @@ test('re-issuing an existing invoice costs nothing — the charge is for issuing
   const issue = () =>
     request(
       '/companion/messages',
-      { message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
+      { confirm: true, message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
       freelancer,
     );
   const first = await issue();

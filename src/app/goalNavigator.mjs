@@ -24,6 +24,7 @@ import { purchasedIds, sourceIds, ENGINE_POINTS_COST } from './engines.mjs';
 import { invalidateRecommendations } from './recommendations.mjs';
 import { emitDomainEvent } from './connectors.mjs';
 import { requirePermission } from './policy.mjs';
+import { learnedOutcomes, boostFrom, applyBoost } from './orchestrationFeedback.mjs';
 
 /* ── Language ─────────────────────────────────────────────────────────────── */
 
@@ -1881,11 +1882,19 @@ export function mountGoalNavigator(app, store) {
     const suggestions = [];
     const seen = new Set();
 
-    const ranked = scoreTools(input.message);
+    // What worked (or did not) for this kind of goal in this workspace nudges the ranking.
+    const routedType = classifyGoal(goal ?? { title: input.message });
+    const learning = (await readAIRules(store, req.workspace.id)).rules.learnFromOutcomes;
+    const ranked = applyBoost(
+      scoreTools(input.message, { limit: 8 }),
+      learning ? boostFrom(await learnedOutcomes(store, req.workspace.id, routedType)) : {},
+    );
     for (const r of ranked.slice(0, 3)) {
       if (r.confidence < 0.5) break;
       seen.add(r.toolId);
-      const fit = r.matched.length ? `Matches “${r.matched.slice(0, 2).join('”, “')}”. ` : '';
+      const fit = `${r.matched.length ? `Matches “${r.matched.slice(0, 2).join('”, “')}”. ` : ''}${
+        r.learned > 0 ? 'It has worked well for goals like this here. ' : ''
+      }`;
       const forGoal = goal ? `Runs against “${goal.title}”` : 'Works from your own figures';
       const prefill = goal && goalPrefill(r.toolId, { goal, goals: open });
       suggestions.push(

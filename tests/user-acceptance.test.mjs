@@ -244,7 +244,7 @@ async function runScenario({
 
   const companionAsClient = await request(
     '/companion/messages',
-    { message: companionMessage, consent: true },
+    { confirm: true, message: companionMessage, consent: true },
     client,
   );
   record(
@@ -255,7 +255,7 @@ async function runScenario({
 
   const companionSpecialist = await request(
     '/companion/messages',
-    { message: specialistMessage, consent: true },
+    { confirm: true, message: specialistMessage, consent: true },
     client,
   );
   record(

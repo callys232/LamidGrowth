@@ -302,7 +302,7 @@ test('ten concurrent Companion messages from the same user never over-deduct poi
   const before = (await request('/points', undefined, client, 'GET')).data.balance;
   const results = await Promise.all(
     Array.from({ length: 10 }, () =>
-      request('/companion/messages', { message: 'what changed recently', consent: true }, client),
+      request('/companion/messages', { confirm: true, message: 'what changed recently', consent: true }, client),
     ),
   );
   assert.ok(results.every((r) => r.status === 201));

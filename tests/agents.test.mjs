@@ -67,7 +67,7 @@ async function demo() {
 }
 
 test('companion messages require authentication', async () => {
-  assert.equal((await request('/companion/messages', { message: 'hello' })).status, 401);
+  assert.equal((await request('/companion/messages', { confirm: true, message: 'hello' })).status, 401);
 });
 
 test('companion agent catalog lists the seeded agents', async () => {
@@ -122,7 +122,7 @@ test('a signal, capability, analytics, or market question routes to its speciali
     ['what does the market and our competitors look like?', 'market-intelligence'],
   ];
   for (const [message, expectedAgentId] of cases) {
-    const result = await request('/companion/messages', { message, consent: true }, cookie);
+    const result = await request('/companion/messages', { confirm: true, message, consent: true }, cookie);
     assert.equal(result.status, 201, message);
     assert.equal(result.data.agentId, expectedAgentId, message);
   }
@@ -132,7 +132,7 @@ test('a generic question routes to the read-only context curator agent', async (
   const cookie = await enableAI(await signup('Routing Generic', 'routing-generic@example.test'));
   const result = await request(
     '/companion/messages',
-    { message: 'What is going on right now?', consent: true },
+    { confirm: true, message: 'What is going on right now?', consent: true },
     cookie,
   );
   assert.equal(result.status, 201, JSON.stringify(result.data));
@@ -147,7 +147,7 @@ test('a diagnostic-style question routes to the diagnostic intelligence agent', 
   );
   const result = await request(
     '/companion/messages',
-    { message: 'Can you run a health check and assess our current risk?', consent: true },
+    { confirm: true, message: 'Can you run a health check and assess our current risk?', consent: true },
     cookie,
   );
   assert.equal(result.status, 201);
@@ -180,7 +180,7 @@ test('a workflow command routes to the orchestration agent and never bypasses ap
 
   const listMessage = await request(
     '/companion/messages',
-    { message: 'show me my workflows' },
+    { confirm: true, message: 'show me my workflows' },
     cookie,
   );
   assert.equal(listMessage.status, 201);
@@ -257,7 +257,7 @@ test('a workspace member cannot use the mutating workflow-orchestration agent', 
   // A read-only, observation-only message still works for a plain member (work:write is enough).
   const readOnly = await request(
     '/companion/messages',
-    { message: 'what is going on right now?', consent: true },
+    { confirm: true, message: 'what is going on right now?', consent: true },
     member.cookie,
   );
   assert.equal(readOnly.status, 201);
@@ -277,7 +277,7 @@ test('a successful agent run debits points and reports the new balance', async (
   const before = (await request('/points', undefined, cookie, 'GET')).data.balance;
   const result = await request(
     '/companion/messages',
-    { message: 'what is going on right now?', consent: true },
+    { confirm: true, message: 'what is going on right now?', consent: true },
     cookie,
   );
   assert.equal(result.status, 201);
@@ -295,7 +295,7 @@ test('a failed agent run refunds the points it charged', async () => {
   const before = (await request('/points', undefined, cookie, 'GET')).data.balance;
   const failed = await request(
     '/companion/messages',
-    { message: 'what is going on right now?' },
+    { confirm: true, message: 'what is going on right now?' },
     cookie,
   );
   assert.equal(failed.status, 503);
@@ -320,7 +320,7 @@ test('an agent is rejected before it runs if the workspace has too few points', 
   await store.db.prepare('UPDATE users SET points_balance = 0 WHERE id = ?').run(state.user.id);
   const result = await request(
     '/companion/messages',
-    { message: 'what is going on right now?' },
+    { confirm: true, message: 'what is going on right now?' },
     cookie,
   );
   assert.equal(result.status, 402);
@@ -472,7 +472,7 @@ test('the proposal drafter grounds its draft in the real job and rejects unrelat
 
   const asClient = await request(
     '/companion/messages',
-    { message: 'draft a proposal for this job', jobId: job.data.id, consent: true },
+    { confirm: true, message: 'draft a proposal for this job', jobId: job.data.id, consent: true },
     client,
   );
   assert.equal(asClient.status, 201);
@@ -483,7 +483,7 @@ test('the proposal drafter grounds its draft in the real job and rejects unrelat
 
   const asStranger = await request(
     '/companion/messages',
-    { message: 'draft a proposal for this job', jobId: job.data.id },
+    { confirm: true, message: 'draft a proposal for this job', jobId: job.data.id },
     stranger,
   );
   assert.equal(asStranger.status, 403);
@@ -505,7 +505,7 @@ test('the 9 new commercial document tools reject a missing job/proposal before c
     'can you draft a contract for this?',
   ];
   for (const message of cases) {
-    const result = await request('/companion/messages', { message }, cookie);
+    const result = await request('/companion/messages', { confirm: true, message }, cookie);
     assert.equal(result.status, 422, message);
     assert.ok(typeof result.data.error === 'string' && result.data.error.length > 0, message);
   }
@@ -553,7 +553,7 @@ test('the scope builder grounds its draft in the real job and rejects unrelated 
 
   const asClient = await request(
     '/companion/messages',
-    { message: 'draft the scope of work', jobId: job.data.id, consent: true },
+    { confirm: true, message: 'draft the scope of work', jobId: job.data.id, consent: true },
     client,
   );
   assert.equal(asClient.status, 201);
@@ -562,7 +562,7 @@ test('the scope builder grounds its draft in the real job and rejects unrelated 
 
   const asStranger = await request(
     '/companion/messages',
-    { message: 'draft the scope of work', jobId: job.data.id },
+    { confirm: true, message: 'draft the scope of work', jobId: job.data.id },
     stranger,
   );
   assert.equal(asStranger.status, 403);
@@ -607,7 +607,7 @@ test('the contract builder grounds its draft in the real job and rejects unrelat
 
   const asClient = await request(
     '/companion/messages',
-    { message: 'can you draft a contract for this job?', jobId: job.data.id, consent: true },
+    { confirm: true, message: 'can you draft a contract for this job?', jobId: job.data.id, consent: true },
     client,
   );
   assert.equal(asClient.status, 201);
@@ -618,7 +618,7 @@ test('the contract builder grounds its draft in the real job and rejects unrelat
 
   const asStranger = await request(
     '/companion/messages',
-    { message: 'can you draft a contract for this job?', jobId: job.data.id },
+    { confirm: true, message: 'can you draft a contract for this job?', jobId: job.data.id },
     stranger,
   );
   assert.equal(asStranger.status, 403);
@@ -645,7 +645,7 @@ test('quote and estimate generators compute from the real budget range without c
 
   const quote = await request(
     '/companion/messages',
-    { message: 'generate a quote', jobId: job.data.id },
+    { confirm: true, message: 'generate a quote', jobId: job.data.id },
     client,
   );
   assert.equal(quote.status, 201);
@@ -655,7 +655,7 @@ test('quote and estimate generators compute from the real budget range without c
 
   const estimate = await request(
     '/companion/messages',
-    { message: 'give me an estimate', jobId: job.data.id },
+    { confirm: true, message: 'give me an estimate', jobId: job.data.id },
     client,
   );
   assert.equal(estimate.status, 201);
@@ -712,7 +712,7 @@ test('the change order generator grounds in the real proposal and rejects unrela
 
   const asBidder = await request(
     '/companion/messages',
-    {
+    { confirm: true,
       message: 'we need a change order to add an extra chart',
       proposalId: proposal.data.id,
       consent: true,
@@ -725,7 +725,7 @@ test('the change order generator grounds in the real proposal and rejects unrela
 
   const asStranger = await request(
     '/companion/messages',
-    { message: 'we need a change order to add an extra chart', proposalId: proposal.data.id },
+    { confirm: true, message: 'we need a change order to add an extra chart', proposalId: proposal.data.id },
     stranger,
   );
   assert.equal(asStranger.status, 403);
@@ -735,7 +735,7 @@ test('market intelligence is told, and tells the user, that it has no external m
   const cookie = await enableAI(await signup('Market Scope', 'market-scope@example.test'));
   const result = await request(
     '/companion/messages',
-    { message: 'what does the market and our competitors look like?', consent: true },
+    { confirm: true, message: 'what does the market and our competitors look like?', consent: true },
     cookie,
   );
   assert.equal(result.status, 201);
@@ -751,7 +751,7 @@ test('an agent runs an allowed tool through the shared execution path and explai
   const before = (await request('/finance/points', undefined, cookie, 'GET')).data.balance;
   const result = await request(
     '/companion/messages',
-    {
+    { confirm: true,
       message: 'Why are we delivering slowly?',
       consent: true,
       agentId: 'diagnostic-intelligence',
@@ -778,7 +778,7 @@ test('an agent cannot run a tool outside its allow-list, or with bad input, and 
   const before = (await request('/finance/points', undefined, cookie, 'GET')).data.balance;
   const denied = await request(
     '/companion/messages',
-    {
+    { confirm: true,
       message: 'Value the business',
       consent: true,
       agentId: 'diagnostic-intelligence',
@@ -789,7 +789,7 @@ test('an agent cannot run a tool outside its allow-list, or with bad input, and 
   assert.equal(denied.status, 403);
   const bad = await request(
     '/companion/messages',
-    {
+    { confirm: true,
       message: 'Why are we delivering slowly?',
       consent: true,
       agentId: 'diagnostic-intelligence',

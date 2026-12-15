@@ -11,6 +11,16 @@ export function useIntelligencePage({ settings = false }: { settings?: boolean }
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   const [objectiveId, setObjectiveId] = useState(state.objectives[0]?.id || '');
+  // Every Companion specialist, so each can be switched on or off in the AI settings.
+  const [specialists, setSpecialists] = useState<{ id: string; name: string; pointsCost: number }[]>(
+    [],
+  );
+  useEffect(() => {
+    if (!settings) return;
+    api<{ id: string; name: string; pointsCost: number }[]>('/companion/agents')
+      .then(setSpecialists)
+      .catch(() => {});
+  }, [settings]);
   async function load() {
     const [policy, reviews] = await Promise.all([
       api<Policy>('/ai/settings'),
@@ -78,9 +88,24 @@ export function useIntelligencePage({ settings = false }: { settings?: boolean }
                 'documents',
                 'deliverableReviews',
                 'workflowCommands',
+                'briefings',
+                'goalPlans',
+                'agentSessions',
+                'learnFromOutcomes',
                 'humanHandoffs',
               ].map((key) => [key, form.get(key) === 'on']),
             ),
+            // Unticked specialists are the ones switched off.
+            blockedSpecialists: specialists
+              .map((s) => s.id)
+              .filter((id) => !form.getAll('enabledSpecialists').includes(id)),
+            specialistRuns: form.get('specialistRuns'),
+            maxSessionSteps: Number(form.get('maxSessionSteps')),
+            sessions: {
+              lookups: form.get('sessions.lookups'),
+              toolRuns: form.get('sessions.toolRuns'),
+              consults: form.get('sessions.consults'),
+            },
             allowedSources: form.getAll('allowedSources'),
             maxPointsPerRequest: Number(form.get('maxPointsPerRequest')),
             instructions: form.get('instructions'),
@@ -130,6 +155,7 @@ export function useIntelligencePage({ settings = false }: { settings?: boolean }
     }
   }
   return {
+    specialists,
     settings,
     error,
     policy,

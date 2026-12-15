@@ -146,7 +146,7 @@ test('an individual-tier workspace with no bundle cannot run a paid engine or a 
 
   const agentRun = await request(
     '/companion/messages',
-    { message: 'surface opportunities', agentId: 'opportunity-signals' },
+    { confirm: true, message: 'surface opportunities', agentId: 'opportunity-signals' },
     cookie,
   );
   assert.equal(agentRun.status, 403);
@@ -160,7 +160,7 @@ test('the free chat agents remain accessible to an individual-tier workspace wit
   await downgradeToIndividual(cookie);
   const result = await request(
     '/companion/messages',
-    { message: 'help me get started', agentId: 'onboarding' },
+    { confirm: true, message: 'help me get started', agentId: 'onboarding' },
     cookie,
   );
   assert.equal(result.status, 201);
@@ -228,7 +228,7 @@ test('purchasing a bundle grants real access to exactly the tools it includes, c
   // what this test actually covers.
   const agentRun = await request(
     '/companion/messages',
-    { message: 'surface opportunities', agentId: 'opportunity-signals', consent: true },
+    { confirm: true, message: 'surface opportunities', agentId: 'opportunity-signals', consent: true },
     buyerCookie,
   );
   assert.doesNotMatch(agentRun.data.error, /isn't included in your plan/);

@@ -17,6 +17,7 @@ import { mountProjects } from './projects.mjs';
 import { mountTasks } from './tasks.mjs';
 import { mountGoals } from './goals.mjs';
 import { mountGoalNavigator } from './goalNavigator.mjs';
+import { createOrchestrator, mountOrchestrator } from './orchestrator.mjs';
 import { mountGrowth } from './growth.mjs';
 import { mountConnectors, mountConnectorWebhook } from './connectors.mjs';
 import { mountReturnState } from './returnState.mjs';
@@ -214,6 +215,11 @@ export async function createApp({
   const { db, transaction, log, insert, records } = store;
   const runtime = createWorkflowRuntime(store);
   const agentRuntime = createAgentRuntime(store, { aiProvider, workflowRuntime: runtime });
+  const orchestrator = createOrchestrator(store, {
+    aiProvider,
+    agentRuntime,
+    workflowRuntime: runtime,
+  });
   const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || '', 10);
   if (Number.isInteger(trustProxyHops) && trustProxyHops > 0)
     app.set('trust proxy', trustProxyHops);
@@ -1968,6 +1974,7 @@ export async function createApp({
   mountTasks(app, store);
   mountGoals(app, store);
   mountGoalNavigator(app, store);
+  mountOrchestrator(app, store, orchestrator);
   mountGrowth(app, store);
   mountConnectors(app, store);
   mountReturnState(app, store);

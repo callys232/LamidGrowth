@@ -185,7 +185,7 @@ test('the goal advisor requires an objectiveId before charging points, and assis
 
   const missing = await request(
     '/companion/messages',
-    { message: 'give me goal advice', consent: true },
+    { confirm: true, message: 'give me goal advice', consent: true },
     cookie,
   );
   assert.equal(missing.status, 422);
@@ -195,7 +195,7 @@ test('the goal advisor requires an objectiveId before charging points, and assis
   const created = await goal(cookie, 'Reach senior data analyst');
   const advice = await request(
     '/companion/messages',
-    { message: 'give me goal advice', objectiveId: created.id, consent: true },
+    { confirm: true, message: 'give me goal advice', objectiveId: created.id, consent: true },
     cookie,
   );
   assert.equal(advice.status, 201);

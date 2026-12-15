@@ -1125,8 +1125,14 @@ export function createAgentRuntime(store, deps) {
             ].includes(agentId)
           ? 'documents'
           : 'specialists';
-    if (agent.points > 0)
-      enforceFeature(await readAIRules(store, workspace.id), feature, agent.points);
+    const aiRules = await readAIRules(store, workspace.id);
+    if (agent.points > 0) enforceFeature(aiRules, feature, agent.points);
+    // A specialist switched off in AI settings never runs, whether picked or routed to.
+    if (aiRules.rules.blockedSpecialists.includes(agentId))
+      throw Object.assign(
+        new Error(`${agent.name} is switched off in your AI settings.`),
+        { status: 403 },
+      );
     const membership = await db
       .prepare(
         "SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'active'",
@@ -1148,6 +1154,25 @@ export function createAgentRuntime(store, deps) {
         ),
         { status: 403 },
       );
+    // The person's own gate on paid specialists: with "ask", nothing is charged or run until
+    // they have seen which specialist was chosen and what it costs, and approved it.
+    if (aiRules.rules.specialistRuns === 'ask' && agent.points > 0 && input.confirm !== true) {
+      // A request that could never run (no job selected, bad tool input, AI unavailable) is
+      // refused now, rather than asking the person to approve something that will fail.
+      await validatePrerequisites(workspace, principal, agentId, input);
+      return {
+        runId: null,
+        agentId,
+        pointsCharged: 0,
+        balance: (
+          await db.prepare('SELECT points_balance FROM users WHERE id = ?').get(principal.id)
+        ).points_balance,
+        response: `${agent.name} would handle this, for ${agent.points} points. Approve to run it.`,
+        confirmationRequired: true,
+        toolCalls: [],
+        evidence: null,
+      };
+    }
     // Real humanGate enforcement: an agent whose declared gate is not 'none' and which itself
     // flags this specific input as consequential requires an explicit confirm:true beyond
     // whatever wording triggered it — no points charged, no run recorded, nothing executed yet.

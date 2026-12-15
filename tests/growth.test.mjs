@@ -305,7 +305,7 @@ test('performance-analytics reports real KPI data, not just generic records', as
   await request(`/kpis/${kpi.data.id}/observations`, { value: 100 }, cookie);
   await request(`/kpis/${kpi.data.id}/observations`, { value: 150 }, cookie);
 
-  const advice = await request('/companion/messages', { message: 'how is performance trending', agentId: 'performance-analytics', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'how is performance trending', agentId: 'performance-analytics', consent: true }, cookie);
   assert.equal(advice.status, 201);
   assert.equal(advice.data.evidence.kpis[0].name, 'Active users');
   assert.equal(advice.data.evidence.kpis[0].trend, 'up');
@@ -315,14 +315,14 @@ test('opportunity-signals reports real pipeline data', async () => {
   const cookie = await enableAI(await signup());
   await request('/opportunities', { title: 'Referral partnership', description: '', valueEstimate: 5000 }, cookie);
 
-  const advice = await request('/companion/messages', { message: 'what opportunities should I pursue', agentId: 'opportunity-signals', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'what opportunities should I pursue', agentId: 'opportunity-signals', consent: true }, cookie);
   assert.equal(advice.status, 201);
   assert.equal(advice.data.evidence.opportunityIds.length, 1);
 });
 
 test('experiment-builder persists a real draft experiment instead of returning prose only', async () => {
   const cookie = await enableAI(await signup());
-  const advice = await request('/companion/messages', { message: 'test whether a shorter onboarding flow improves activation', agentId: 'experiment-builder', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'test whether a shorter onboarding flow improves activation', agentId: 'experiment-builder', consent: true }, cookie);
   assert.equal(advice.status, 201);
   const experimentId = advice.data.evidence.experiment.id;
   assert.ok(experimentId);

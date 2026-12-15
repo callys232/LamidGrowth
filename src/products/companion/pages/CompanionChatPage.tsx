@@ -5,6 +5,7 @@ import { Button } from '../../../shared/ui/Button';
 import { Field } from '../../../shared/ui/Field';
 import { documentAgentIds, useCompanionChat, type AgentManifest } from '../hooks/useCompanionChat';
 import { CompanionTasks } from '../components/CompanionTasks';
+import { GoalOrchestrator } from '../components/GoalOrchestrator';
 import { useNavigate } from 'react-router-dom';
 import { GoalBar } from '../../../shared/workspace/GoalBar';
 import { SuggestionList } from '../../../shared/workspace/GoalNavigator';
@@ -48,6 +49,7 @@ export function CompanionChatPage() {
       </header>
 
       <GoalBar goal={chat.goal} goals={chat.goals} onChange={chat.setGoal} />
+      <GoalOrchestrator goal={chat.goal} />
 
       {agents.length > 0 && (
         <details className="companion-chat-roster">
@@ -158,6 +160,17 @@ export function CompanionChatPage() {
       </ol>
 
       {chat.error && <p className="companion-chat-error">{chat.error}</p>}
+      {chat.awaiting && (
+        <div className="companion-chat-approval" role="group" aria-label="Approval needed">
+          <span>Nothing has run or been charged yet.</span>
+          <Button disabled={chat.busy} onClick={() => void chat.approve()}>
+            Approve and run
+          </Button>
+          <Button variant="secondary" disabled={chat.busy} onClick={chat.dismissApproval}>
+            Cancel
+          </Button>
+        </div>
+      )}
 
       <form
         className="companion-chat-composer"

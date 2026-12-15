@@ -1975,6 +1975,24 @@ export async function openStore(filename, { poolMax } = {}) {
       ALTER TABLE payment_transfers ADD COLUMN IF NOT EXISTS provider_amount_minor BIGINT;
       ALTER TABLE payment_transfers ADD COLUMN IF NOT EXISTS provider_currency TEXT;
     `);
+    // Orchestrator (src/app/orchestrator.mjs): what happened when a plan or agent session used a
+    // tool, per workspace and goal type, so later plans and routing lean on what actually worked.
+    // One verdict per person per tool per plan/session, so a single user cannot stuff the score.
+    await client.query(`CREATE TABLE IF NOT EXISTS orchestration_feedback (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id),
+      goal_type TEXT NOT NULL, tool_ref TEXT NOT NULL,
+      source TEXT NOT NULL, source_id TEXT NOT NULL,
+      outcome TEXT NOT NULL, created_by TEXT NOT NULL, created_at BIGINT NOT NULL,
+      UNIQUE (workspace_id, source, source_id, tool_ref, created_by)
+    );
+    CREATE INDEX IF NOT EXISTS orchestration_feedback_type ON orchestration_feedback(workspace_id, goal_type);`);
+    await client.query(
+      `INSERT INTO model_registry (id, provider, use_case, status, created_at) VALUES
+      ('orchestrator-plan-v1', 'openai', 'orchestrator.plan', 'approved', $1),
+      ('orchestrator-agent-v1', 'openai', 'orchestrator.agent', 'approved', $1)
+      ON CONFLICT (id) DO NOTHING`,
+      [new Date().toISOString()],
+    );
     await client.query('COMMIT');
   } catch (error) {
     try {

@@ -25,7 +25,30 @@ export const aiRulesSchema = z
     documents: z.boolean().default(true),
     deliverableReviews: z.boolean().default(true),
     workflowCommands: z.boolean().default(true),
+    // The dashboard's AI briefing (dashboardBriefing.mjs), separate from goal reviews.
+    briefings: z.boolean().default(true),
+    // The orchestrator (orchestrator.mjs): AI plans for a goal, and multi-step agent sessions.
+    goalPlans: z.boolean().default(true),
+    agentSessions: z.boolean().default(true),
+    // Whether ratings and finished workflows may reorder suggestions and steer AI plans.
+    learnFromOutcomes: z.boolean().default(true),
     humanHandoffs: z.boolean().default(true),
+    // Companion specialists this workspace has switched off, and whether a paid specialist runs at
+    // once ('allow') or first shows its name and price for approval ('ask'). Every gate defaults to
+    // asking the person: a workspace opts in to running things unasked, never the other way round.
+    blockedSpecialists: z.array(z.string().max(80)).max(50).default([]),
+    specialistRuns: z.enum(['ask', 'allow']).default('ask'),
+    // Multi-step sessions: the most steps one may take, and what each kind of step needs.
+    // 'ask' pauses the session until the person approves that step; 'block' never offers it.
+    maxSessionSteps: z.number().int().min(1).max(6).default(4),
+    sessions: z
+      .object({
+        lookups: z.enum(changeModes).default('ask'),
+        toolRuns: z.enum(changeModes).default('ask'),
+        consults: z.enum(changeModes).default('ask'),
+      })
+      .strict()
+      .default({}),
     allowedSources: z.array(z.enum(sourceKinds)).max(sourceKinds.length).default(sourceKinds),
     maxPointsPerRequest: z.number().int().min(0).max(10000).default(100),
     instructions: z.string().trim().max(2000).default(''),

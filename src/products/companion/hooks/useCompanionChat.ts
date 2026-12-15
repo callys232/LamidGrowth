@@ -60,6 +60,8 @@ type CompanionResponse = {
   evidence: unknown;
   humanHandoffRequested?: boolean;
   handoffId?: string;
+  /** Nothing ran yet: the person's AI settings (or the agent's own gate) want approval first. */
+  confirmationRequired?: boolean;
 };
 
 export function useCompanionChat(agents: AgentManifest[]) {
@@ -130,34 +132,45 @@ export function useCompanionChat(agents: AgentManifest[]) {
     key: string;
   } | null>(null);
 
-  async function send() {
-    const message = draft.trim();
+  // A request that is waiting for the person to approve it before anything runs or is charged.
+  const [awaiting, setAwaiting] = useState<{ message: string; agentId: string } | null>(null);
+
+  /** Sends the draft, or — with `approval` — re-sends a request the person has just approved. */
+  async function send(approval?: { message: string; agentId: string }) {
+    const message = approval ? approval.message : draft.trim();
     if (!message || busy || loading) return;
-    setDraft('');
+    const target = approval ? approval.agentId : agentId;
+    if (!approval) {
+      setDraft('');
+      setTurns((prev) => [...prev, { role: 'user', text: message, at: timestamp() }]);
+    }
     setError('');
-    setTurns((prev) => [...prev, { role: 'user', text: message, at: timestamp() }]);
+    setAwaiting(null);
     setBusy(true);
     try {
       if (
+        approval ||
         !pending.current ||
         pending.current.message !== message ||
         pending.current.consent !== consent ||
-        pending.current.agentId !== agentId
+        pending.current.agentId !== target
       )
-        pending.current = { message, consent, agentId, key: crypto.randomUUID() };
+        pending.current = { message, consent, agentId: target, key: crypto.randomUUID() };
       const result = await api<CompanionResponse>(
         '/companion/messages',
         {
           message,
           consent,
-          agentId,
+          agentId: target,
           page: window.location.pathname,
           ...(goal ? { objectiveId: goal.id } : {}),
+          ...(approval ? { confirm: true } : {}),
         },
         'POST',
         pending.current.key,
       );
       pending.current = null;
+      if (result.confirmationRequired) setAwaiting({ message, agentId: result.agentId });
       const manifest = agents.find((agent) => agent.id === result.agentId);
       setTurns((prev) => [
         ...prev,
@@ -196,7 +209,7 @@ export function useCompanionChat(agents: AgentManifest[]) {
       if (result.humanHandoffRequested)
         notify('This also went to a qualified human expert for review.');
     } catch (e) {
-      setDraft(message);
+      if (!approval) setDraft(message);
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -218,6 +231,9 @@ export function useCompanionChat(agents: AgentManifest[]) {
   }
 
   return {
+    awaiting,
+    approve: () => (awaiting ? send(awaiting) : Promise.resolve()),
+    dismissApproval: () => setAwaiting(null),
     turns,
     draft,
     setDraft,

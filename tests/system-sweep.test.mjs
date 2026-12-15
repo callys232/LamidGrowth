@@ -154,7 +154,7 @@ test('full job-to-invoice lifecycle succeeds for every job category', async () =
 
     const proposal = await request(
       '/companion/messages',
-      { message: 'draft a proposal for this job', jobId: job.data.id, consent: true },
+      { confirm: true, message: 'draft a proposal for this job', jobId: job.data.id, consent: true },
       freelancer,
     );
     if (proposal.status !== 201 || proposal.data.agentId !== 'proposal-drafter')
@@ -231,7 +231,7 @@ test('full job-to-invoice lifecycle succeeds for every job category', async () =
 
     const invoice = await request(
       '/companion/messages',
-      { message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
+      { confirm: true, message: 'generate an invoice for this milestone', milestoneId: milestone.data.id },
       client,
     );
     if (invoice.status !== 201 || invoice.data.evidence?.amount !== 750)
@@ -348,7 +348,7 @@ test('Companion routes every documented phrase to the correct agent (Shared, Cla
   );
 
   for (const [message, expectedAgentId] of routingCases) {
-    const body = { message, consent: true };
+    const body = { message, consent: true, confirm: true };
     if (jobScopedAgents.has(expectedAgentId)) body.jobId = job.data.id;
     if (expectedAgentId === 'change-order') body.proposalId = proposal.data.id;
     if (expectedAgentId === 'invoice-generator') body.milestoneId = milestone.data.id;
@@ -398,7 +398,7 @@ test('a workspace member is blocked from the Consistency engine (workflow-orches
 
   const attempt = await request(
     '/companion/messages',
-    { message: 'approve the paused workflow' },
+    { confirm: true, message: 'approve the paused workflow' },
     memberAccount,
   );
   assert.equal(
@@ -452,13 +452,13 @@ test('boundary and adversarial inputs do not crash the server (500) — they get
   ]);
   attempts.push([
     'companion message that is an empty string',
-    await request('/companion/messages', { message: '' }, client),
+    await request('/companion/messages', { confirm: true, message: '' }, client),
   ]);
   attempts.push([
     'companion message with a script-injection payload',
     await request(
       '/companion/messages',
-      { message: '<script>alert(1)</script> what changed recently' },
+      { confirm: true, message: '<script>alert(1)</script> what changed recently' },
       client,
     ),
   ]);

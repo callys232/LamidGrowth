@@ -6,6 +6,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
+  color: var(--text-primary);
   padding: 10px 14px;
   margin-bottom: 16px;
 }
