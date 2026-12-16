@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { demoToolCatalog } from '../src/app/demoAccess.mjs';
 import { demoEngineDetail, resolve, runEngine } from '../src/app/engines.mjs';
 import { PLANS } from '../src/app/plans.mjs';
+import policy from '../src/shared/demoCapabilities.json' with { type: 'json' };
 import express from 'express';
 import { createHash } from 'node:crypto';
 import { mountDemoAccess } from '../src/app/demoAccess.mjs';
 
-for (const tier of ['individual', 'team', 'enterprise']) {
+for (const [tier, planId] of Object.entries(policy.tiers)) {
   test(`${tier} demo includes and runs every tool in its plan`, () => {
     const catalog = demoToolCatalog(tier);
-    const plan = PLANS[tier === 'individual' ? 'personal' : tier];
+    const plan = PLANS[planId];
     assert.ok(catalog.engines.length > 0);
     for (const engine of catalog.engines) {
       assert.ok(plan.seats.includes(engine.homeEngine), engine.code);

@@ -9,7 +9,7 @@ import { AllEngineDemos } from './CatalogEngineDemo';
 import { DemoProfileLauncher } from './DemoProfileLauncher';
 import './demo-videos.css';
 import { DemoToolPanel, PushDown } from './DemoToolPanel';
-import { TIERS } from '../../../workspace/demo/personaList';
+import { DEFAULT_TIER, TIER_LABELS, TIERS } from '../../../workspace/demo/personaList';
 import { HERO_TOOL, START_HERE, type FeaturedTool } from './featuredTools';
 import '../../../engines/pages/engines-page.css';
 import './demo-tools.css';
@@ -39,7 +39,7 @@ export function DemoToolsPage() {
       await networkApi('/demo/register', {
         name: String(data.get('name') ?? '').trim(),
         email,
-        tier: String(data.get('tier') ?? TIERS[0]),
+        tier: String(data.get('tier') ?? DEFAULT_TIER),
         followup: false,
       });
       setRequestedEmail(email);
@@ -152,11 +152,11 @@ export function DemoToolsPage() {
                   />
                 </div>
                 <div className="demo-request-field">
-                  <label htmlFor="demo-req-tier">Workspace tier</label>
-                  <select id="demo-req-tier" name="tier" defaultValue={TIERS[0]}>
+                  <label htmlFor="demo-req-tier">Plan to explore</label>
+                  <select id="demo-req-tier" name="tier" defaultValue={DEFAULT_TIER}>
                     {TIERS.map((tier) => (
                       <option key={tier} value={tier}>
-                        {tier[0].toUpperCase() + tier.slice(1)}
+                        {TIER_LABELS[tier]}
                       </option>
                     ))}
                   </select>

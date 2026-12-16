@@ -18,7 +18,7 @@ const profiles = [
   'Enterprise',
   'Institution',
 ];
-const tiers = ['individual', 'team', 'enterprise'];
+const tiers = ['free', 'individual', 'professional', 'team', 'enterprise'];
 const corePaths = [
   '/os',
   '/os/clarity',

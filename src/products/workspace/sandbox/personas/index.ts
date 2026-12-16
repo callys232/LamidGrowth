@@ -13,12 +13,13 @@ import type { ExpertResult, JobMatch } from '../../../talent/hooks/useTalentPage
 import type { ActivityItem } from '../../hooks/useActivityFeed';
 import type { Dispute } from '../../../commercial/pages/DisputesPage';
 import { createDemoScenario, type DemoProfile, type DemoTier } from '../../demo/scenarios';
+import { workspaceTierFor, type WorkspaceTier } from '../../demo/personaList';
 import { SANDBOX_SCHEMA_VERSION, type SandboxData } from '../types';
 import { PERSONA_WORK, type CandidateSeed, type JobSeed } from './catalogue';
 
 const DAY = 86400000;
 /** Budget and rate multipliers so team and enterprise examples read at their scale. */
-const TIER_SCALE: Record<DemoTier, number> = { individual: 1, team: 4, enterprise: 15 };
+const TIER_SCALE: Record<WorkspaceTier, number> = { individual: 1, team: 4, enterprise: 15 };
 const PROJECT_TYPE = 'Fixed-scope project';
 
 /** Same shape of score the server computes: skill fit (≤70, src/app/matchScore.mjs) plus rate fit
@@ -43,7 +44,7 @@ const jobText = (j: JobSeed) => `${j.title} ${j.category} ${j.description} ${j.d
 export function seedPersona(profile: DemoProfile, tier: DemoTier, today: Date): SandboxData {
   const scenario = createDemoScenario(profile, tier, '', today);
   const work = PERSONA_WORK[profile];
-  const scale = TIER_SCALE[tier];
+  const scale = TIER_SCALE[workspaceTierFor(tier)];
   const key = `${profile}-${tier}`.toLowerCase();
   const at = (offsetDays: number) => new Date(today.getTime() + offsetDays * DAY).toISOString();
   const { projects: demoProjects, escrows, ...rest } = scenario;
@@ -162,7 +163,7 @@ export function seedPersona(profile: DemoProfile, tier: DemoTier, today: Date): 
     id: `demo-profile-${key}`,
     headline: talent.headline,
     skills: talent.skills,
-    experience_years: 6 + TIER_SCALE[tier],
+    experience_years: 6 + scale,
     availability: 'Available from next week',
     hourly_rate: talent.rate * scale,
     currency: 'USD',

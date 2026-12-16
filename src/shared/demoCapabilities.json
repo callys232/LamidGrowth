@@ -1,5 +1,11 @@
 {
-  "tiers": { "individual": "personal", "team": "team", "enterprise": "enterprise" },
+  "tiers": {
+    "free": "free",
+    "individual": "personal",
+    "professional": "professional",
+    "team": "team",
+    "enterprise": "enterprise"
+  },
   "features": {
     "engines": {
       "mode": "interactive",

@@ -15,15 +15,14 @@ import { useEngineRun } from '../../engines/hooks/useEngineRun';
 import { useEngineCatalog } from '../../engines/hooks/useEngineCatalog';
 import {
   PROFILES,
-  TIERS,
   createDemoScenario,
   refreshDemoSeed,
   scenarioKey,
-  type DemoTier,
   type DemoPlan,
   type DemoWorkspace,
   type DemoProfile,
 } from '../demo/scenarios';
+import { WORKSPACE_TIERS, type WorkspaceTier } from '../demo/personaList';
 import { DemoProjects } from '../demo/DemoProjects';
 import { DemoEscrows } from '../demo/DemoEscrows';
 import { DemoAccountServices } from '../demo/DemoAccountServices';
@@ -73,12 +72,12 @@ function loadSamples(): Samples {
 export function MarketingDemoPage() {
   const [params, setParams] = useSearchParams();
   const initialProfile = params.get('profile') as DemoProfile;
-  const initialTier = params.get('tier') as DemoTier;
+  const initialTier = params.get('tier') as WorkspaceTier;
   const [profile, setProfile] = useState<DemoProfile>(
     PROFILES.includes(initialProfile) ? initialProfile : 'Individual',
   );
-  const [tier, setTier] = useState<DemoTier>(
-    TIERS.includes(initialTier) ? initialTier : 'individual',
+  const [tier, setTier] = useState<WorkspaceTier>(
+    WORKSPACE_TIERS.includes(initialTier) ? initialTier : 'individual',
   );
   const [planId, setPlanId] = useState(
     ['free', 'personal', 'professional', 'team', 'enterprise'].includes(params.get('plan') ?? '')
@@ -190,8 +189,8 @@ export function MarketingDemoPage() {
           </select>
         </Field>
         <Field label="Workspace tier">
-          <select value={tier} onChange={(e) => setTier(e.target.value as DemoTier)}>
-            {TIERS.map((t) => (
+          <select value={tier} onChange={(e) => setTier(e.target.value as WorkspaceTier)}>
+            {WORKSPACE_TIERS.map((t) => (
               <option key={t} value={t}>
                 {t[0].toUpperCase() + t.slice(1)}
               </option>

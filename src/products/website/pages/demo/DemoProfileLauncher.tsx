@@ -14,7 +14,9 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  DEFAULT_TIER,
   PROFILES,
+  TIER_LABELS,
   TIERS,
   type DemoProfile,
   type DemoTier,
@@ -89,17 +91,19 @@ const PERSONAS: Record<
   },
 };
 
-/** Workspace size scales every amount and count in the sample (sandbox TIER_SCALE 1 / 4 / 15). */
-const SIZES: Record<DemoTier, { label: string; detail: string }> = {
-  individual: { label: 'Individual', detail: 'One person, personal-scale budgets' },
-  team: { label: 'Team', detail: 'A small team, about 4× the volume' },
-  enterprise: { label: 'Enterprise', detail: 'Organisation scale, about 15× the volume' },
+/** Each plan opens its own set of tools; Team and Enterprise samples also carry larger volumes. */
+const PLAN_DETAILS: Record<DemoTier, string> = {
+  free: 'One person, strategy and decision tools',
+  individual: 'One person, adds operations, risk and governance',
+  professional: 'One person, adds growth, change and finance',
+  team: 'A small team, every tool, about 4× the volume',
+  enterprise: 'Organisation scale, every tool, about 15× the volume',
 };
 
-/** /demo — pick a sample persona and workspace size, then open its real workspace (sandboxed: no
+/** /demo — pick a sample persona and plan, then open its real workspace (sandboxed: no
  * login, nothing saved beyond this browser session). */
 export function DemoProfileLauncher() {
-  const [tier, setTier] = useState<DemoTier>('individual');
+  const [tier, setTier] = useState<DemoTier>(DEFAULT_TIER);
   const [profile, setProfile] = useState<DemoProfile>('Founder');
   const persona = PERSONAS[profile];
   const Icon = persona.icon;
@@ -163,7 +167,7 @@ export function DemoProfileLauncher() {
           </div>
 
           <div className="demo-persona-side">
-            <div className="demo-size" role="radiogroup" aria-label="Workspace size">
+            <div className="demo-size" role="radiogroup" aria-label="Plan">
               {TIERS.map((value) => (
                 <button
                   key={value}
@@ -172,8 +176,8 @@ export function DemoProfileLauncher() {
                   aria-checked={tier === value}
                   onClick={() => setTier(value)}
                 >
-                  <strong>{SIZES[value].label}</strong>
-                  <span>{SIZES[value].detail}</span>
+                  <strong>{TIER_LABELS[value]}</strong>
+                  <span>{PLAN_DETAILS[value]}</span>
                 </button>
               ))}
             </div>

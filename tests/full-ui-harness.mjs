@@ -15,7 +15,7 @@ export const profiles = [
   'Enterprise',
   'Institution',
 ];
-export const tiers = ['individual', 'team', 'enterprise'];
+export const tiers = ['free', 'individual', 'professional', 'team', 'enterprise'];
 export async function auditHarness(report) {
   const app = express();
   app.use(express.static(resolve('dist')));

@@ -48,7 +48,7 @@ const profileSchema = z.enum([
   'Enterprise',
   'Institution',
 ]);
-const tierSchema = z.enum(['individual', 'team', 'enterprise']);
+const tierSchema = z.enum(Object.keys(demoCapabilities.tiers));
 const emailSchema = z
   .string()
   .trim()

@@ -26,7 +26,7 @@ import {
   useOutletContext,
 } from 'react-router-dom';
 import { api, apiValidated, ApiError, setWorkspaceScope } from '../../../api';
-import { PROFILES, TIERS, type DemoProfile, type DemoTier } from '../demo/personaList';
+import { PROFILES, TIER_LABELS, TIERS, type DemoProfile, type DemoTier } from '../demo/personaList';
 import { endDemoSession, readDemoSession, startDemoSession } from '../sandbox/demoSession';
 import { trackDemo } from '../sandbox/demoAccess';
 import { DemoProgressNotice } from '../../website/pages/demo/DemoProgressNotice';
@@ -415,12 +415,14 @@ export function WorkspaceShell() {
                 </select>
                 <select
                   name="demo-tier"
-                  aria-label="Sample tier"
+                  aria-label="Sample plan"
                   value={demoSession.tier}
                   onChange={(e) => switchDemo(demoSession.profile, e.target.value as DemoTier)}
                 >
                   {TIERS.map((tier) => (
-                    <option key={tier}>{tier}</option>
+                    <option key={tier} value={tier}>
+                      {TIER_LABELS[tier]}
+                    </option>
                   ))}
                 </select>
                 <button

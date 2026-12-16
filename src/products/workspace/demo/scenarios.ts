@@ -1,7 +1,7 @@
 import type { Context, WorkspaceState } from '../../../types';
 import { PROFESSIONAL_GOALS, TIER_CONSTRAINTS } from './professionalGoals';
 
-import { PROFILES, TIERS, type DemoProfile, type DemoTier } from './personaList';
+import { PROFILES, TIERS, workspaceTierFor, type DemoProfile, type DemoTier } from './personaList';
 export { PROFILES, TIERS, type DemoProfile, type DemoTier };
 export type DemoPlan = {
   id: string;
@@ -49,7 +49,8 @@ export type DemoWorkspace = WorkspaceState & {
     };
   };
 };
-export function createDemoEscrows(projects: DemoProject[], tier: DemoTier): DemoEscrow[] {
+export function createDemoEscrows(projects: DemoProject[], demoTier: DemoTier): DemoEscrow[] {
+  const tier = workspaceTierFor(demoTier);
   return projects.flatMap((project, p) =>
     project.milestones.map((milestone, m) => {
       const status: DemoEscrow['status'] =
@@ -123,13 +124,14 @@ export function refreshDemoSeed(
 }
 export function createDemoScenario(
   profile: DemoProfile,
-  tier: DemoTier,
+  demoTier: DemoTier,
   plan: string,
   // Anchor for every seeded date; the sandbox passes a fixed day so seeds are deterministic.
   now: Date = new Date(),
 ): DemoWorkspace {
   const context: Context = profile === 'Freelancer' ? 'Professional' : profile;
-  const key = scenarioKey(profile, tier, plan);
+  const key = scenarioKey(profile, demoTier, plan);
+  const tier = workspaceTierFor(demoTier);
   const date = (offset: number) =>
     new Date(now.getTime() + offset * 86400000).toISOString().slice(0, 10);
   const briefs = PROFESSIONAL_GOALS[profile][tier];
@@ -222,7 +224,7 @@ export function createDemoScenario(
         actor: 'Demo',
         action: 'Sample workspace prepared',
         objectId: '',
-        detail: `${profile} / ${tier} / ${plan}`,
+        detail: `${profile} / ${demoTier} / ${plan}`,
         createdAt: now.toISOString(),
       },
     ],

@@ -1,3 +1,4 @@
+import { TIER_LABELS, type DemoTier } from '../../../workspace/demo/personaList';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../../../api';
 import { useWorkspace } from '../../../workspace/components/WorkspaceShell';
@@ -19,6 +20,7 @@ type Lead = {
   mail_status: string | null;
   delivery_status: string | null;
 };
+const planName = (tier: string) => TIER_LABELS[tier as DemoTier] ?? tier;
 type DemoEvent = { event: string; path: string; profile: string; tier: string; created_at: number };
 type MailHealth = {
   healthy: boolean;
@@ -277,7 +279,7 @@ export function DemoLeadsPage() {
                   {lead.email}
                 </td>
                 <td>
-                  {lead.profile} / {lead.tier}
+                  {lead.profile} / {planName(lead.tier)}
                 </td>
                 <td>
                   {lead.converted_at
@@ -329,7 +331,7 @@ export function DemoLeadsPage() {
             {events.map((event, i) => (
               <li key={i}>
                 {date(event.created_at)} — {event.event.replaceAll('_', ' ')}: {event.path} (
-                {event.profile}, {event.tier})
+                {event.profile}, {planName(event.tier)})
               </li>
             ))}
           </ul>

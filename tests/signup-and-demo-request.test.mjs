@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app/app.mjs';
+import policy from '../src/shared/demoCapabilities.json' with { type: 'json' };
 
 // These drive the real HTTP routes of the full app. Both bugs they cover broke every visitor while
 // tests of the individual modules passed.
@@ -75,12 +76,17 @@ test(
         tier,
         followup: false,
       });
-    for (const tier of ['individual', 'team', 'enterprise']) {
-      // One registration per network address is allowed; clear it so each tier is tried.
+    // Registrations are limited per network address; lift that so every tier is tried.
+    const liftLimits = async () => {
       await store.db.prepare('DELETE FROM demo_ip_claims').run();
+      await store.db.prepare('DELETE FROM rate_limit_buckets').run();
+    };
+    for (const tier of Object.keys(policy.tiers)) {
+      await liftLimits();
       const response = await request(tier);
       assert.equal(response.status, 202, `${tier}: ${await response.text()}`);
     }
+    await liftLimits();
     assert.equal((await request('11-50')).status, 400);
   },
 );

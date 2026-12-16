@@ -1,4 +1,4 @@
-import type { DemoProfile, DemoTier } from './scenarios';
+import type { DemoProfile, WorkspaceTier } from './personaList';
 
 type GoalBrief = { title: string; success: string; actions: [string, string] };
 const goal = (title: string, success: string, first: string, next: string): GoalBrief => ({
@@ -9,7 +9,7 @@ const goal = (title: string, success: string, first: string, next: string): Goal
 
 /** Fictional professional scenarios, organised by audience and operating scale.
  * Numerical targets are illustrative commitments, not product performance claims. */
-export const PROFESSIONAL_GOALS: Record<DemoProfile, Record<DemoTier, GoalBrief[]>> = {
+export const PROFESSIONAL_GOALS: Record<DemoProfile, Record<WorkspaceTier, GoalBrief[]>> = {
   Freelancer: {
     individual: [
       goal(
@@ -569,7 +569,7 @@ export const PROFESSIONAL_GOALS: Record<DemoProfile, Record<DemoTier, GoalBrief[
     ],
   },
 };
-export const TIER_CONSTRAINTS: Record<DemoTier, string> = {
+export const TIER_CONSTRAINTS: Record<WorkspaceTier, string> = {
   individual:
     'One accountable lead; limited weekly capacity; use evidence available within the current role.',
   team: 'Shared team capacity; handoffs and approval dependencies; agree owners before committing to dates.',
