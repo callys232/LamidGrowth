@@ -21,7 +21,11 @@ function sectionList(main: HTMLElement): HTMLElement[] {
 }
 
 /** The three moments where the person decides — the humanControl sentence, as checkpoints. */
-const STEPS = ['You set the objective', 'You review recommendations', 'You approve consequential work'];
+const STEPS = [
+  'You set the objective',
+  'You review recommendations',
+  'You approve consequential work',
+];
 /** "Continuous intelligence." + "You in control." — the second half is the accent. */
 const [first, rest] = (() => {
   const i = brandTaglines.authority.indexOf('. ');
@@ -68,12 +72,17 @@ function Pill() {
  * Rendered at the end of <main>, then placed just before the page's second-to-last section
  * (on home: above "From your objective to steady progress"). Pages with fewer than three
  * sections keep it at the end.
+ *
+ * `ready` must stay false until the page's sections have mounted. On a prerendered page they are
+ * already visible before React has taken them over; inserting an element among them that early makes
+ * React discard the prerendered page and draw it again (hydration error #418).
  */
-export function HumanControlPill() {
+export function HumanControlPill({ ready }: { ready: boolean }) {
   const { pathname } = useLocation();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (!ready) return undefined;
     const main = document.querySelector<HTMLElement>('main.content-page');
     if (!main) return undefined;
     const holder = document.createElement('div');
@@ -104,7 +113,7 @@ export function HumanControlPill() {
       setSlot(null);
       holder.remove();
     };
-  }, [pathname]);
+  }, [pathname, ready]);
 
   return slot ? createPortal(<Pill />, slot) : <Pill />;
 }

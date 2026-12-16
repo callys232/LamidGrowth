@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { pageTheme } from '../../../pageThemes';
 import { CanonicalCopy } from '../../../shared/content/CanonicalCopy';
@@ -20,6 +20,7 @@ export function ContentPage({ children }: { children?: ReactNode }) {
   // A quiet, abstract brand scene behind the page hero (see hero-scene.css).
   const scene = !children ? heroScene(normalizedPath) : undefined;
   useImageReveal(normalizedPath);
+  const [readyPath, setReadyPath] = useState<string | null>(null);
   return (
     <>
       <PublicHeader />
@@ -39,10 +40,10 @@ export function ContentPage({ children }: { children?: ReactNode }) {
           children ? (
             <details className="canonical-copy-disclosure">
               <summary>Getting started</summary>
-              <CanonicalCopy path={normalizedPath} embedded />
+              <CanonicalCopy path={normalizedPath} embedded onReady={setReadyPath} />
             </details>
           ) : (
-            <CanonicalCopy path={normalizedPath} />
+            <CanonicalCopy path={normalizedPath} onReady={setReadyPath} />
           )
         ) : !children ? (
           <section className="section-wrap">
@@ -51,7 +52,7 @@ export function ContentPage({ children }: { children?: ReactNode }) {
           </section>
         ) : null}
         {normalizedPath === '/help' && <HelpSearchSlide />}
-        {(page || children) && <HumanControlPill />}
+        {(page || children) && <HumanControlPill ready={!page || readyPath === normalizedPath} />}
       </main>
       {normalizedPath !== '/' && <Footer />}
     </>
