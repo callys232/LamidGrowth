@@ -25,6 +25,7 @@ import {
 import { findOrCreateGlobalIdentity, queueOutboundSync } from './groupware/index.mjs';
 import { validatePasswordSecurity } from './passwordSecurity.mjs';
 import { recordSecurityAlert } from './securityAlerts.mjs';
+import { errorDetails } from './errorLog.mjs';
 
 const emailSchema = z
   .string()
@@ -331,6 +332,36 @@ export async function mountAccounts(
       .run(Date.now(), row.user_id, purpose);
     return row;
   }
+  // Shared user identity mapping for Groupware integration (Rule 03 & Rule 07). Each call opens its
+  // own transaction and may contact Groupware over the network, so this must run after signup has
+  // committed, never inside its transaction. A failure here is logged and never affects the account.
+  async function shareNewIdentity({ user, workspace, email, name, context }) {
+    try {
+      await findOrCreateGlobalIdentity(store, {
+        email,
+        lamidOneUserId: user,
+        registrationSource: 'lamid_one',
+        isClient: false,
+        metadata: { name, context, workspaceId: workspace },
+      });
+      await queueOutboundSync(store, {
+        eventId: `evt_reg_${randomUUID().replaceAll('-', '')}`,
+        entityType: 'user',
+        entityId: user,
+        action: 'create',
+        payload: {
+          lamidOneUserId: user,
+          email,
+          name,
+          context,
+          isClient: false,
+          registrationSource: 'lamid_one',
+        },
+      });
+    } catch (error) {
+      errorLogger?.('groupware_identity_init_error', { error: errorDetails(error) });
+    }
+  }
   app.post('/api/auth/signup', async (req, res) => {
     requireDelivery();
     const input = z
@@ -389,32 +420,6 @@ export async function mountAccounts(
             sign(`ip:${req.ip}`),
             Date.now(),
           );
-        // Shared user identity mapping for Groupware integration (Rule 03 & Rule 07)
-        try {
-          await findOrCreateGlobalIdentity(store, {
-            email: input.email,
-            lamidOneUserId: user,
-            registrationSource: 'lamid_one',
-            isClient: false,
-            metadata: { name: input.name, context: input.context, workspaceId: workspace },
-          });
-          await queueOutboundSync(store, {
-            eventId: `evt_reg_${randomUUID().replaceAll('-', '')}`,
-            entityType: 'user',
-            entityId: user,
-            action: 'create',
-            payload: {
-              lamidOneUserId: user,
-              email: input.email,
-              name: input.name,
-              context: input.context,
-              isClient: false,
-              registrationSource: 'lamid_one',
-            },
-          });
-        } catch (gwErr) {
-          errorLogger('groupware_identity_init_error', { error: errorDetails(gwErr) });
-        }
         await log(
           workspace,
           input.name,
@@ -441,6 +446,14 @@ export async function mountAccounts(
       maxAge: 365 * 86400000,
     });
     res.status(201).json({ ok: true, verificationRequired: true, ...challenge });
+    // Not awaited: the visitor should not wait on a third-party system to get their account.
+    void shareNewIdentity({
+      user,
+      workspace,
+      email: input.email,
+      name: input.name,
+      context: input.context,
+    });
   });
   app.post('/api/auth/resend-verification', async (req, res) => {
     requireDelivery();
