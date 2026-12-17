@@ -67,6 +67,7 @@ test('promoting a personal goal into an org workspace is explicit, resolvable by
 
   const added = await request('/admin/members', { email: memberEmail }, orgOwner);
   assert.equal(added.status, 201);
+  assert.equal((await request(`/workspace/invitations/${orgWorkspaceId}/accept`, {}, member)).status, 200);
 
   // The member's own default workspace is their personal one; they create the goal there.
   const personalGoal = await goal(member);
@@ -118,6 +119,7 @@ test('a copy transfer produces an independent record that cannot be revoked, and
   const memberEmail = (await state(member)).user.email;
   await store.db.prepare('UPDATE workspaces SET member_limit = 10 WHERE id = ?').run(orgWorkspaceId);
   await request('/admin/members', { email: memberEmail }, orgOwner);
+  await request(`/workspace/invitations/${orgWorkspaceId}/accept`, {}, member);
 
   const personalGoal = await request(
     '/objectives',

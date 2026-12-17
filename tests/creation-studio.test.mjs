@@ -86,7 +86,7 @@ test('a proposal-drafter run persists a real, listable creation asset instead of
   const cookie = await enableAI(await signup());
   const job = await postJob(cookie);
 
-  const drafted = await request('/companion/messages', { message: 'draft a proposal for this job', jobId: job.id, consent: true }, cookie);
+  const drafted = await request('/companion/messages', { confirm: true, message: 'draft a proposal for this job', jobId: job.id, consent: true }, cookie);
   assert.equal(drafted.status, 201);
   const assetId = drafted.data.evidence.assetId;
   assert.ok(assetId);
@@ -105,7 +105,7 @@ test('a proposal-drafter run persists a real, listable creation asset instead of
 test('a creation asset can be revised, producing a new version while listing only shows the latest', async () => {
   const cookie = await enableAI(await signup());
   const job = await postJob(cookie);
-  const drafted = await request('/companion/messages', { message: 'build a scope of work for this job', jobId: job.id, consent: true }, cookie);
+  const drafted = await request('/companion/messages', { confirm: true, message: 'build a scope of work for this job', jobId: job.id, consent: true }, cookie);
   const assetId = drafted.data.evidence.assetId;
 
   const revised = await request(`/creation-assets/${assetId}/revise`, { content: 'A manually edited, sharper scope of work.' }, cookie);
@@ -130,7 +130,7 @@ test('a creation asset can be revised, producing a new version while listing onl
 test('deleting a creation asset removes its whole version chain', async () => {
   const cookie = await enableAI(await signup());
   const job = await postJob(cookie);
-  const drafted = await request('/companion/messages', { message: 'draft a contract for this job', jobId: job.id, consent: true }, cookie);
+  const drafted = await request('/companion/messages', { confirm: true, message: 'draft a contract for this job', jobId: job.id, consent: true }, cookie);
   const assetId = drafted.data.evidence.assetId;
   await request(`/creation-assets/${assetId}/revise`, { content: 'v2 content' }, cookie);
 

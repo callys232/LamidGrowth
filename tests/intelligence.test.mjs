@@ -353,7 +353,7 @@ test('F-SI-01: goal-advisor\'s real call site attaches its actual sources, not f
   await advanceToActive(cookie, created.id);
   await action(cookie, created.id, 'Done');
 
-  const advice = await request('/companion/messages', { message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
   assert.equal(advice.status, 201);
 
   const history = await request(

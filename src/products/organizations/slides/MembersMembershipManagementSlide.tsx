@@ -56,12 +56,17 @@ export function MembersMembershipManagementSlide({
                 <div>
                   <strong>{member.name}</strong>
                   <p>
-                    {member.email} · {member.role} · {member.status}
+                    {member.email} · {member.role} ·{' '}
+                    {member.status === 'invited' ? 'invited, waiting for them to accept' : member.status}
                   </p>
                 </div>
                 {member.role !== 'owner' && state.workspace.tier === 'enterprise' && (
                   <Button variant="secondary" disabled={busy} onClick={() => void change(member)}>
-                    {member.status === 'active' ? 'Disable access' : 'Restore access'}
+                    {member.status === 'invited'
+                      ? 'Withdraw invitation'
+                      : member.status === 'active'
+                        ? 'Disable access'
+                        : 'Restore access'}
                   </Button>
                 )}
               </div>
@@ -71,15 +76,15 @@ export function MembersMembershipManagementSlide({
             <section className="panel settings-card">
               <h2>Add an existing account</h2>
               <p>
-                The person must already have a LAMID ONE account. They can select this workspace
-                after being added.
+                The person must already have a LAMID ONE account. They get an invitation and join
+                this workspace only once they accept it. A pending invitation holds a seat.
               </p>
               <form onSubmit={add}>
                 <Field label="Account email">
                   <input name="email" type="email" required maxLength={254} />
                 </Field>
                 <Button type="submit" disabled={busy}>
-                  Add member
+                  Invite member
                 </Button>
               </form>
             </section>

@@ -96,7 +96,7 @@ test('goal-advisor creates a trackable recommendation when it suggests a stage m
   await advanceToActive(cookie, created.id);
   await action(cookie, created.id, 'Done');
 
-  const advice = await request('/companion/messages', { message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
   assert.equal(advice.status, 201);
   const recId = advice.data.evidence.recommendationId;
   assert.ok(recId, 'a recommendation should have been created since all actions are done');
@@ -133,7 +133,7 @@ test('changing a goal stage invalidates stale intelligence results and open reco
   await advanceToActive(cookie, created.id);
   await action(cookie, created.id, 'Done');
 
-  const advice = await request('/companion/messages', { message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
   assert.equal(advice.status, 201);
   const recId = advice.data.evidence.recommendationId;
   assert.ok(recId);
@@ -158,7 +158,7 @@ test('F-SI-05: moving a recommendation to scheduled requires and records a sched
   await advanceToActive(cookie, created.id);
   await action(cookie, created.id, 'Done');
 
-  const advice = await request('/companion/messages', { message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
+  const advice = await request('/companion/messages', { confirm: true, message: 'give me goal advice', objectiveId: created.id, agentId: 'goal-advisor', consent: true }, cookie);
   const recId = advice.data.evidence.recommendationId;
   assert.ok(recId);
 

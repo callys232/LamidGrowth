@@ -72,7 +72,7 @@ async function generateQuote(client) {
   assert.equal(job.status, 201);
   const quote = await request(
     '/companion/messages',
-    { message: 'generate a quote for this job', jobId: job.data.id },
+    { confirm: true, message: 'generate a quote for this job', jobId: job.data.id },
     client,
   );
   assert.equal(quote.status, 201);

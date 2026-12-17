@@ -94,7 +94,7 @@ test('a workspace with no concierge ever assigned has an empty concierge fee his
   const owner = await signup('No Concierge Owner');
   const companion = await request(
     '/companion/messages',
-    { message: 'what changed recently', consent: true },
+    { confirm: true, message: 'what changed recently', consent: true },
     owner,
   );
   assert.equal(companion.status, 201, JSON.stringify(companion.data));

@@ -83,7 +83,9 @@ export function mountProjects(app, store, deps) {
       project.assigned_team_id &&
       Boolean(
         await db
-          .prepare('SELECT 1 FROM expert_team_members WHERE team_id = ? AND user_id = ?')
+          .prepare(
+            "SELECT 1 FROM expert_team_members WHERE team_id = ? AND user_id = ? AND status = 'active'",
+          )
           .get(project.assigned_team_id, userId),
       );
     if (!isClient && !isFreelancer && !isTeamMember)
@@ -162,7 +164,7 @@ export function mountProjects(app, store, deps) {
             .prepare('SELECT * FROM expert_teams WHERE id = ?')
             .get(project.assigned_team_id)),
           members: await db
-            .prepare('SELECT * FROM expert_team_members WHERE team_id = ?')
+            .prepare("SELECT * FROM expert_team_members WHERE team_id = ? AND status = 'active'")
             .all(project.assigned_team_id),
         }
       : null;
@@ -243,7 +245,7 @@ export function mountProjects(app, store, deps) {
             .prepare('SELECT * FROM expert_teams WHERE id = ?')
             .get(updated.assigned_team_id)),
           members: await db
-            .prepare('SELECT * FROM expert_team_members WHERE team_id = ?')
+            .prepare("SELECT * FROM expert_team_members WHERE team_id = ? AND status = 'active'")
             .all(updated.assigned_team_id),
         }
       : null;

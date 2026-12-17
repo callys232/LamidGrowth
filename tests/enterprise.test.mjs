@@ -91,6 +91,15 @@ test('a disabled member loses workspace access on their very next request', asyn
   assert.equal(add.status, 201);
 
   const ownerState = (await request('/state', undefined, owner, 'GET')).data;
+  // Invited, not yet a member: no access until the person accepts.
+  const early = await request('/workspace/switch', { workspaceId: ownerState.workspace.id }, member);
+  assert.notEqual(early.status, 200);
+  const accepted = await request(
+    `/workspace/invitations/${ownerState.workspace.id}/accept`,
+    {},
+    member,
+  );
+  assert.equal(accepted.status, 200);
   const switched = await request(
     '/workspace/switch',
     { workspaceId: ownerState.workspace.id },

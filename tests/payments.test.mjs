@@ -350,3 +350,75 @@ test('only the milestone client can release payment', async (t) => {
   );
   assert.equal(strangerRelease.status, 403);
 });
+
+// A signed transfer.failed webhook means no money reached the freelancer. Escrow is still held,
+// so the milestone must go back to 'approved' and be releasable again — not stay locked in
+// 'releasing' with the funds stuck. A late failure must never reopen a paid milestone.
+test('a failed transfer webhook frees the milestone for another release', async (t) => {
+  let transfers = 0;
+  const fetchImpl = mockFetch({
+    'https://api.paystack.co/transferrecipient': () =>
+      jsonResponse(200, { status: true, data: { recipient_code: 'RCP_mock_fail' } }),
+    'https://api.paystack.co/transfer': (body) => {
+      transfers += 1;
+      return jsonResponse(200, { status: true, data: { reference: body.reference, status: 'pending' } });
+    },
+    'https://api.paystack.co/transaction/initialize': () =>
+      jsonResponse(200, {
+        status: true,
+        data: { authorization_url: 'https://paystack.test/pay/mock', access_code: 'mock' },
+      }),
+  });
+  await boot(fetchImpl);
+  t.after(teardown);
+  const client = await signup('Failed Transfer Client', 'failed-transfer-client@example.test');
+  const freelancer = await signup('Failed Transfer Freelancer', 'failed-transfer-freelancer@example.test');
+  const freelancerState = (await request('/state', undefined, freelancer, 'GET')).data;
+  await request(
+    '/payment-accounts',
+    { provider: 'paystack', accountName: 'Failed Transfer Freelancer', accountNumber: '0123456789', bankCode: '058' },
+    freelancer,
+  );
+  const { milestone } = await fullyApprovedMilestone(client, freelancer, freelancerState.user.id, 750);
+  const signed = async (event) => {
+    const rawBody = Buffer.from(JSON.stringify(event));
+    const signature = createHmac('sha512', PAYSTACK_SECRET).update(rawBody).digest('hex');
+    return fetch(`${base}/api/webhooks/paystack`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-paystack-signature': signature },
+      body: rawBody,
+    });
+  };
+  const fund = await request(`/milestones/${milestone.id}/fund`, {}, client);
+  await signed({
+    event: 'charge.success',
+    data: { reference: fund.data.reference, amount: fund.data.providerAmountMinor, currency: fund.data.providerCurrency },
+  });
+
+  const first = await request(`/milestones/${milestone.id}/release`, { provider: 'paystack' }, client);
+  assert.equal(first.status, 201);
+  const stuck = await request(`/milestones/${milestone.id}/release`, { provider: 'paystack' }, client);
+  assert.notEqual(stuck.status, 201, 'while the transfer is in flight, a second release is refused');
+
+  const failed = await signed({ event: 'transfer.failed', data: { reference: first.data.provider_reference } });
+  assert.equal(failed.status, 200);
+  const row = await store.db.prepare('SELECT status FROM milestones WHERE id = ?').get(milestone.id);
+  assert.equal(row.status, 'approved');
+  const funding = await store.db
+    .prepare('SELECT status FROM milestone_fundings WHERE milestone_id = ?')
+    .get(milestone.id);
+  assert.equal(funding.status, 'held', 'the money is still in escrow');
+
+  const retry = await request(`/milestones/${milestone.id}/release`, { provider: 'paystack' }, client);
+  assert.equal(retry.status, 201, 'the client can release again');
+  assert.equal(transfers, 2);
+
+  // The retry succeeds; a replayed or late failure for the first transfer changes nothing.
+  await signed({
+    event: 'transfer.success',
+    data: { reference: retry.data.provider_reference, amount: retry.data.provider_amount_minor, currency: retry.data.provider_currency },
+  });
+  await signed({ event: 'transfer.failed', data: { reference: retry.data.provider_reference } });
+  const paid = await store.db.prepare('SELECT status FROM milestones WHERE id = ?').get(milestone.id);
+  assert.equal(paid.status, 'paid');
+});

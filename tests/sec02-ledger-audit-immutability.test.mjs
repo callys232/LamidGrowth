@@ -22,6 +22,8 @@ before(async () => {
   });
   assert.equal(signedUp.status, 201);
   admin = signedUp.cookie;
+  // Admin access needs a verified email (app.mjs), so the admin proves theirs first.
+  await request('/auth/verify', { token: signedUp.data.verificationToken }, admin, 'POST');
 });
 after(async () => {
   await store.dropSchema();

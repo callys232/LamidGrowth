@@ -103,6 +103,8 @@ test('the model registry is seeded with approved companion use cases', async () 
     'companion.scope-builder',
     'companion.signal-monitoring',
     'companion.sow-builder',
+    'orchestrator.agent',
+    'orchestrator.plan',
   ]);
   assert.ok(result.data.every((row) => row.status === 'approved'));
 });
@@ -111,7 +113,7 @@ test('companion agent evidence records which registry entry authorized the call'
   const cookie = await authedUser();
   const result = await request(
     '/companion/messages',
-    { message: 'what is going on right now?', consent: true },
+    { confirm: true, message: 'what is going on right now?', consent: true },
     cookie,
   );
   assert.equal(result.status, 201);
@@ -126,7 +128,7 @@ test('F-AI-01: an executed companion call leaves real provenance of the provider
 
   const result = await request(
     '/companion/messages',
-    { message: 'what is going on right now?', consent: true },
+    { confirm: true, message: 'what is going on right now?', consent: true },
     cookie,
   );
   assert.equal(result.status, 201);
@@ -146,7 +148,7 @@ test('deprecating a use case blocks the agent instead of silently proceeding', a
     .run();
   const result = await request(
     '/companion/messages',
-    { message: 'what is going on right now?', consent: true },
+    { confirm: true, message: 'what is going on right now?', consent: true },
     cookie,
   );
   assert.equal(result.status, 503);

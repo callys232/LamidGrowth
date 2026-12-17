@@ -41,6 +41,7 @@ export function useConciergePage() {
   const [myApplication, setMyApplication] = useState<ConciergeApplication | null>(null);
   const [providers, setProviders] = useState<ConciergeProvider[]>([]);
   const [statement, setStatement] = useState<BillingStatement | null>(null);
+  const [current, setCurrent] = useState<{ userId: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const canAssign = state.permissions.includes('workspace:manage');
@@ -55,6 +56,9 @@ export function useConciergePage() {
     if (!canAssign) return;
     api<ConciergeProvider[]>('/concierge/providers', undefined, 'GET')
       .then(setProviders)
+      .catch(() => {});
+    api<{ userId: string; name: string } | null>('/workspace/concierge', undefined, 'GET')
+      .then(setCurrent)
       .catch(() => {});
   }, [canAssign]);
   useEffect(() => {
@@ -91,6 +95,9 @@ export function useConciergePage() {
     setError('');
     try {
       await api('/workspace/concierge', { userId });
+      setCurrent(
+        await api<{ userId: string; name: string } | null>('/workspace/concierge', undefined, 'GET'),
+      );
       notify('Concierge assigned to this workspace.');
       const refreshed = await api<BillingStatement>('/billing/statement', undefined, 'GET').catch(
         () => null,
@@ -103,7 +110,23 @@ export function useConciergePage() {
     }
   }
 
+  async function remove() {
+    setBusy(true);
+    setError('');
+    try {
+      await api('/workspace/concierge', undefined, 'DELETE');
+      setCurrent(null);
+      notify('Concierge removed. They no longer have access to this workspace.');
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return {
+    current,
+    remove,
     myApplication,
     providers,
     statement,

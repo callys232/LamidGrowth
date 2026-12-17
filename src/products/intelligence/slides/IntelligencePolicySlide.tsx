@@ -8,9 +8,10 @@ export function IntelligencePolicySlide({
   state,
   configure,
   busy,
+  specialists,
 }: Pick<
   ReturnType<typeof useIntelligencePage>,
-  'settings' | 'policy' | 'state' | 'configure' | 'busy'
+  'settings' | 'policy' | 'state' | 'configure' | 'busy' | 'specialists'
 >) {
   return (
     <>
@@ -57,6 +58,10 @@ export function IntelligencePolicySlide({
                   ['documents', 'Draft documents'],
                   ['deliverableReviews', 'Review deliverables'],
                   ['workflowCommands', 'Control workflows through Companion'],
+                  ['briefings', 'Prepare dashboard briefings'],
+                  ['goalPlans', 'Plan goals with AI'],
+                  ['agentSessions', 'Run multi-step AI sessions'],
+                  ['learnFromOutcomes', 'Learn from what worked to rank suggestions and plans'],
                   ['humanHandoffs', 'Create requests for human expert review'],
                 ] as const
               ).map(([key, label]) => (
@@ -65,6 +70,61 @@ export function IntelligencePolicySlide({
                   {label}
                 </label>
               ))}
+            </fieldset>
+            <fieldset>
+              <legend>Companion specialists</legend>
+              <Field label="When the Companion picks a paid specialist">
+                <select name="specialistRuns" defaultValue={policy.rules.specialistRuns}>
+                  <option value="ask">Show me which one and its price first</option>
+                  <option value="allow">Run it straight away</option>
+                </select>
+              </Field>
+              {specialists.length > 0 && <p>Specialists this workspace may use:</p>}
+              {specialists.map((s) => (
+                <label className="checkbox-field" key={s.id}>
+                  <input
+                    name="enabledSpecialists"
+                    value={s.id}
+                    type="checkbox"
+                    defaultChecked={!policy.rules.blockedSpecialists.includes(s.id)}
+                  />
+                  {s.name}
+                  {s.pointsCost > 0 ? ` · ${s.pointsCost} points` : ' · free'}
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>Multi-step AI sessions</legend>
+              <Field label="Most steps a session may take">
+                <input
+                  name="maxSessionSteps"
+                  type="number"
+                  min={1}
+                  max={6}
+                  required
+                  defaultValue={policy.rules.maxSessionSteps}
+                />
+              </Field>
+              {(
+                [
+                  ['lookups', 'Look up your saved records and goal status (free)'],
+                  ['toolRuns', 'Run catalog tools (charges points)'],
+                  ['consults', 'Consult specialists (charges points)'],
+                ] as const
+              ).map(([key, label]) => (
+                <Field key={key} label={label}>
+                  <select name={`sessions.${key}`} defaultValue={policy.rules.sessions[key]}>
+                    <option value="block">Never</option>
+                    <option value="ask">Ask me before each one</option>
+                    <option value="allow">Allow within the session's budget</option>
+                  </select>
+                </Field>
+              ))}
+              <p>
+                With “Ask me”, a session pauses at that step until you approve, decline or stop it.
+                Sessions never change your goals, actions or workflows, and never spend more than
+                the budget you give them.
+              </p>
             </fieldset>
             <fieldset>
               <legend>Data AI may read</legend>
@@ -79,6 +139,9 @@ export function IntelligencePolicySlide({
                   ['job', 'Jobs'],
                   ['proposal', 'Proposals'],
                   ['submission', 'Deliverable submissions'],
+                  ['kpi', 'KPIs'],
+                  ['opportunity', 'Opportunities'],
+                  ['experiment', 'Experiments'],
                   ['tool_result', 'Tool results'],
                 ] as const
               ).map(([key, label]) => (
@@ -119,6 +182,21 @@ export function IntelligencePolicySlide({
                 Allow applies only to the steps and inputs in a workflow you explicitly start, until
                 its expiry. Changing these rules takes effect before the next step. Goal edits,
                 deletion, dates, and budgets are controlled directly by people.
+              </p>
+            </fieldset>
+            <fieldset>
+              <legend>Moving goals forward</legend>
+              <Field label="When a tool result shows a goal can move to its next stage">
+                <select name="goal.advance" defaultValue={policy.rules.changes['goal.advance']}>
+                  <option value="block">Never move my goals</option>
+                  <option value="ask">Ask me after each result</option>
+                  <option value="allow">Move them automatically</option>
+                </select>
+              </Field>
+              <p>
+                This covers results from any tool, specialist or workflow run for a goal. Moves are
+                one stage at a time, logged, and never make a goal active, achieved or abandoned:
+                those stay your decision.
               </p>
             </fieldset>
             <Field label="Planning preferences for AI">

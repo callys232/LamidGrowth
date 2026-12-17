@@ -180,6 +180,8 @@ test('SEC-01 step-up: an ecosystem admin with MFA enrolled cannot grant a worksp
     context: 'Founder',
   });
   const adminCookie = adminSignup.cookie;
+  // Admin access needs a verified email (app.mjs), so the admin proves theirs first.
+  await request('/auth/verify', { token: adminSignup.data.verificationToken }, adminCookie, 'POST');
   const enroll = await request('/mfa/enroll', {}, adminCookie, 'POST');
   await request('/mfa/confirm', { code: totp(enroll.data.secret) }, adminCookie, 'POST');
 

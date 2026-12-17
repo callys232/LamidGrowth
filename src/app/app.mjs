@@ -16,6 +16,8 @@ import { mountModelRegistry } from './models.mjs';
 import { mountProjects } from './projects.mjs';
 import { mountTasks } from './tasks.mjs';
 import { mountGoals } from './goals.mjs';
+import { mountGoalNavigator } from './goalNavigator.mjs';
+import { createOrchestrator, mountOrchestrator } from './orchestrator.mjs';
 import { mountGrowth } from './growth.mjs';
 import { mountConnectors, mountConnectorWebhook } from './connectors.mjs';
 import { mountReturnState } from './returnState.mjs';
@@ -159,6 +161,11 @@ const proposalSchema = z
   .strict();
 const digest = (token) => createHash('sha256').update(token).digest('hex');
 const jobPostCost = 40;
+// A person's own workspace plus child workspaces they create under it (AU-02).
+const maxOwnedWorkspaces = Math.min(
+  500,
+  Math.max(1, Number.parseInt(process.env.MAX_OWNED_WORKSPACES || '26', 10) || 26),
+);
 const bidCost = 20;
 
 export async function createApp({
@@ -208,6 +215,11 @@ export async function createApp({
   const { db, transaction, log, insert, records } = store;
   const runtime = createWorkflowRuntime(store);
   const agentRuntime = createAgentRuntime(store, { aiProvider, workflowRuntime: runtime });
+  const orchestrator = createOrchestrator(store, {
+    aiProvider,
+    agentRuntime,
+    workflowRuntime: runtime,
+  });
   const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || '', 10);
   if (Number.isInteger(trustProxyHops) && trustProxyHops > 0)
     app.set('trust proxy', trustProxyHops);
@@ -323,6 +335,15 @@ export async function createApp({
   mountPaystackWebhook(app, store, { paymentProvider });
   mountKycWebhook(app, store, { kycProvider });
   mountConnectorWebhook(app, store);
+  // Health and readiness answer before the rate limiter: the limiter stores its counters in the
+  // database, so behind it a load balancer's probe would fail whenever the database is slow —
+  // or be throttled — and healthy instances would be pulled from service.
+  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  const checkReadiness = createReadinessCheck(store);
+  app.get('/api/ready', async (_req, res) => {
+    const ready = await checkReadiness();
+    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
+  });
   app.use('/api', apiLimiter);
   app.use('/api/auth', (req, res, next) => {
     if (req.method === 'GET') return next();
@@ -351,7 +372,6 @@ export async function createApp({
       path: '/',
     });
   };
-  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.post('/api/client-errors', (req, res) => {
     const input = z
       .object({
@@ -368,11 +388,6 @@ export async function createApp({
       message: input.message,
     });
     res.status(204).end();
-  });
-  const checkReadiness = createReadinessCheck(store);
-  app.get('/api/ready', async (_req, res) => {
-    const ready = await checkReadiness();
-    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
   });
   const accounts = await mountAccounts(app, store, {
     production,
@@ -400,13 +415,26 @@ export async function createApp({
     if (!token) return res.status(401).json({ error: 'Sign in to continue.' });
     const user = await db
       .prepare(
-        'SELECT users.id, users.name, users.email, users.demo, users.disabled_at, sessions.workspace_id AS "sessionWorkspaceId" FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?',
+        'SELECT users.id, users.name, users.email, users.demo, users.disabled_at, users.verified_at, sessions.workspace_id AS "sessionWorkspaceId" FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?',
       )
       .get(digest(token), Date.now());
     if (!user)
       return res.status(401).json({ error: 'Your session has expired. Please sign in again.' });
     if (user.disabled_at)
       return res.status(403).json({ error: 'This account has been disabled by an administrator.' });
+    // Ecosystem admin is decided here, once, for every admin route. A matching email is not
+    // enough on its own: signup hands out a session before the email is proven, so anyone who
+    // registered a configured-but-unclaimed admin address first would otherwise be an admin.
+    // The address must be verified, and in production the account must also have confirmed MFA.
+    user.isEcosystemAdmin = false;
+    if (user.verified_at && ecosystemAdminEmails.includes((user.email || '').toLowerCase())) {
+      user.isEcosystemAdmin =
+        !production ||
+        Boolean(
+          (await db.prepare('SELECT confirmed_at FROM mfa_secrets WHERE user_id = ?').get(user.id))
+            ?.confirmed_at,
+        );
+    }
     req.user = user;
     req.workspace = await db
       .prepare(
@@ -459,7 +487,10 @@ export async function createApp({
     res.json(await accounts.mfa.enroll(req.user.id, req.user.email || req.user.name));
   });
   app.post('/api/mfa/confirm', async (req, res) => {
-    const input = z.object({ code: z.string().min(6).max(6) }).strict().parse(req.body);
+    const input = z
+      .object({ code: z.string().min(6).max(6) })
+      .strict()
+      .parse(req.body);
     const result = await accounts.mfa.confirm(req.user.id, input.code);
     if (!result)
       return res.status(400).json({
@@ -469,15 +500,24 @@ export async function createApp({
     res.json({ ok: true, ...result });
   });
   app.post('/api/mfa/disable', async (req, res) => {
-    const input = z.object({ password: z.string().max(128) }).strict().parse(req.body);
+    const input = z
+      .object({ password: z.string().max(128) })
+      .strict()
+      .parse(req.body);
     if (!(await verifyCurrentPassword(req, input.password)))
       return res.status(403).json({ error: 'Your password is incorrect.' });
     await accounts.mfa.disable(req.user.id);
-    await log(req.workspace.id, req.user.name, 'MFA disabled', req.user.id, 'Removed by account owner');
+    await log(
+      req.workspace.id,
+      req.user.name,
+      'MFA disabled',
+      req.user.id,
+      'Removed by account owner',
+    );
     res.json({ ok: true });
   });
   app.get('/api/admin/welcome-rewards', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!req.user.isEcosystemAdmin)
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     res.json(
       await db
@@ -488,7 +528,7 @@ export async function createApp({
     );
   });
   app.post('/api/admin/welcome-rewards/:id', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!req.user.isEcosystemAdmin)
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     const input = z
       .object({ decision: z.enum(['approve', 'deny']), reason: text.max(500) })
@@ -544,30 +584,44 @@ export async function createApp({
   // other route — so an enterprise entitlement always traces back to an explicit ecosystem-admin
   // decision (or, once wired, a real billing/subscription event that would call this same path).
   app.post('/api/admin/workspaces/:id/tier', async (req, res) => {
-    if (!ecosystemAdminEmails.includes((req.user.email || '').toLowerCase()))
+    if (!req.user.isEcosystemAdmin)
       return res
         .status(403)
         .json({ error: 'Only an ecosystem administrator can change a workspace tier.' });
     const input = z
-      .object({ tier: z.enum(['individual', 'team', 'enterprise']), mfaCode: z.string().max(64).optional() })
+      .object({
+        tier: z.enum(['individual', 'team', 'enterprise']),
+        mfaCode: z.string().max(64).optional(),
+      })
       .strict()
       .parse(req.body);
     // SEC-01 step-up: an admin who has enrolled MFA must re-prove it for this action; an admin
     // who has never enrolled is let through (see accounts.mfa.verifyStepUp) so rollout doesn't
     // lock anyone out before they've had a chance to set it up.
     if (!(await accounts.mfa.verifyStepUp(req.user.id, input.mfaCode)))
-      return res.status(401).json({ error: 'A valid authentication code is required for this action.' });
-    const workspaceRow = await db.prepare('SELECT id FROM workspaces WHERE id = ?').get(req.params.id);
+      return res
+        .status(401)
+        .json({ error: 'A valid authentication code is required for this action.' });
+    const workspaceRow = await db
+      .prepare('SELECT id FROM workspaces WHERE id = ?')
+      .get(req.params.id);
     if (!workspaceRow) return res.status(404).json({ error: 'Workspace not found.' });
-    const memberLimit = input.tier === 'enterprise' ? enterpriseMemberLimit : input.tier === 'team' ? 10 : 1;
+    const memberLimit =
+      input.tier === 'enterprise' ? enterpriseMemberLimit : input.tier === 'team' ? 10 : 1;
     await db
       .prepare('UPDATE workspaces SET tier = ?, member_limit = ? WHERE id = ?')
       .run(input.tier, memberLimit, workspaceRow.id);
-    await log(workspaceRow.id, req.user.name, 'Workspace tier changed by admin', workspaceRow.id, input.tier);
+    await log(
+      workspaceRow.id,
+      req.user.name,
+      'Workspace tier changed by admin',
+      workspaceRow.id,
+      input.tier,
+    );
     res.json({ id: workspaceRow.id, tier: input.tier, memberLimit });
   });
   app.get('/api/admin/operations', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!req.user.isEcosystemAdmin)
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     const [mail, scheduler, agents, duplicateRefunds, balanceMismatches, stuckRuns] =
       await Promise.all([
@@ -813,9 +867,21 @@ export async function createApp({
         await db
           .prepare('INSERT INTO review_queue_entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(randomUUID(), scopingCaseId, 'red', 'pending', null, null, '', null, now);
-        await log(req.workspace.id, req.user.name, 'Regulated job post queued for expert review', id, input.title);
+        await log(
+          req.workspace.id,
+          req.user.name,
+          'Regulated job post queued for expert review',
+          id,
+          input.title,
+        );
       }
-      return { id, ...input, status: 'open', pointsCharged: jobPostCost, riskBand: regulated ? 'red' : 'green' };
+      return {
+        id,
+        ...input,
+        status: 'open',
+        pointsCharged: jobPostCost,
+        riskBand: regulated ? 'red' : 'green',
+      };
     });
     res.status(201).json(result);
   });
@@ -1059,7 +1125,7 @@ export async function createApp({
       })
       .strict()
       .parse(req.body);
-    if (!ecosystemAdminEmails.includes((req.user.email || '').toLowerCase()))
+    if (!req.user.isEcosystemAdmin)
       return res
         .status(403)
         .json({ error: 'Only an ecosystem administrator can permanently delete accounts.' });
@@ -1067,7 +1133,9 @@ export async function createApp({
       return res.status(403).json({ error: 'Your administrator password is incorrect.' });
     // SEC-01 step-up: same progressive-enrollment policy as the tier-grant route above.
     if (!(await accounts.mfa.verifyStepUp(req.user.id, input.mfaCode)))
-      return res.status(401).json({ error: 'A valid authentication code is required for this action.' });
+      return res
+        .status(401)
+        .json({ error: 'A valid authentication code is required for this action.' });
     const target = await db.prepare('SELECT id FROM users WHERE id = ?').get(req.params.id);
     if (!target) return res.status(404).json({ error: 'User account not found.' });
     await deleteUser(target.id, req.user.id);
@@ -1106,16 +1174,34 @@ export async function createApp({
       )
       .get(req.workspace.id, req.params.id);
     if (!member) return res.status(404).json({ error: 'Workspace member not found.' });
+    let outcome = input.status;
     await transaction(async () => {
       const current = await db
         .prepare('SELECT status FROM workspace_members WHERE workspace_id = ? AND user_id = ?')
         .get(req.workspace.id, member.userId);
+      if (current.status === 'invited') {
+        // An owner cannot turn an invitation into a membership: only the invited person can.
+        if (input.status === 'active')
+          throw Object.assign(
+            new Error('This person has not accepted the invitation yet. Only they can join.'),
+            { status: 409 },
+          );
+        // Disabling a pending invitation withdraws it and frees the seat it was holding.
+        await db
+          .prepare(
+            "DELETE FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'invited'",
+          )
+          .run(req.workspace.id, member.userId);
+        await log(req.workspace.id, req.user.name, 'Invitation withdrawn', member.userId, '');
+        outcome = 'withdrawn';
+        return;
+      }
       if (current.status === input.status) return;
       if (input.status === 'active') {
         const count = (
           await db
             .prepare(
-              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status IN ('active', 'invited')",
             )
             .get(req.workspace.id)
         ).count;
@@ -1134,7 +1220,7 @@ export async function createApp({
           .run(member.userId, req.workspace.id);
       await log(req.workspace.id, req.user.name, 'Membership updated', member.userId, input.status);
     });
-    res.json({ ok: true, status: input.status });
+    res.json({ ok: true, status: outcome });
   });
   app.post('/api/admin/members', async (req, res) => {
     const input = z
@@ -1160,10 +1246,11 @@ export async function createApp({
     const count = (
       await db
         .prepare(
-          "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+          "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status IN ('active', 'invited')",
         )
         .get(req.workspace.id)
     ).count;
+    // Pending invitations hold a seat, so an owner cannot invite more people than the plan allows.
     if (count >= req.workspace.member_limit)
       return res
         .status(409)
@@ -1179,7 +1266,7 @@ export async function createApp({
         const active = (
           await db
             .prepare(
-              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+              "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status IN ('active', 'invited')",
             )
             .get(req.workspace.id)
         ).count;
@@ -1196,10 +1283,12 @@ export async function createApp({
           throw Object.assign(new Error('This user is already a workspace member.'), {
             status: 409,
           });
+        // An invitation, not a membership: the person decides whether to join. Until they
+        // accept, 'invited' grants nothing — every access check requires status 'active'.
         await db
           .prepare('INSERT INTO workspace_members VALUES (?, ?, ?, ?, ?)')
-          .run(req.workspace.id, member.id, input.role, 'active', Date.now());
-        await log(req.workspace.id, req.user.name, 'Member added', member.id, input.role);
+          .run(req.workspace.id, member.id, input.role, 'invited', Date.now());
+        await log(req.workspace.id, req.user.name, 'Member invited', member.id, input.role);
       });
     } catch (error) {
       // Postgres's unique_violation SQLSTATE (23505) also covers primary-key violations.
@@ -1207,7 +1296,72 @@ export async function createApp({
         return res.status(409).json({ error: 'This user is already a workspace member.' });
       throw error;
     }
-    res.status(201).json({ ok: true, userId: member.id, role: input.role });
+    res.status(201).json({ ok: true, userId: member.id, role: input.role, status: 'invited' });
+  });
+  // Invitations to join someone else's workspace, decided by the invited person alone.
+  app.get('/api/workspace/invitations', async (req, res) => {
+    res.json(
+      await db
+        .prepare(
+          `SELECT w.id AS "workspaceId", w.name AS "workspaceName", o.name AS "ownerName",
+             wm.role, wm.created_at AS "invitedAt"
+           FROM workspace_members wm
+           JOIN workspaces w ON w.id = wm.workspace_id
+           JOIN users o ON o.id = w.user_id
+           WHERE wm.user_id = ? AND wm.status = 'invited' ORDER BY wm.created_at DESC`,
+        )
+        .all(req.user.id),
+    );
+  });
+  app.post('/api/workspace/invitations/:workspaceId/accept', async (req, res) => {
+    const workspaceId = z.string().uuid().parse(req.params.workspaceId);
+    await transaction(async () => {
+      const workspace = await db
+        .prepare('SELECT id, member_limit FROM workspaces WHERE id = ? FOR UPDATE')
+        .get(workspaceId);
+      const invited =
+        workspace &&
+        (await db
+          .prepare(
+            "SELECT 1 FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'invited'",
+          )
+          .get(workspaceId, req.user.id));
+      if (!invited)
+        throw Object.assign(new Error('You have no pending invitation to that workspace.'), {
+          status: 404,
+        });
+      // Re-checked at join time: the plan may have shrunk since the invitation was sent.
+      const active = (
+        await db
+          .prepare(
+            "SELECT COUNT(*) AS count FROM workspace_members WHERE workspace_id = ? AND status = 'active'",
+          )
+          .get(workspaceId)
+      ).count;
+      if (active >= workspace.member_limit)
+        throw Object.assign(
+          new Error('That workspace is full. Ask its owner to free a seat, then accept again.'),
+          { status: 409 },
+        );
+      await db
+        .prepare(
+          "UPDATE workspace_members SET status = 'active' WHERE workspace_id = ? AND user_id = ?",
+        )
+        .run(workspaceId, req.user.id);
+      await log(workspaceId, req.user.name, 'Member joined', req.user.id, 'accepted invitation');
+    });
+    res.json({ ok: true, workspaceId });
+  });
+  app.post('/api/workspace/invitations/:workspaceId/decline', async (req, res) => {
+    const workspaceId = z.string().uuid().parse(req.params.workspaceId);
+    const declined = await db
+      .prepare(
+        "DELETE FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'invited'",
+      )
+      .run(workspaceId, req.user.id);
+    if (declined.changes === 0)
+      return res.status(404).json({ error: 'You have no pending invitation to that workspace.' });
+    res.json({ ok: true });
   });
   const state = async (req) => {
     const workspaces = await db
@@ -1419,24 +1573,44 @@ export async function createApp({
       .object({ name: text.max(100), context: contexts })
       .strict()
       .parse(req.body);
+    // The new workspace is owned by the caller, so only the parent's owner may create one. A
+    // concierge (who also holds workspace:manage) must not end up owning part of a client's org.
+    if (req.workspace.role !== 'owner')
+      return res
+        .status(403)
+        .json({ error: 'Only the workspace owner can create child workspaces.' });
     const childId = randomUUID();
     await transaction(async () => {
+      // Each workspace carries its own daily AI allowance and storage, so an unbounded number of
+      // owned workspaces would let one person drain the shared AI quota or flood the database.
+      await db
+        .prepare('SELECT pg_advisory_xact_lock(hashtext(?))')
+        .get(`owned-workspaces:${req.user.id}`);
+      const owned = (
+        await db.prepare('SELECT COUNT(*) AS n FROM workspaces WHERE user_id = ?').get(req.user.id)
+      ).n;
+      if (owned >= maxOwnedWorkspaces)
+        throw Object.assign(
+          new Error(`You can own at most ${maxOwnedWorkspaces} workspaces.`),
+          { status: 409 },
+        );
       await db
         .prepare(
           `INSERT INTO workspaces (id, user_id, name, context, tier, member_limit, parent_workspace_id, created_at)
            VALUES (?, ?, ?, ?, 'individual', 1, ?, ?)`,
         )
-        .run(childId, req.user.id, input.name, input.context, req.workspace.id, new Date().toISOString());
+        .run(
+          childId,
+          req.user.id,
+          input.name,
+          input.context,
+          req.workspace.id,
+          new Date().toISOString(),
+        );
       await db
         .prepare('INSERT INTO workspace_members VALUES (?, ?, ?, ?, ?)')
         .run(childId, req.user.id, 'owner', 'active', Date.now());
-      await log(
-        req.workspace.id,
-        req.user.name,
-        'Child workspace created',
-        childId,
-        input.name,
-      );
+      await log(req.workspace.id, req.user.name, 'Child workspace created', childId, input.name);
     });
     res.status(201).json(await db.prepare('SELECT * FROM workspaces WHERE id = ?').get(childId));
   });
@@ -1612,8 +1786,16 @@ export async function createApp({
       // F-SI-02: a deleted goal must stop being monitored and stop backing cached intelligence/
       // recommendations — previously only an explicit stage transition did this cascade.
       await db.prepare('UPDATE goal_subscriptions SET active = 0 WHERE goal_id = ?').run(row.id);
-      await markResultsStale(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
-      await invalidateRecommendations(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
+      await markResultsStale(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
+      await invalidateRecommendations(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
       await log(
         req.workspace.id,
         req.user.name,
@@ -1657,8 +1839,16 @@ export async function createApp({
       // F-SI-02: any edit invalidates prior intelligence/recommendations computed against the
       // old state — the goal/stage route already did this on a stage change; ordinary edits
       // (objective text, constraints, etc.) did not. Completing a goal also stops its monitoring.
-      await markResultsStale(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
-      await invalidateRecommendations(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
+      await markResultsStale(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
+      await invalidateRecommendations(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
       if (updated.status === 'Complete')
         await db.prepare('UPDATE goal_subscriptions SET active = 0 WHERE goal_id = ?').run(row.id);
       await log(
@@ -1783,6 +1973,8 @@ export async function createApp({
   mountProjects(app, store, { aiProvider });
   mountTasks(app, store);
   mountGoals(app, store);
+  mountGoalNavigator(app, store);
+  mountOrchestrator(app, store, orchestrator);
   mountGrowth(app, store);
   mountConnectors(app, store);
   mountReturnState(app, store);

@@ -17,6 +17,9 @@ const bookSchema = z
   })
   .strict();
 
+const MAX_UPCOMING_PER_EXPERT = 3;
+const MAX_UPCOMING_TOTAL = 10;
+
 const fail = (message, status) => {
   throw Object.assign(new Error(message), { status });
 };
@@ -110,6 +113,25 @@ export function mountBooking(app, store) {
       const isParty = (job && job.client_user_id === req.user.id) || project.freelancer_user_id === req.user.id;
       if (!isParty) return res.status(403).json({ error: 'You are not a party to this project.' });
     }
+    // Holding an expert's time is free, so without a cap one account could book every open
+    // slot of every expert and lock everyone else out. A client needs a verified email and may
+    // hold only a few upcoming sessions — with any one expert, and in total.
+    if (!req.user.verified_at)
+      return res.status(403).json({ error: 'Verify your email address before booking an expert.' });
+    const upcoming = await db
+      .prepare(
+        `SELECT b.expert_user_id FROM bookings b JOIN availability_slots s ON s.id = b.slot_id
+         WHERE b.client_user_id = ? AND b.status = 'confirmed' AND s.start_at > ?`,
+      )
+      .all(req.user.id, new Date().toISOString());
+    if (upcoming.filter((b) => b.expert_user_id === expertProfile.user_id).length >= MAX_UPCOMING_PER_EXPERT)
+      return res.status(429).json({
+        error: `You already have ${MAX_UPCOMING_PER_EXPERT} upcoming sessions with this expert. Book more after one has taken place or been cancelled.`,
+      });
+    if (upcoming.length >= MAX_UPCOMING_TOTAL)
+      return res.status(429).json({
+        error: `You can hold up to ${MAX_UPCOMING_TOTAL} upcoming sessions at a time.`,
+      });
     const id = randomUUID();
     const now = new Date().toISOString();
     let claimed;

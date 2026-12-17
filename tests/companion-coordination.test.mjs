@@ -54,14 +54,14 @@ test(
     const stranger = await signup('coord-stranger');
     const selected = await call(
       '/companion/messages',
-      { message: 'hello', agentId: 'pricing' },
+      { confirm: true, message: 'hello', agentId: 'pricing' },
       owner,
     );
     assert.equal(selected.status, 201);
     assert.equal(selected.data.agentId, 'pricing');
     assert.equal(selected.data.pointsCharged, 0);
     assert.equal(
-      (await call('/companion/messages', { message: 'hello', agentId: 'invented' }, owner)).status,
+      (await call('/companion/messages', { confirm: true, message: 'hello', agentId: 'invented' }, owner)).status,
       404,
     );
     assert.equal((await call('/companion/history', undefined, owner)).data.length, 1);
@@ -69,13 +69,13 @@ test(
     const initialBalance = (await call('/points', undefined, owner)).data.balance;
     const missingJob = await call(
       '/companion/messages',
-      { message: 'Build my client brief', agentId: 'brief-builder' },
+      { confirm: true, message: 'Build my client brief', agentId: 'brief-builder' },
       owner,
     );
     assert.equal(missingJob.status, 422);
     const offline = await call(
       '/companion/messages',
-      { message: 'Review my context', agentId: 'context-curator' },
+      { confirm: true, message: 'Review my context', agentId: 'context-curator' },
       owner,
     );
     assert.equal(offline.status, 503);

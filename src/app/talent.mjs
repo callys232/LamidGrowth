@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { wordSet, scoreBid } from './text.mjs';
 import {
@@ -147,6 +148,39 @@ const QUIZ_BANK = {
   ],
 };
 
+// The bank above is in the source repository, so anyone who can read the code can read the
+// answers. A deployment that wants assessments to mean something points
+// TALENT_QUIZ_BANK_PATH at a private JSON file of the same shape ({ skill: [{ question,
+// options, correctIndex }] }) kept outside the repository; it replaces the built-in bank. In
+// production the built-in bank still works, but a warning says the answers are public.
+const quizQuestionSchema = z
+  .object({
+    question: z.string().min(1),
+    options: z.array(z.string().min(1)).min(2).max(10),
+    correctIndex: z.number().int().min(0).max(9),
+  })
+  .refine((q) => q.correctIndex < q.options.length, 'correctIndex is outside options');
+export function loadPrivateQuizBank(path = process.env.TALENT_QUIZ_BANK_PATH) {
+  if (!path) {
+    if (process.env.NODE_ENV === 'production')
+      console.warn(
+        JSON.stringify({
+          event: 'quiz_bank_public',
+          message:
+            'Skills assessments use the built-in question bank, whose answers are in the source code. Set TALENT_QUIZ_BANK_PATH to a private bank.',
+        }),
+      );
+    return false;
+  }
+  const parsed = z
+    .record(z.array(quizQuestionSchema).min(1).max(20))
+    .parse(JSON.parse(readFileSync(path, 'utf8')));
+  for (const key of Object.keys(QUIZ_BANK)) delete QUIZ_BANK[key];
+  Object.assign(QUIZ_BANK, parsed);
+  return true;
+}
+loadPrivateQuizBank();
+
 // F-LEARN-01: exported so learning.mjs's assessment-format module completion can grade against
 // this same real answer key instead of trusting a client-supplied score, the same way this
 // module's own /api/talent/assessments route already does. One question bank, one grader, two
@@ -166,7 +200,8 @@ const fail = (message, status) => {
 
 export function mountTalent(app, store, { ecosystemAdminEmails }) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  // Decided once per request in app.mjs (verified email, and MFA in production).
+  const isAdmin = (req) => Boolean(req.user?.isEcosystemAdmin);
 
   async function profileFor(userId) {
     const row = await db.prepare('SELECT * FROM talent_profiles WHERE user_id = ?').get(userId);
@@ -544,7 +579,12 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
       maxResponseHours: req.query.maxResponseHours || undefined,
     });
     const queryWords = wordSet(skillQuery);
-    const rows = await db.prepare('SELECT * FROM talent_profiles').all();
+    // Disabled accounts are never listed.
+    const rows = await db
+      .prepare(
+        'SELECT p.* FROM talent_profiles p JOIN users u ON u.id = p.user_id WHERE u.disabled_at IS NULL',
+      )
+      .all();
     const now = new Date().toISOString();
     const credentialsOf = await credentialsByProfile(db);
     const restricted = await restrictedProfileIds(db);
@@ -596,7 +636,12 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
       })
       .filter((result) => queryWords.size === 0 || result.breakdown.skillScore > 0)
       .sort((a, b) => b.score - a.score);
-    res.json(results);
+    // Return one page, not the whole directory: the full list grows with every signup and is
+    // both slow to send and an easy way to scrape every expert. The total is in a header.
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+    res.setHeader('X-Total-Count', String(results.length));
+    res.json(results.slice(offset, offset + limit));
   });
 
   app.get('/api/talent/quiz/:skill', (req, res) => {
@@ -628,22 +673,21 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
         .json({ error: 'Create your talent profile before taking an assessment.' });
     // The bank is a small fixed set of questions graded instantly, so unlimited retakes let
     // anyone reach a pass by trial and error — a badge that proves nothing. One attempt per skill
-    // per cooldown window keeps a pass meaningful.
-    const last = await db
-      .prepare(
-        'SELECT created_at FROM talent_assessments WHERE profile_id = ? AND skill = ? ORDER BY created_at DESC LIMIT 1',
-      )
-      .get(profile.id, input.skill);
-    if (last) {
-      const retryAfter = new Date(new Date(last.created_at).getTime() + RETAKE_COOLDOWN_MS);
-      if (retryAfter > new Date())
-        return res.status(429).json({
-          error: `You can take the ${input.skill} assessment again after ${retryAfter.toISOString()}.`,
-          retryAfter: retryAfter.toISOString(),
-        });
-    }
+    // per cooldown window keeps a pass meaningful. The check and the insert run in one
+    // transaction holding the profile row lock, so parallel submissions cannot all slip past the
+    // cooldown before any of them is recorded.
     const id = randomUUID();
-    await transaction(async () => {
+    const retryAfter = await transaction(async () => {
+      await db.prepare('SELECT id FROM talent_profiles WHERE id = ? FOR UPDATE').get(profile.id);
+      const last = await db
+        .prepare(
+          'SELECT created_at FROM talent_assessments WHERE profile_id = ? AND skill = ? ORDER BY created_at DESC LIMIT 1',
+        )
+        .get(profile.id, input.skill);
+      if (last) {
+        const until = new Date(new Date(last.created_at).getTime() + RETAKE_COOLDOWN_MS);
+        if (until > new Date()) return until;
+      }
       await db
         .prepare('INSERT INTO talent_assessments VALUES (?, ?, ?, ?, ?, ?)')
         .run(id, profile.id, input.skill, score, 'quiz', new Date().toISOString());
@@ -654,7 +698,13 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
         id,
         `${input.skill}: ${score}%`,
       );
+      return null;
     });
+    if (retryAfter)
+      return res.status(429).json({
+        error: `You can take the ${input.skill} assessment again after ${retryAfter.toISOString()}.`,
+        retryAfter: retryAfter.toISOString(),
+      });
     res.status(201).json({
       id,
       skill: input.skill,

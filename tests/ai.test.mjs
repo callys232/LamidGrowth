@@ -140,7 +140,7 @@ test(
       const beforeCalls = calls;
       const results = await Promise.all([
         f.call('/ai/reviews', f.request(), f.cookie),
-        f.call('/companion/messages', { message: 'Help review my goal', consent: true }, f.cookie),
+        f.call('/companion/messages', { confirm: true, message: 'Help review my goal', consent: true }, f.cookie),
       ]);
       assert.deepEqual(results.map((r) => r.status).sort(), [201, 429], JSON.stringify(results));
       assert.equal(calls - beforeCalls, 1);

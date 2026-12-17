@@ -75,7 +75,8 @@ export async function recordOneTimeEcosystemFee(store, workspaceId) {
 
 export function mountBilling(app, store, { paymentProvider, ecosystemAdminEmails = [] } = {}) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  // Decided once per request in app.mjs (verified email, and MFA in production).
+  const isAdmin = (req) => Boolean(req.user?.isEcosystemAdmin);
 
   app.get('/api/admin/escrow-overview', async (req, res) => {
     if (!isAdmin(req))

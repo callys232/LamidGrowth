@@ -82,7 +82,7 @@ test('activity feed merges jobs, workflows, and agent runs, sorted by recency', 
   // agent_run row, not exercise a paid specialist.
   const message = await request(
     '/companion/messages',
-    { message: 'I need support with my account' },
+    { confirm: true, message: 'I need support with my account' },
     cookie,
   );
   assert.equal(message.status, 201);

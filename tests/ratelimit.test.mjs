@@ -14,6 +14,9 @@ async function boot(schemaName, rateLimits, options = {}) {
 // drops the schema AND ends the pool in one step) or store.db.close() (ends the pool without
 // dropping) — never both on the same instance, since dropSchema() needs its pool still open to
 // run the DROP itself.
+// The limiter is exercised through /api/plans, a public read behind it. /api/health and
+// /api/ready deliberately answer before the limiter (app.mjs) so load-balancer probes never
+// depend on the database-backed counters.
 async function stop(instance) {
   await new Promise((resolve) => instance.server.close(resolve));
 }
@@ -29,8 +32,8 @@ test('a shared database rate-limit bucket caps the same key across two separate 
     workerB = await boot(schemaName, { api: { max: 5, windowMs: 60_000 } });
 
     const results = [];
-    for (let i = 0; i < 4; i++) results.push((await fetch(`${workerA.base}/api/health`)).status);
-    for (let i = 0; i < 4; i++) results.push((await fetch(`${workerB.base}/api/health`)).status);
+    for (let i = 0; i < 4; i++) results.push((await fetch(`${workerA.base}/api/plans`)).status);
+    for (let i = 0; i < 4; i++) results.push((await fetch(`${workerB.base}/api/plans`)).status);
 
     // 8 requests total against a shared max of 5: the first 5 succeed, the rest are capped —
     // proving the ceiling is shared across "workers", not 5 per worker (which would be 10 total).
@@ -144,14 +147,17 @@ test('the window resets after it elapses, and Retry-After is set on a 429', asyn
     // effectively-zero latency, is otherwise indistinguishable from the window itself elapsing
     // between the first and second request.
     instance = await boot(schemaName, { api: { max: 1, windowMs: 3000 } });
-    const first = await fetch(`${instance.base}/api/health`);
+    const first = await fetch(`${instance.base}/api/plans`);
     assert.equal(first.status, 200);
-    const second = await fetch(`${instance.base}/api/health`);
+    const second = await fetch(`${instance.base}/api/plans`);
     assert.equal(second.status, 429);
     assert.ok(second.headers.get('retry-after'));
     await new Promise((resolve) => setTimeout(resolve, 3200));
-    const third = await fetch(`${instance.base}/api/health`);
+    const third = await fetch(`${instance.base}/api/plans`);
     assert.equal(third.status, 200);
+    // Probes are never throttled, even while the API limit is spent.
+    assert.equal((await fetch(`${instance.base}/api/plans`)).status, 429);
+    assert.equal((await fetch(`${instance.base}/api/health`)).status, 200);
   } finally {
     if (instance) {
       await stop(instance);

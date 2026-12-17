@@ -11,6 +11,7 @@ type TeamMember = {
   role: string;
   access_scope: string;
   created_at: string;
+  status?: 'invited' | 'active';
 };
 type Team = {
   id: string;
@@ -18,6 +19,8 @@ type Team = {
   lead_user_id: string;
   description: string;
   created_at: string;
+  /** Your own standing on this team: 'invited' until you accept. */
+  my_status?: 'invited' | 'active';
   members: TeamMember[];
 };
 
@@ -71,7 +74,34 @@ function useTeamsPage() {
     [load],
   );
 
-  return { teams, loading, error, name, setName, description, setDescription, create, busy, removeMember };
+  const respond = useCallback(
+    async (teamId: string, decision: 'accept' | 'decline') => {
+      setBusy(true);
+      try {
+        await api(`/expert-teams/${teamId}/${decision}`, {});
+        load();
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [load],
+  );
+
+  return {
+    teams,
+    loading,
+    error,
+    name,
+    setName,
+    description,
+    setDescription,
+    create,
+    busy,
+    removeMember,
+    respond,
+  };
 }
 
 /** /os/teams — the expert teams (pods) you lead or belong to, and their membership. */
@@ -99,11 +129,24 @@ export function TeamsPage() {
               </span>
               <strong>{team.name}</strong>
               {team.description && <p>{team.description}</p>}
+              {team.my_status === 'invited' && (
+                <p>
+                  You've been invited to this team. You won't see any of its client work until you
+                  join.{' '}
+                  <button type="button" disabled={page.busy} onClick={() => page.respond(team.id, 'accept')}>
+                    Join team
+                  </button>{' '}
+                  <button type="button" disabled={page.busy} onClick={() => page.respond(team.id, 'decline')}>
+                    Decline
+                  </button>
+                </p>
+              )}
               <ul>
                 {team.members.map((member) => (
                   <li key={member.id}>
                     {member.role || 'member'}
                     {member.user_id === team.lead_user_id ? ' (lead)' : ''}
+                    {member.status === 'invited' ? ' (invited)' : ''}
                     {member.user_id !== team.lead_user_id && (
                       <button type="button" disabled={page.busy} onClick={() => page.removeMember(team.id, member.user_id)}>
                         Remove

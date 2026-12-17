@@ -19,7 +19,8 @@ const fail = (message, status) => {
 
 export function mountConcierge(app, store, { ecosystemAdminEmails }) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  // Decided once per request in app.mjs (verified email, and MFA in production).
+  const isAdmin = (req) => Boolean(req.user?.isEcosystemAdmin);
 
   app.post('/api/concierge/applications', async (req, res) => {
     const input = applicationSchema.parse(req.body);
@@ -135,6 +136,19 @@ export function mountConcierge(app, store, { ecosystemAdminEmails }) {
     async (req, res, next) => {
       try {
         const input = assignSchema.parse(req.body);
+        // Bringing in an outsider with workspace:manage is the owner's call alone.
+        if (req.workspace.role !== 'owner')
+          return res
+            .status(403)
+            .json({ error: 'Only the workspace owner can assign a concierge.' });
+        // The upsert below rewrites the target's role, so it must never touch the owner's row.
+        const target = await db
+          .prepare('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?')
+          .get(req.workspace.id, input.userId);
+        if (input.userId === req.user.id || target?.role === 'owner')
+          return res
+            .status(400)
+            .json({ error: 'The workspace owner cannot be assigned as its concierge.' });
         const approved = await db
           .prepare("SELECT 1 FROM concierge_applications WHERE user_id = ? AND status = 'approved'")
           .get(input.userId);
@@ -174,4 +188,38 @@ export function mountConcierge(app, store, { ecosystemAdminEmails }) {
       }
     },
   );
+
+  // Who currently holds concierge authority here, so the owner can see and remove them.
+  app.get('/api/workspace/concierge', requirePermission('workspace:manage'), async (req, res) => {
+    res.json(
+      (await db
+        .prepare(
+          `SELECT users.id AS "userId", users.name FROM workspace_members JOIN users ON users.id = workspace_members.user_id
+           WHERE workspace_members.workspace_id = ? AND workspace_members.role = 'concierge' AND workspace_members.status = 'active'`,
+        )
+        .get(req.workspace.id)) || null,
+    );
+  });
+
+  // Any plan can assign a concierge, so any plan's owner must be able to take that access back.
+  app.delete('/api/workspace/concierge', async (req, res) => {
+    if (req.workspace.role !== 'owner')
+      return res.status(403).json({ error: 'Only the workspace owner can remove a concierge.' });
+    const removed = await transaction(async () => {
+      const rows = await db
+        .prepare(
+          "UPDATE workspace_members SET status = 'disabled' WHERE workspace_id = ? AND role = 'concierge' AND status = 'active' RETURNING user_id",
+        )
+        .all(req.workspace.id);
+      for (const row of rows) {
+        await db
+          .prepare('UPDATE sessions SET workspace_id = NULL WHERE user_id = ? AND workspace_id = ?')
+          .run(row.user_id, req.workspace.id);
+        await log(req.workspace.id, req.user.name, 'Concierge removed', row.user_id, '');
+      }
+      return rows.length;
+    });
+    if (!removed) return res.status(404).json({ error: 'This workspace has no active concierge.' });
+    res.json({ ok: true });
+  });
 }

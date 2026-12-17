@@ -434,6 +434,45 @@ test('F-WF-01: an event.wait step blocks the run until a matching event is poste
   }
 });
 
+test('only the authorizing owner can resolve a workflow event', async () => {
+  const f = await setup();
+  try {
+    const concierge = randomUUID();
+    await f.store.db
+      .prepare('INSERT INTO users (id, name, created_at) VALUES (?, ?, ?)')
+      .run(concierge, 'Concierge', new Date().toISOString());
+    await f.store.db
+      .prepare('INSERT INTO workspace_members VALUES (?, ?, ?, ?, ?)')
+      .run(f.workspace, concierge, 'concierge', 'active', Date.now());
+
+    const run = await f.runtime.create(
+      f.workspace,
+      f.user,
+      f.spec([{ id: 'wait', toolId: 'event.wait', input: { correlationKey: 'owner-event' } }]),
+    );
+    await f.command(run, 'start');
+    await f.runtime.tick();
+
+    await assert.rejects(
+      () =>
+        f.runtime.resolveEvent(run.id, f.workspace, concierge, {
+          correlationKey: 'owner-event',
+          payload: { approved: true },
+        }),
+      /Only the authorizing workspace owner can control this workflow/,
+    );
+    assert.equal((await f.read(run)).steps[0].state, 'waiting');
+
+    const resolved = await f.runtime.resolveEvent(run.id, f.workspace, f.user, {
+      correlationKey: 'owner-event',
+      payload: { approved: true },
+    });
+    assert.equal(resolved.steps[0].state, 'completed');
+  } finally {
+    await f.store.dropSchema();
+  }
+});
+
 test('F-WF-01: exhausting the retry budget runs compensating actions for already-completed steps', async () => {
   const f = await setup();
   try {
@@ -515,4 +554,15 @@ test('a workflow can only be deleted once it has actually finished, and only by 
   } finally {
     await f.store.dropSchema();
   }
+});
+
+test('a workspace cannot flood the shared scheduler with unfinished workflows', async () => {
+  const { store, workspace, user, runtime, spec } = await setup();
+  for (let i = 0; i < 50; i++) await runtime.create(workspace, user, spec([write]));
+  await assert.rejects(runtime.create(workspace, user, spec([write])), { status: 429 });
+  // Finished runs do not count: cancelling one frees a slot.
+  const [first] = await runtime.list(workspace);
+  await runtime.command(first.id, workspace, user, { command: 'cancel', version: first.version });
+  await runtime.create(workspace, user, spec([write]));
+  await store.db.close();
 });

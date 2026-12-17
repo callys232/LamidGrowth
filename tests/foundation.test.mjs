@@ -75,11 +75,13 @@ test('member permissions and suspension stay inside the selected enterprise', as
   const one = await signup('one@example.test', 'Enterprise');
   const two = await signup('two@example.test', 'Enterprise');
   const member = await signup('member@example.test');
-  for (const owner of [one, two])
+  for (const owner of [one, two]) {
     assert.equal(
       (await request('/admin/members', { email: member.user.email }, owner.cookie)).status,
       201,
     );
+    assert.equal((await request(`/workspace/invitations/${owner.workspace.id}/accept`, {}, member.cookie)).status, 200);
+  }
   await request('/workspace/switch', { workspaceId: one.workspace.id }, member.cookie);
   assert.equal(
     (await request('/workspace', { name: 'Not allowed', context: 'Team' }, member.cookie, 'PATCH'))
@@ -270,6 +272,7 @@ test('populated account deletion preserves other accounts and their point ledger
   const owner = await signup('owner@example.test', 'Enterprise');
   const bidder = await signup('bidder@example.test');
   await request('/admin/members', { email: bidder.user.email }, owner.cookie);
+  await request(`/workspace/invitations/${owner.workspace.id}/accept`, {}, bidder.cookie);
   const job = await request('/jobs', jobInput, owner.cookie);
   const bid = await request(`/jobs/${job.data.id}/bids`, bidInput, bidder.cookie);
   await request(

@@ -87,12 +87,31 @@ const toolCallsOf = (ran) =>
 // matching the same gate mountWorkflows() already applies to workflow mutation routes.
 const permissionForBand = { A1: 'work:write', A2: 'workspace:manage', A3: 'workspace:manage' };
 
+/** Puts the active goal, its actions and the tool results about it ahead of everything else.
+ * Only a goal found among this workspace's own sources can be the focus. */
+export function focusOnGoal(sources, goalId) {
+  const focus = goalId && sources.find((s) => s.kind === 'objective' && s.id === goalId);
+  if (!focus) return { sources, focus: null };
+  const rank = (s) =>
+    s === focus
+      ? 0
+      : s.kind === 'action' && s.data?.objectiveId === goalId
+        ? 1
+        : s.kind === 'tool_result' && s.data?.subject?.kind === 'goal' && s.data.subject.id === goalId
+          ? 2
+          : 3;
+  return { sources: [...sources].sort((a, b) => rank(a) - rank(b)), focus };
+}
+
 async function reviewSources(ctx, deps, useCase, question, extraKinds = [], requested = []) {
   const model = await requireApprovedModel(ctx.store, useCase, { provider: deps.aiProvider, workspaceId: ctx.workspace.id });
-  const sources = [
-    ...requested,
-    ...(await collectAgentSources(ctx.store, ctx.workspace.id, extraKinds)),
-  ];
+  const { sources, focus } = focusOnGoal(
+    [...requested, ...(await collectAgentSources(ctx.store, ctx.workspace.id, extraKinds))],
+    ctx.focusGoalId,
+  );
+  // The goal the person is working on leads; their other goals stay as context.
+  if (focus)
+    question = `Focus on the goal "${focus.data.title}" (source ${focus.id}); use other goals only as context. ${question}`;
   if (!deps.aiProvider) {
     return {
       response: `AI is not configured, so this is a recorded-data summary only: ${sources.length} item(s) on file (${
@@ -1106,8 +1125,14 @@ export function createAgentRuntime(store, deps) {
             ].includes(agentId)
           ? 'documents'
           : 'specialists';
-    if (agent.points > 0)
-      enforceFeature(await readAIRules(store, workspace.id), feature, agent.points);
+    const aiRules = await readAIRules(store, workspace.id);
+    if (agent.points > 0) enforceFeature(aiRules, feature, agent.points);
+    // A specialist switched off in AI settings never runs, whether picked or routed to.
+    if (aiRules.rules.blockedSpecialists.includes(agentId))
+      throw Object.assign(
+        new Error(`${agent.name} is switched off in your AI settings.`),
+        { status: 403 },
+      );
     const membership = await db
       .prepare(
         "SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'active'",
@@ -1129,6 +1154,25 @@ export function createAgentRuntime(store, deps) {
         ),
         { status: 403 },
       );
+    // The person's own gate on paid specialists: with "ask", nothing is charged or run until
+    // they have seen which specialist was chosen and what it costs, and approved it.
+    if (aiRules.rules.specialistRuns === 'ask' && agent.points > 0 && input.confirm !== true) {
+      // A request that could never run (no job selected, bad tool input, AI unavailable) is
+      // refused now, rather than asking the person to approve something that will fail.
+      await validatePrerequisites(workspace, principal, agentId, input);
+      return {
+        runId: null,
+        agentId,
+        pointsCharged: 0,
+        balance: (
+          await db.prepare('SELECT points_balance FROM users WHERE id = ?').get(principal.id)
+        ).points_balance,
+        response: `${agent.name} would handle this, for ${agent.points} points. Approve to run it.`,
+        confirmationRequired: true,
+        toolCalls: [],
+        evidence: null,
+      };
+    }
     // Real humanGate enforcement: an agent whose declared gate is not 'none' and which itself
     // flags this specific input as consequential requires an explicit confirm:true beyond
     // whatever wording triggered it — no points charged, no run recorded, nothing executed yet.
@@ -1248,7 +1292,10 @@ export function createAgentRuntime(store, deps) {
         principal,
         workspace,
       });
-      const result = await agent.execute({ store, principal, workspace, capabilities }, input, {
+      const result = await agent.execute(
+        { store, principal, workspace, capabilities, focusGoalId: input.objectiveId ?? null },
+        input,
+        {
         ...deps,
         aiProvider: scopedProvider(
           store,

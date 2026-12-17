@@ -91,7 +91,7 @@ test('mass assignment cannot credit or alter points balance on job/bid/companion
   }
   const messageResult = await request(
     '/companion/messages',
-    { message: 'what is going on right now?', balance: 999999 },
+    { confirm: true, message: 'what is going on right now?', balance: 999999 },
     cookie,
   );
   assert.equal(messageResult.status, 400);
@@ -178,7 +178,7 @@ test('the companion agent endpoint replays cached results under the same idempot
   await request('/auth/verify', { token: signupResult.data.verificationToken }, cookie);
   await request('/ai/settings', { enabled: true, dailyLimit: 10, version: 0 }, cookie, 'PATCH');
   const key = 'companion-replay-key-0001';
-  const body = { message: 'what is going on right now?', consent: true };
+  const body = { message: 'what is going on right now?', consent: true, confirm: true };
 
   const first = await request('/companion/messages', body, cookie, 'POST', {
     'Idempotency-Key': key,

@@ -37,14 +37,39 @@ const FIELDS: FieldDef[] = [
 /** A22 — succession coverage per seat. One named successor per seat in this cut of the form
  * (the engine accepts several per seat; add more roles as separate rows if a seat has multiple
  * successors you want to track). */
+type PrefillRole = {
+  title?: string;
+  criticality?: number;
+  incumbentFlightRisk?: string;
+  noticeMonths?: number;
+  successors?: { person?: string; readiness?: string }[];
+};
+
+const listOf = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
 export function BenchStrengthForm({
   onSubmit,
   submitting,
+  prefill,
 }: {
   onSubmit: (input: { roles: unknown[] }) => void;
   submitting: boolean;
+  /** Starting values already known (this goal's last run of the tool, or the goal). */
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [rows, setRows] = useState<Row[]>([defaultRow(FIELDS, 0)]);
+  const [rows, setRows] = useState<Row[]>(() => {
+    const rows: Row[] = listOf<PrefillRole>(prefill?.roles).map((r, i) => ({
+      ...defaultRow(FIELDS, i),
+      id: `row-prefill-${i}`,
+      title: r.title ?? '',
+      criticality: r.criticality ?? 3,
+      incumbentFlightRisk: r.incumbentFlightRisk ?? 'low',
+      noticeMonths: r.noticeMonths ?? 3,
+      successorName: r.successors?.[0]?.person ?? '',
+      successorReadiness: r.successors?.[0]?.readiness ?? 'now',
+    }));
+    return rows.length ? rows : [defaultRow(FIELDS, 0)];
+  });
 
   return (
     <form

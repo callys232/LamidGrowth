@@ -1,5 +1,6 @@
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import { attachmentHeader } from './files.mjs';
 
 const EVIDENCE_KINDS = ['government_id', 'proof_of_address', 'business_registration', 'other'];
 
@@ -53,7 +54,8 @@ const fail = (message, status) => {
 
 export function mountKyc(app, store, { ecosystemAdminEmails = [] } = {}) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  // Decided once per request in app.mjs (verified email, and MFA in production).
+  const isAdmin = (req) => Boolean(req.user?.isEcosystemAdmin);
 
   async function withEvidence(row) {
     const evidence = await db
@@ -129,6 +131,26 @@ export function mountKyc(app, store, { ecosystemAdminEmails = [] } = {}) {
       .prepare("SELECT * FROM kyc_cases WHERE status = 'pending' ORDER BY created_at")
       .all();
     res.json(await Promise.all(rows.map(withEvidence)));
+  });
+
+  // An admin reviewing a case must be able to open its evidence, and the evidence lives in the
+  // applicant's workspace, not the admin's — so it is served here, by case, never through the
+  // workspace-scoped file route. Only a file actually attached to this case can be fetched.
+  app.get('/api/admin/kyc/cases/:id/evidence/:evidenceId', async (req, res) => {
+    if (!isAdmin(req)) fail('Only ecosystem admins can review KYC evidence.', 403);
+    const file = await db
+      .prepare(
+        `SELECT f.filename, f.mime_type, f.content FROM identity_evidence e
+         JOIN uploaded_files f ON f.id = e.reference
+         WHERE e.id = ? AND e.kyc_case_id = ?`,
+      )
+      .get(req.params.evidenceId, req.params.id);
+    if (!file) fail('Evidence not found.', 404);
+    res.setHeader('Content-Type', file.mime_type);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Disposition', attachmentHeader(file.filename));
+    res.send(file.content);
   });
 
   app.patch('/api/admin/kyc/cases/:id/decision', async (req, res) => {

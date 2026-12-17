@@ -317,6 +317,10 @@ test('enterprise administrators disable workspace membership without disabling a
     ).status,
     201,
   );
+  assert.equal(
+    (await request(`/workspace/invitations/${ownerState.workspace.id}/accept`, {}, member.cookie)).status,
+    200,
+  );
   const workspaces = await request('/workspaces', undefined, member.cookie);
   assert.equal(workspaces.status, 200);
   assert.ok(workspaces.data.some((workspace) => workspace.id === ownerState.workspace.id));
@@ -619,7 +623,7 @@ test('rate limits block bursts and return retry timing', async () => {
     const listening = limited.app.listen(0, '127.0.0.1', () => resolve(listening));
   });
   const limitedBase = `http://127.0.0.1:${limitedServer.address().port}`;
-  const limitedRequest = () => fetch(`${limitedBase}/api/health`);
+  const limitedRequest = () => fetch(`${limitedBase}/api/plans`); // health/ready bypass the limiter
   try {
     assert.equal((await limitedRequest()).status, 200);
     assert.equal((await limitedRequest()).status, 200);

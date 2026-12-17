@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { api } from '../../../api';
+import { api, ApiError } from '../../../api';
 import { contexts } from '../../../shared/lib/contexts';
 import type { Context } from '../../../types';
 
@@ -10,6 +10,15 @@ function contextFromParams(params: URLSearchParams): Context {
   return (contexts as readonly string[]).includes(requested ?? '')
     ? (requested as Context)
     : 'Professional';
+}
+
+function authErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status >= 500 && error.requestId)
+      return `${error.message} (Reference ID: ${error.requestId})`;
+    return error.message;
+  }
+  return error instanceof Error ? error.message : 'Unable to complete this request.';
 }
 
 export function useAuthPage({ login = false }: { login?: boolean }) {
@@ -51,7 +60,7 @@ export function useAuthPage({ login = false }: { login?: boolean }) {
         );
       } else navigate('/os');
     } catch (e) {
-      setError((e as Error).message);
+      setError(authErrorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -63,7 +72,7 @@ export function useAuthPage({ login = false }: { login?: boolean }) {
       await api('/auth/demo', {});
       navigate('/os');
     } catch (e) {
-      setError((e as Error).message);
+      setError(authErrorMessage(e));
     } finally {
       setBusy(false);
     }
