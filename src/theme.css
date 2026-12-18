@@ -63,13 +63,10 @@
 }
 .brand:not(.brand-light) small,
 .mega-header .mega-intro p,
-.mega-header .mega-group h3,
 .mega-header .mega-description,
 .mega-link-title svg {
   color: var(--text-secondary);
 }
-.mega-header .mega-group a:hover,
-.mega-header .mega-group a:focus-visible,
 .mega-link-title small {
   background: var(--surface-alt);
   color: var(--ink);

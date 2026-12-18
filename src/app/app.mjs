@@ -2,22 +2,38 @@ import express from 'express';
 import { mountDashboardBriefing } from './dashboardBriefing.mjs';
 import { createReadinessCheck } from './readiness.mjs';
 import { mountAccounts } from './accounts.mjs';
+import { mountPublicSupport } from './support.mjs';
 import { mountPublicCompanion } from './companionTasks.mjs';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { z } from 'zod';
+import {
+  actionSchema,
+  objectiveSchema,
+  reviewSchema,
+  workspaceContextSchema,
+} from '../contracts/workspace.mjs';
 import { openStore, verifyPassword } from '../../server/store.mjs';
 import { databaseFailureResponse } from '../../server/databaseErrors.mjs';
-import { permissionsFor, requirePermission } from './policy.mjs';
+import { isVerifiedEcosystemAdmin, permissionsFor, requirePermission } from './policy.mjs';
+import { mountDemoAdmin } from './demoAccess.mjs';
+import { mountResendWebhook } from './mailDelivery.mjs';
+import { mountMailOperations } from './mailOperations.mjs';
+import { defaultMailer } from './mail.mjs';
+import { mountContact } from './contact.mjs';
+import { mountUserGuideOnboarding } from './onboarding.mjs';
 import { createWorkflowRuntime, mountWorkflows } from './workflows.mjs';
 import { mountKnowledge } from './knowledge.mjs';
 import { mountAI, defaultAiProvider, reviewSchema as aiReviewSchema } from './ai.mjs';
 import { createAgentRuntime, mountAgents, agentManifests } from './agents.mjs';
 import { mountModelRegistry } from './models.mjs';
 import { mountProjects } from './projects.mjs';
+import { mountAccountServices } from './accountServices.mjs';
 import { mountTasks } from './tasks.mjs';
 import { mountGoals } from './goals.mjs';
 import { mountGrowth } from './growth.mjs';
 import { mountConnectors, mountConnectorWebhook } from './connectors.mjs';
+import { mountGroupwareIntegration, mountGroupwareWebhook } from './groupware/index.mjs';
+import { mountNativeConnectors } from './nativeConnectors.mjs';
 import { mountReturnState } from './returnState.mjs';
 import { mountSignals } from './signals.mjs';
 import { mountFiles } from './files.mjs';
@@ -42,6 +58,7 @@ import { mountFx } from './fx.mjs';
 import { mountConcierge } from './concierge.mjs';
 import { mountBilling } from './billing.mjs';
 import { mountFinance } from './finance.mjs';
+import { mountPaymentOperations } from './paymentOperations.mjs';
 import { mountPeople } from './people.mjs';
 import { mountEngines, mountPublicEngines, engineCountByHomeEngine } from './engines.mjs';
 import { mountCapabilityRuns, mountTraceability } from './capabilities.mjs';
@@ -66,53 +83,10 @@ import { errorDetails } from './errorLog.mjs';
 import { suggestGoalPathway } from './goalPathways.mjs';
 import { scopedProvider } from './aiPolicy.mjs';
 import { readAIRules, enforceFeature } from './aiRules.mjs';
+import { mountWorkspaceState } from './workspaceState.mjs';
 
 const text = z.string().trim().min(1).max(500);
 const longText = z.string().trim().max(5000).default('');
-const contexts = z.enum([
-  'Individual',
-  'Professional',
-  'Creator',
-  'Founder',
-  'Team',
-  'SME',
-  'Enterprise',
-  'Institution',
-]);
-const date = z
-  .string()
-  .refine(
-    (value) =>
-      value === '' ||
-      (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
-        !Number.isNaN(Date.parse(value)) &&
-        new Date(value).toISOString().slice(0, 10) === value),
-    'Enter a valid date',
-  );
-const objectiveSchema = z
-  .object({
-    title: text,
-    description: longText,
-    context: contexts,
-    priority: z.enum(['High', 'Medium', 'Low']),
-    status: z.enum(['Active', 'Paused', 'Complete']).default('Active'),
-    targetDate: date.default(''),
-    constraints: longText,
-    success: longText,
-  })
-  .strict();
-const actionSchema = z
-  .object({
-    title: text,
-    objectiveId: z.string().uuid(),
-    status: z.enum(['Planned', 'In progress', 'Needs review', 'Done', 'Paused']).default('Planned'),
-    dueDate: date.default(''),
-    owner: text,
-    requiresApproval: z.boolean().default(false),
-    notes: longText,
-  })
-  .strict();
-const reviewSchema = z.object({ progressed: text, learned: longText, next: text }).strict();
 const jobCategories = z.enum(JOB_CATEGORIES);
 const projectTypes = z.enum(PROJECT_TYPES);
 const currency = z.string().regex(/^[A-Z]{3}$/);
@@ -177,6 +151,7 @@ export async function createApp({
   paymentProvider = (name) =>
     name === 'paystack' ? paystackProvider() : name === 'crypto_usdt' ? cryptoUsdtProvider() : null,
   kycProvider = () => genericKycProvider(),
+  connectorOAuth,
   ecosystemAdminEmails = (process.env.ECOSYSTEM_ADMIN_EMAILS || '')
     .split(',')
     .map((email) => email.trim().toLowerCase())
@@ -312,6 +287,16 @@ export async function createApp({
       },
     }),
   );
+  app.use('/api/demo/progress/save', express.json({ limit: '2mb' }));
+  app.use(
+    '/api/webhooks/resend',
+    express.json({
+      limit: '256kb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf;
+      },
+    }),
+  );
   app.use(
     express.json({
       limit: '32kb',
@@ -323,7 +308,19 @@ export async function createApp({
   mountPaystackWebhook(app, store, { paymentProvider });
   mountKycWebhook(app, store, { kycProvider });
   mountConnectorWebhook(app, store);
-  app.use('/api', apiLimiter);
+  mountGroupwareWebhook(app, store);
+  mountResendWebhook(app, store, {
+    key:
+      securityKey || process.env.ACCOUNT_SECURITY_KEY
+        ? Buffer.from(securityKey || process.env.ACCOUNT_SECURITY_KEY, 'hex')
+        : null,
+  });
+  app.use('/api', (req, res, next) => {
+    // Health polling must not perform a rate-limit write before the bounded readiness query.
+    if (['GET', 'HEAD'].includes(req.method) && ['/health', '/ready'].includes(req.path))
+      return next();
+    return apiLimiter(req, res, next);
+  });
   app.use('/api/auth', (req, res, next) => {
     if (req.method === 'GET') return next();
     return authLimiter(req, res, next);
@@ -334,12 +331,13 @@ export async function createApp({
   });
   const session = async (res, userId, workspaceId = null) => {
     const token = randomBytes(32).toString('hex');
-    await db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
+    const now = Date.now();
+    await db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
     await db
       .prepare(
-        'INSERT INTO sessions (token, user_id, expires_at, workspace_id) VALUES (?, ?, ?, ?)',
+        'INSERT INTO sessions (token, user_id, expires_at, workspace_id, last_active_at) VALUES (?, ?, ?, ?, ?)',
       )
-      .run(digest(token), userId, Date.now() + 86400000 * 7, workspaceId);
+      .run(digest(token), userId, now + 86400000 * 7, workspaceId, now);
     res.cookie('lamid_session', token, {
       httpOnly: true,
       // 'None' is required for the cookie to be sent on cross-site requests (a split
@@ -377,7 +375,7 @@ export async function createApp({
   const accounts = await mountAccounts(app, store, {
     production,
     session,
-    contexts,
+    contexts: workspaceContextSchema,
     enterpriseMemberLimit,
     mailProvider,
     securityKey,
@@ -385,12 +383,25 @@ export async function createApp({
     welcomeIpVelocityLimit,
     errorLogger,
     ecosystemAdminEmails,
+  }).catch(async (error) => {
+    await store.db.close().catch(() => {});
+    throw error;
   });
   mountPublicCompanion(app);
+  mountPublicSupport(app, store, {
+    ...(mailProvider !== undefined ? { mailProvider } : {}),
+    errorLogger,
+  });
   mountPublicPricing(app, store);
   mountPublicPlans(app, { toolsBySeat: engineCountByHomeEngine });
   mountPublicEngines(app);
   mountTraceability(app);
+  // Public header signed-in state. Without a session cookie answer directly, so anonymous visitors
+  // on public pages don't produce a 401 per page load; with one, fall through to the session
+  // middleware below and the second handler after it.
+  app.get('/api/auth/session', (req, res, next) =>
+    /(?:^|;\s*)lamid_session=/.test(req.headers.cookie || '') ? next() : res.json({ user: null }),
+  );
   app.use('/api', async (req, res, next) => {
     const token = (req.headers.cookie || '')
       .split(';')
@@ -400,11 +411,26 @@ export async function createApp({
     if (!token) return res.status(401).json({ error: 'Sign in to continue.' });
     const user = await db
       .prepare(
-        'SELECT users.id, users.name, users.email, users.demo, users.disabled_at, sessions.workspace_id AS "sessionWorkspaceId" FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?',
+        'SELECT users.id, users.name, users.email, users.demo, users.verified_at, users.disabled_at, sessions.workspace_id AS "sessionWorkspaceId", sessions.last_active_at FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?',
       )
       .get(digest(token), Date.now());
     if (!user)
       return res.status(401).json({ error: 'Your session has expired. Please sign in again.' });
+
+    // Sliding inactivity timeout (60 minutes)
+    const INACTIVITY_TIMEOUT_MS = 60 * 60_000;
+    const now = Date.now();
+    if (user.last_active_at && (now - Number(user.last_active_at) > INACTIVITY_TIMEOUT_MS)) {
+      await db.prepare('DELETE FROM sessions WHERE token = ?').run(digest(token));
+      res.clearCookie('lamid_session', { path: '/' });
+      return res.status(401).json({ error: 'Session expired due to inactivity. Please sign in again.' });
+    }
+
+    // Throttle last_active_at database writes to once per 60 seconds
+    if (!user.last_active_at || (now - Number(user.last_active_at) > 60_000)) {
+      await db.prepare('UPDATE sessions SET last_active_at = ? WHERE token = ?').run(now, digest(token));
+    }
+
     if (user.disabled_at)
       return res.status(403).json({ error: 'This account has been disabled by an administrator.' });
     req.user = user;
@@ -444,6 +470,12 @@ export async function createApp({
     req.token = token;
     next();
   });
+  app.get('/api/auth/session', (req, res) =>
+    res.json({
+      user: { name: req.user.name },
+      workspace: { id: req.workspace.id, name: req.workspace.name },
+    }),
+  );
   app.post('/api/auth/logout', async (req, res) => {
     await db.prepare('DELETE FROM sessions WHERE token = ?').run(digest(req.token));
     res.clearCookie('lamid_session', { path: '/' });
@@ -456,10 +488,18 @@ export async function createApp({
   app.get('/api/mfa/status', async (req, res) => res.json(await accounts.mfa.status(req.user.id)));
   app.post('/api/mfa/enroll', async (req, res) => {
     if (req.user.demo) return res.status(403).json({ error: 'Sample accounts cannot enroll MFA.' });
+    if ((await accounts.mfa.status(req.user.id)).enabled)
+      return res.status(409).json({
+        error:
+          'Authentication is already enabled. Disable it with your password before replacing it.',
+      });
     res.json(await accounts.mfa.enroll(req.user.id, req.user.email || req.user.name));
   });
   app.post('/api/mfa/confirm', async (req, res) => {
-    const input = z.object({ code: z.string().min(6).max(6) }).strict().parse(req.body);
+    const input = z
+      .object({ code: z.string().min(6).max(6) })
+      .strict()
+      .parse(req.body);
     const result = await accounts.mfa.confirm(req.user.id, input.code);
     if (!result)
       return res.status(400).json({
@@ -469,15 +509,31 @@ export async function createApp({
     res.json({ ok: true, ...result });
   });
   app.post('/api/mfa/disable', async (req, res) => {
-    const input = z.object({ password: z.string().max(128) }).strict().parse(req.body);
+    const input = z
+      .object({ password: z.string().max(128) })
+      .strict()
+      .parse(req.body);
     if (!(await verifyCurrentPassword(req, input.password)))
       return res.status(403).json({ error: 'Your password is incorrect.' });
     await accounts.mfa.disable(req.user.id);
-    await log(req.workspace.id, req.user.name, 'MFA disabled', req.user.id, 'Removed by account owner');
+    await log(
+      req.workspace.id,
+      req.user.name,
+      'MFA disabled',
+      req.user.id,
+      'Removed by account owner',
+    );
     res.json({ ok: true });
   });
+  mountDemoAdmin(app, store, ecosystemAdminEmails, { resendWelcome: accounts.resendDemoWelcome });
+  mountContact(app, store, { provider: mailProvider || defaultMailer() });
+  mountUserGuideOnboarding(app, store);
+  mountMailOperations(app, store, {
+    adminEmails: ecosystemAdminEmails,
+    provider: mailProvider || defaultMailer(),
+  });
   app.get('/api/admin/welcome-rewards', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!isVerifiedEcosystemAdmin(req, ecosystemAdminEmails))
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     res.json(
       await db
@@ -488,7 +544,7 @@ export async function createApp({
     );
   });
   app.post('/api/admin/welcome-rewards/:id', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!isVerifiedEcosystemAdmin(req, ecosystemAdminEmails))
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     const input = z
       .object({ decision: z.enum(['approve', 'deny']), reason: text.max(500) })
@@ -544,30 +600,44 @@ export async function createApp({
   // other route — so an enterprise entitlement always traces back to an explicit ecosystem-admin
   // decision (or, once wired, a real billing/subscription event that would call this same path).
   app.post('/api/admin/workspaces/:id/tier', async (req, res) => {
-    if (!ecosystemAdminEmails.includes((req.user.email || '').toLowerCase()))
+    if (!isVerifiedEcosystemAdmin(req, ecosystemAdminEmails))
       return res
         .status(403)
         .json({ error: 'Only an ecosystem administrator can change a workspace tier.' });
     const input = z
-      .object({ tier: z.enum(['individual', 'team', 'enterprise']), mfaCode: z.string().max(64).optional() })
+      .object({
+        tier: z.enum(['individual', 'team', 'enterprise']),
+        mfaCode: z.string().max(64).optional(),
+      })
       .strict()
       .parse(req.body);
     // SEC-01 step-up: an admin who has enrolled MFA must re-prove it for this action; an admin
     // who has never enrolled is let through (see accounts.mfa.verifyStepUp) so rollout doesn't
     // lock anyone out before they've had a chance to set it up.
     if (!(await accounts.mfa.verifyStepUp(req.user.id, input.mfaCode)))
-      return res.status(401).json({ error: 'A valid authentication code is required for this action.' });
-    const workspaceRow = await db.prepare('SELECT id FROM workspaces WHERE id = ?').get(req.params.id);
+      return res
+        .status(401)
+        .json({ error: 'A valid authentication code is required for this action.' });
+    const workspaceRow = await db
+      .prepare('SELECT id FROM workspaces WHERE id = ?')
+      .get(req.params.id);
     if (!workspaceRow) return res.status(404).json({ error: 'Workspace not found.' });
-    const memberLimit = input.tier === 'enterprise' ? enterpriseMemberLimit : input.tier === 'team' ? 10 : 1;
+    const memberLimit =
+      input.tier === 'enterprise' ? enterpriseMemberLimit : input.tier === 'team' ? 10 : 1;
     await db
       .prepare('UPDATE workspaces SET tier = ?, member_limit = ? WHERE id = ?')
       .run(input.tier, memberLimit, workspaceRow.id);
-    await log(workspaceRow.id, req.user.name, 'Workspace tier changed by admin', workspaceRow.id, input.tier);
+    await log(
+      workspaceRow.id,
+      req.user.name,
+      'Workspace tier changed by admin',
+      workspaceRow.id,
+      input.tier,
+    );
     res.json({ id: workspaceRow.id, tier: input.tier, memberLimit });
   });
   app.get('/api/admin/operations', async (req, res) => {
-    if (!ecosystemAdminEmails.includes(req.user.email))
+    if (!isVerifiedEcosystemAdmin(req, ecosystemAdminEmails))
       return res.status(403).json({ error: 'Ecosystem administrator access required.' });
     const [mail, scheduler, agents, duplicateRefunds, balanceMismatches, stuckRuns] =
       await Promise.all([
@@ -709,7 +779,11 @@ export async function createApp({
   app.get('/api/bids/mine', async (req, res) =>
     res.json(
       await db
-        .prepare('SELECT * FROM bids WHERE freelancer_user_id = ? ORDER BY created_at DESC')
+        .prepare(
+          `SELECT bids.*, job_posts.title AS job_title, job_posts.status AS job_status
+           FROM bids JOIN job_posts ON job_posts.id = bids.job_id
+           WHERE bids.freelancer_user_id = ? ORDER BY bids.created_at DESC`,
+        )
         .all(req.user.id),
     ),
   );
@@ -813,9 +887,21 @@ export async function createApp({
         await db
           .prepare('INSERT INTO review_queue_entries VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(randomUUID(), scopingCaseId, 'red', 'pending', null, null, '', null, now);
-        await log(req.workspace.id, req.user.name, 'Regulated job post queued for expert review', id, input.title);
+        await log(
+          req.workspace.id,
+          req.user.name,
+          'Regulated job post queued for expert review',
+          id,
+          input.title,
+        );
       }
-      return { id, ...input, status: 'open', pointsCharged: jobPostCost, riskBand: regulated ? 'red' : 'green' };
+      return {
+        id,
+        ...input,
+        status: 'open',
+        pointsCharged: jobPostCost,
+        riskBand: regulated ? 'red' : 'green',
+      };
     });
     res.status(201).json(result);
   });
@@ -984,6 +1070,21 @@ export async function createApp({
       // legitimate path allowed to physically destroy them, and it does so only for the duration
       // of this transaction.
       await db.exec("SET LOCAL app.allow_purge = 'on'");
+      const retainedProject = await db
+        .prepare(
+          `SELECT projects.id FROM projects
+        LEFT JOIN job_posts ON job_posts.id = projects.job_id
+        WHERE projects.freelancer_user_id = ? OR job_posts.client_user_id = ?
+        OR projects.workspace_id IN (SELECT id FROM workspaces WHERE user_id = ?) LIMIT 1`,
+        )
+        .get(userId, userId, userId);
+      if (retainedProject)
+        throw Object.assign(
+          new Error(
+            'This account has shared commercial projects. Retain their delivery and financial records and complete an administrator retention review before permanent deletion.',
+          ),
+          { status: 409 },
+        );
       // Remove the account's draft commercial work; preserve other users' point history.
       await db
         .prepare(
@@ -1011,6 +1112,11 @@ export async function createApp({
       await db.prepare('DELETE FROM points_ledger WHERE user_id = ?').run(userId);
       await db.prepare('DELETE FROM idempotency WHERE user_id = ?').run(userId);
       await db.prepare('DELETE FROM account_tokens WHERE user_id = ?').run(userId);
+      await db
+        .prepare(
+          "DELETE FROM records WHERE kind IN ('account_profile', 'account_deletion_request') AND data::jsonb ->> 'userId' = ?",
+        )
+        .run(userId);
       await db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
       await db.prepare('DELETE FROM workspace_members WHERE user_id = ?').run(userId);
       for (const workspace of workspaces) {
@@ -1059,7 +1165,7 @@ export async function createApp({
       })
       .strict()
       .parse(req.body);
-    if (!ecosystemAdminEmails.includes((req.user.email || '').toLowerCase()))
+    if (!isVerifiedEcosystemAdmin(req, ecosystemAdminEmails))
       return res
         .status(403)
         .json({ error: 'Only an ecosystem administrator can permanently delete accounts.' });
@@ -1067,7 +1173,9 @@ export async function createApp({
       return res.status(403).json({ error: 'Your administrator password is incorrect.' });
     // SEC-01 step-up: same progressive-enrollment policy as the tier-grant route above.
     if (!(await accounts.mfa.verifyStepUp(req.user.id, input.mfaCode)))
-      return res.status(401).json({ error: 'A valid authentication code is required for this action.' });
+      return res
+        .status(401)
+        .json({ error: 'A valid authentication code is required for this action.' });
     const target = await db.prepare('SELECT id FROM users WHERE id = ?').get(req.params.id);
     if (!target) return res.status(404).json({ error: 'User account not found.' });
     await deleteUser(target.id, req.user.id);
@@ -1209,39 +1317,7 @@ export async function createApp({
     }
     res.status(201).json({ ok: true, userId: member.id, role: input.role });
   });
-  const state = async (req) => {
-    const workspaces = await db
-      .prepare(
-        "SELECT workspaces.id, workspaces.name, workspaces.context, workspaces.tier, workspaces.member_limit, workspace_members.role, workspace_members.status FROM workspace_members JOIN workspaces ON workspaces.id = workspace_members.workspace_id WHERE workspace_members.user_id = ? AND workspace_members.status = 'active' ORDER BY workspace_members.role = 'owner' DESC, workspaces.name",
-      )
-      .all(req.user.id);
-    const [objectives, actions, reviews, audit] = await Promise.all([
-      records(req.workspace.id, 'objective'),
-      records(req.workspace.id, 'action'),
-      records(req.workspace.id, 'review'),
-      db
-        .prepare(
-          'SELECT id, actor, action, object_id AS "objectId", detail, created_at AS "createdAt" FROM audit WHERE workspace_id = ? ORDER BY created_at DESC, seq DESC LIMIT 200',
-        )
-        .all(req.workspace.id),
-    ]);
-    return {
-      user: {
-        id: req.user.id,
-        name: req.user.name,
-        email: req.user.email,
-        demo: Boolean(req.user.demo),
-      },
-      workspace: req.workspace,
-      permissions: permissionsFor(req.workspace.role),
-      workspaces,
-      objectives,
-      actions,
-      reviews,
-      audit,
-    };
-  };
-  app.get('/api/state', async (req, res) => res.json(await state(req)));
+  mountWorkspaceState(app, { db, records, ecosystemAdminEmails });
   mountDashboardBriefing(app, store, aiProvider);
   app.get('/api/activity', async (req, res) => {
     const agentName = (agentId) => agentManifests.find((a) => a.id === agentId)?.name || agentId;
@@ -1416,7 +1492,7 @@ export async function createApp({
   // more code.
   app.post('/api/workspace/children', requirePermission('workspace:manage'), async (req, res) => {
     const input = z
-      .object({ name: text.max(100), context: contexts })
+      .object({ name: text.max(100), context: workspaceContextSchema })
       .strict()
       .parse(req.body);
     const childId = randomUUID();
@@ -1426,17 +1502,18 @@ export async function createApp({
           `INSERT INTO workspaces (id, user_id, name, context, tier, member_limit, parent_workspace_id, created_at)
            VALUES (?, ?, ?, ?, 'individual', 1, ?, ?)`,
         )
-        .run(childId, req.user.id, input.name, input.context, req.workspace.id, new Date().toISOString());
+        .run(
+          childId,
+          req.user.id,
+          input.name,
+          input.context,
+          req.workspace.id,
+          new Date().toISOString(),
+        );
       await db
         .prepare('INSERT INTO workspace_members VALUES (?, ?, ?, ?, ?)')
         .run(childId, req.user.id, 'owner', 'active', Date.now());
-      await log(
-        req.workspace.id,
-        req.user.name,
-        'Child workspace created',
-        childId,
-        input.name,
-      );
+      await log(req.workspace.id, req.user.name, 'Child workspace created', childId, input.name);
     });
     res.status(201).json(await db.prepare('SELECT * FROM workspaces WHERE id = ?').get(childId));
   });
@@ -1609,11 +1686,24 @@ export async function createApp({
           "UPDATE records SET kind = 'deleted_objective', version = version + 1 WHERE id = ?",
         )
         .run(row.id);
+      await db
+        .prepare(
+          "UPDATE records SET data = jsonb_set(data::jsonb, '{goalId}', '\"\"'::jsonb)::text, version = version + 1 WHERE workspace_id = ? AND kind = 'internal_project' AND data::jsonb ->> 'goalId' = ?",
+        )
+        .run(req.workspace.id, row.id);
       // F-SI-02: a deleted goal must stop being monitored and stop backing cached intelligence/
       // recommendations — previously only an explicit stage transition did this cascade.
       await db.prepare('UPDATE goal_subscriptions SET active = 0 WHERE goal_id = ?').run(row.id);
-      await markResultsStale(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
-      await invalidateRecommendations(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
+      await markResultsStale(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
+      await invalidateRecommendations(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
       await log(
         req.workspace.id,
         req.user.name,
@@ -1657,8 +1747,16 @@ export async function createApp({
       // F-SI-02: any edit invalidates prior intelligence/recommendations computed against the
       // old state — the goal/stage route already did this on a stage change; ordinary edits
       // (objective text, constraints, etc.) did not. Completing a goal also stops its monitoring.
-      await markResultsStale(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
-      await invalidateRecommendations(store, { workspaceId: req.workspace.id, subjectKind: 'goal', subjectId: row.id });
+      await markResultsStale(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
+      await invalidateRecommendations(store, {
+        workspaceId: req.workspace.id,
+        subjectKind: 'goal',
+        subjectId: row.id,
+      });
       if (updated.status === 'Complete')
         await db.prepare('UPDATE goal_subscriptions SET active = 0 WHERE goal_id = ?').run(row.id);
       await log(
@@ -1780,11 +1878,14 @@ export async function createApp({
   mountAI(app, store, aiProvider);
   mountAgents(app, store, agentRuntime, { spendLimiter });
   mountModelRegistry(app, store);
-  mountProjects(app, store, { aiProvider });
+  mountAccountServices(app, store, { verifyCurrentPassword, ecosystemAdminEmails });
+  mountProjects(app, store, { aiProvider, ecosystemAdminEmails });
   mountTasks(app, store);
   mountGoals(app, store);
   mountGrowth(app, store);
+  mountNativeConnectors(app, store, connectorOAuth);
   mountConnectors(app, store);
+  mountGroupwareIntegration(app, store, { ecosystemAdminEmails });
   mountReturnState(app, store);
   mountSignals(app, store);
   mountFiles(app, store);
@@ -1796,13 +1897,14 @@ export async function createApp({
   mountOutcomeAttribution(app, store);
   mountExpertContextPackage(app, store);
   mountContextTransfer(app, store);
-  mountPayments(app, store, { paymentProvider });
+  mountPayments(app, store, { paymentProvider, ecosystemAdminEmails });
   mountPointsPurchase(app, store, { paymentProvider });
   mountDocuments(app, store);
   mountFx(app, store);
   mountConcierge(app, store, { ecosystemAdminEmails });
   mountBilling(app, store, { paymentProvider, ecosystemAdminEmails });
   mountFinance(app, store);
+  mountPaymentOperations(app, store, { paymentProvider, ecosystemAdminEmails });
   mountPeople(app, store);
   mountEngines(app, store);
   mountCapabilityRuns(app, store);

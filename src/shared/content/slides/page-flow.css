@@ -388,8 +388,8 @@
   color: rgb(255 255 255 / 80%);
 }
 .content-page .canonical-copy .page-flow .flow-closing .canonical-ctas .button {
-  border: 1px solid #bc202c;
-  background: #bc202c;
+  border: 1px solid #c12129;
+  background: #c12129;
   color: #fff;
 }
 .content-page .canonical-copy .page-flow .flow-closing .canonical-ctas .button + .button {
@@ -478,5 +478,17 @@
   .flow-window,
   .content-page .canonical-copy .page-flow :is(.flow-grid, .flow-checklist) {
     transition: none;
+  }
+}
+
+/* Two-sentence section headings: one sentence per line (SentenceLines). On wide screens the
+   heading may use the full column, so a sentence wraps only when it is genuinely too long. */
+.flow-title-line {
+  display: block;
+  text-wrap: balance;
+}
+@media (min-width: 1024px) {
+  .content-page .canonical-copy .page-flow h2:has(> .flow-title-line) {
+    max-width: none;
   }
 }

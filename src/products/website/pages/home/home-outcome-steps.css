@@ -1,0 +1,169 @@
+/* "From your objective to steady progress" — three step cards with micro-interactions.
+ * On entry: the progress line draws across, then each card rises in turn and its dot lights.
+ * On hover/focus: the card lifts, its number turns crimson, the dot pulses, the title underline
+ * sweeps in, and the progress line shows how far along the journey that step is. */
+
+.lamid-home .home-outcome-summary .home-outcome-progress-track {
+  position: relative;
+  height: 2px;
+  margin: 0 0 18px;
+  border-radius: 2px;
+  background: light-dark(#e4dfd8, #35404d);
+  overflow: hidden;
+}
+.lamid-home .home-outcome-summary .home-outcome-progress-bar {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #2f6f73, #3f8a8f 70%, #c12129);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lamid-home .home-outcome-summary.is-in-view .home-outcome-progress-bar {
+  transform: scaleX(1);
+}
+/* Hovering a step shows how far along the journey it sits */
+.lamid-home .home-outcome-summary.is-in-view:has(article:nth-child(1):is(:hover, :focus-visible)) .home-outcome-progress-bar {
+  transform: scaleX(0.3333);
+  transition-duration: 0.45s;
+}
+.lamid-home .home-outcome-summary.is-in-view:has(article:nth-child(2):is(:hover, :focus-visible)) .home-outcome-progress-bar {
+  transform: scaleX(0.6667);
+  transition-duration: 0.45s;
+}
+
+/* Cards: rise in turn, then respond to the pointer */
+.lamid-home .home-outcome-summary .home-outcome-step-card {
+  position: relative;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s ease calc(0.25s + var(--step-i, 0) * 0.14s),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.25s + var(--step-i, 0) * 0.14s),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    background-color 0.25s ease;
+  outline: none;
+}
+.lamid-home .home-outcome-summary.is-in-view .home-outcome-step-card {
+  opacity: 1;
+  transform: none;
+}
+.lamid-home .home-outcome-summary.is-in-view .home-outcome-step-card:is(:hover, :focus-visible) {
+  transform: translateY(-4px);
+  border-color: light-dark(#9cc3c5, #4f7f82);
+  background-color: light-dark(#fff, rgb(255 255 255 / 7%));
+  box-shadow: 0 18px 36px -24px rgb(13 26 43 / 45%);
+  transition-delay: 0s;
+}
+.lamid-home .home-outcome-summary .home-outcome-step-card:focus-visible {
+  outline: 2px solid #2f6f73;
+  outline-offset: 3px;
+}
+/* The other steps step back a touch while one is in focus */
+.lamid-home .home-outcome-summary.is-in-view .home-outcome-summary-grid:has(.home-outcome-step-card:hover) .home-outcome-step-card:not(:hover) {
+  opacity: 0.72;
+  transition-delay: 0s;
+}
+
+/* Badge: number + dot */
+.lamid-home .home-outcome-summary .home-outcome-step-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.lamid-home .home-outcome-summary .home-outcome-step-num {
+  color: light-dark(#5b6573, #bac8d2);
+  font:
+    500 0.95rem/1 var(--font-ui, 'Inter Variable'),
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  transition:
+    color 0.25s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lamid-home .home-outcome-summary .home-outcome-step-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: light-dark(#d8d2c8, #4a5562);
+  transform: scale(0.6);
+  transition:
+    background-color 0.4s ease calc(0.45s + var(--step-i, 0) * 0.22s),
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.45s + var(--step-i, 0) * 0.22s);
+}
+.lamid-home .home-outcome-summary.is-in-view .home-outcome-step-dot {
+  background: #2f6f73;
+  transform: scale(1);
+}
+.lamid-home .home-outcome-summary .home-outcome-step-dot::after {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid #c12129;
+  border-radius: 50%;
+  opacity: 0;
+  content: '';
+}
+.lamid-home .home-outcome-step-card:is(:hover, :focus-visible) .home-outcome-step-num {
+  color: #c12129;
+  transform: translateX(2px);
+}
+.lamid-home .home-outcome-summary.is-in-view .home-outcome-step-card:is(:hover, :focus-visible) .home-outcome-step-dot {
+  background: #c12129;
+  transition-delay: 0s;
+}
+.lamid-home .home-outcome-step-card:is(:hover, :focus-visible) .home-outcome-step-dot::after {
+  animation: home-step-ping 1.4s ease-out infinite;
+}
+@keyframes home-step-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* Title underline fades in under the step name */
+.lamid-home .home-outcome-summary .home-outcome-step-card h3 {
+  text-decoration: underline 1.5px;
+  text-decoration-color: transparent;
+  text-underline-offset: 6px;
+  transition:
+    text-decoration-color 0.3s ease,
+    text-underline-offset 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lamid-home .home-outcome-step-card:is(:hover, :focus-visible) h3 {
+  text-decoration-color: currentColor;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  .lamid-home .home-outcome-summary .home-outcome-progress-track {
+    display: none;
+  }
+  .lamid-home .home-outcome-summary .home-outcome-step-badge {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamid-home .home-outcome-summary :is(.home-outcome-step-card, .home-outcome-progress-bar, .home-outcome-step-dot, .home-outcome-step-num, h3) {
+    transition: none;
+    animation: none;
+  }
+  .lamid-home .home-outcome-summary .home-outcome-step-card,
+  .lamid-home .home-outcome-summary.is-in-view .home-outcome-step-card:hover {
+    opacity: 1;
+    transform: none;
+  }
+  .lamid-home .home-outcome-step-card .home-outcome-step-dot::after {
+    animation: none;
+  }
+}

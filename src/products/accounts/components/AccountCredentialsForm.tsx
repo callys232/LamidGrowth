@@ -1,7 +1,9 @@
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '../../../shared/ui/Button';
 import { Field } from '../../../shared/ui/Field';
 import type { useAuthPage } from '../hooks/useAuthPage';
+import { demoIdentity } from '../../workspace/sandbox/demoAccess';
 export function AccountCredentialsForm({
   submit,
   login,
@@ -21,6 +23,7 @@ export function AccountCredentialsForm({
           <Field label="Your name">
             <input
               name="name"
+              defaultValue={demoIdentity()?.name || ''}
               autoComplete="name"
               required
               maxLength={100}
@@ -31,6 +34,7 @@ export function AccountCredentialsForm({
         <Field label="Email address">
           <input
             name="email"
+            defaultValue={demoIdentity()?.email || ''}
             type="email"
             autoComplete="email"
             required
@@ -58,6 +62,13 @@ export function AccountCredentialsForm({
             </button>
           </div>
         </Field>
+        {login && (
+          <div className="auth-forgot-row">
+            <Link to="/forgot-password" className="forgot-password-link">
+              Forgot password?
+            </Link>
+          </div>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}

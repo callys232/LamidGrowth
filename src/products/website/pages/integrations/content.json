@@ -2,25 +2,23 @@
   "page": 46,
   "name": "INTEGRATIONS",
   "source_paragraph": 958,
-  "gates": [
-    "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-  ],
+  "gates": [],
   "route": "/integrations",
   "indexing": "index, follow",
   "canonical": "/integrations",
   "seo_title": "Integrations | LAMID ONE",
-  "meta_description": "Bring relevant external context into LAMID ONE and allow only authorized synchronization or progression while respecting permissions, ownership, freshness.",
-  "title": "Connect the Systems You Already Use.",
-  "description": "Bring relevant external context into LAMID ONE and allow only authorized synchronization or progression while respecting permissions, ownership, freshness, revocation, and data boundaries.",
+  "meta_description": "Connect your existing calendar, finance, and workspace systems without replacing how you work.",
+  "title": "Connect the systems you already use.",
+  "description": "Connect your existing calendar, finance, and workspace systems without replacing how you work.",
   "hero": {
-    "title": "Connect the Systems You Already Use.",
+    "title": "Connect the systems you already use.",
     "paragraphs": [
       {
         "text": "Connect the Systems You Already Use.",
         "sourceParagraph": 964
       },
       {
-        "text": "Bring relevant external context into LAMID ONE and allow only authorized synchronization or progression while respecting permissions, ownership, freshness, revocation, and data boundaries.",
+        "text": "Connect your existing calendar, finance, and workspace systems without replacing how you work.",
         "sourceParagraph": 965
       },
       {
@@ -68,7 +66,7 @@
     },
     {
       "label": "Reduce Fragmentation Without Creating a New Silo.",
-      "title": "Reduce Fragmentation Without Creating a New Silo.",
+      "title": "Reduce fragmentation without creating a new silo.",
       "paragraphs": [
         {
           "text": "Reduce Fragmentation Without Creating a New Silo.",

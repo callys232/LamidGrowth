@@ -1,8 +1,7 @@
 import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
+import { isVerifiedEcosystemAdmin } from './policy.mjs';
 import { POINTS_UNIT_PRICE_MINOR } from './billing.mjs';
-import { grantBundleEntitlements } from './entitlements.mjs';
-import { activatePlanPayment } from './plans.mjs';
 import { logHandledError } from './errorLog.mjs';
 
 export function paystackProvider({
@@ -12,6 +11,34 @@ export function paystackProvider({
   if (!secretKey) return null;
   return {
     name: 'Paystack',
+    async listBanks() {
+      const banks = [];
+      let cursor = '';
+      for (let page = 0; page < 20; page++) {
+        const url = new URL('https://api.paystack.co/bank');
+        url.search = new URLSearchParams({
+          country: 'nigeria',
+          currency: 'NGN',
+          use_cursor: 'true',
+          perPage: '100',
+          ...(cursor ? { next: cursor } : {}),
+        }).toString();
+        const response = await fetchImpl(url.toString(), {
+          headers: { Authorization: `Bearer ${secretKey}` },
+        });
+        const body = await response.json();
+        if (!response.ok || !body.status || !Array.isArray(body.data))
+          throw new Error('Unable to load supported banks. Please try again.');
+        banks.push(
+          ...body.data
+            .filter((b) => b.active !== false)
+            .map((b) => ({ name: b.name, code: b.code })),
+        );
+        if (!body.meta?.next) return banks;
+        cursor = body.meta.next;
+      }
+      throw new Error('The bank list could not be loaded completely. Please try again.');
+    },
     async createRecipient({ accountName, accountNumber, bankCode }) {
       const response = await fetchImpl('https://api.paystack.co/transferrecipient', {
         method: 'POST',
@@ -51,15 +78,21 @@ export function paystackProvider({
           }),
         });
       } catch (networkError) {
-        throw Object.assign(new Error(`Network error contacting Paystack: ${networkError.message}`), {
-          outcome: 'unknown',
-        });
+        throw Object.assign(
+          new Error(`Network error contacting Paystack: ${networkError.message}`),
+          {
+            outcome: 'unknown',
+          },
+        );
       }
       const body = await response.json().catch(() => ({}));
       if (!response.ok || !body.status)
-        throw Object.assign(new Error(body.message || 'Paystack could not initiate this transfer.'), {
-          outcome: response.status >= 500 ? 'unknown' : 'rejected',
-        });
+        throw Object.assign(
+          new Error(body.message || 'Paystack could not initiate this transfer.'),
+          {
+            outcome: response.status >= 500 ? 'unknown' : 'rejected',
+          },
+        );
       return {
         providerReference: String(body.data.reference || reference),
         status: body.data.status,
@@ -104,9 +137,12 @@ export function paystackProvider({
           body: JSON.stringify({ transaction: reference, amount: amountMinor }),
         });
       } catch (networkError) {
-        throw Object.assign(new Error(`Network error contacting Paystack: ${networkError.message}`), {
-          outcome: 'unknown',
-        });
+        throw Object.assign(
+          new Error(`Network error contacting Paystack: ${networkError.message}`),
+          {
+            outcome: 'unknown',
+          },
+        );
       }
       const body = await response.json().catch(() => ({}));
       if (!response.ok || !body.status)
@@ -116,6 +152,42 @@ export function paystackProvider({
       return {
         refundReference: String(body.data.transaction_reference || reference),
         status: body.data.status,
+      };
+    },
+    /** Read-only provider lookup for an operator investigation. Never creates a payment. */
+    async inspectPayment({ kind, reference, refundId }) {
+      const get = async (path) => {
+        const response = await fetchImpl(`https://api.paystack.co${path}`, {
+          headers: { Authorization: `Bearer ${secretKey}` },
+          signal: AbortSignal.timeout(15000),
+        });
+        const body = await response.json();
+        if (!response.ok || !body.status || !body.data)
+          throw Object.assign(
+            new Error('Provider verification failed. No financial state was changed.'),
+            { status: 502 },
+          );
+        return body.data;
+      };
+      if (!['charge', 'transfer', 'refund'].includes(kind)) throw new Error('Unsupported lookup');
+      if (kind === 'refund' && !/^\d+$/.test(String(refundId || '')))
+        throw Object.assign(new Error('Enter the provider refund ID.'), { status: 400 });
+      const data = await get(
+        kind === 'refund'
+          ? `/refund/${encodeURIComponent(refundId)}`
+          : `/${kind === 'transfer' ? 'transfer' : 'transaction'}/verify/${encodeURIComponent(reference)}`,
+      );
+      let correlated = data.reference || data.transaction_reference || data.transaction?.reference;
+      if (kind === 'refund' && !correlated && data.transaction) {
+        const transaction = await get(`/transaction/${encodeURIComponent(data.transaction)}`);
+        correlated = transaction.reference;
+      }
+      return {
+        reference: correlated || null,
+        status: String(data.status || ''),
+        amount: Number(data.amount),
+        currency: String(data.currency || '').toUpperCase(),
+        providerId: data.id == null ? null : String(data.id),
       };
     },
     verifyWebhookSignature(rawBody, signatureHeader) {
@@ -129,9 +201,8 @@ export function paystackProvider({
   };
 }
 
-// Crypto/USDT is registered as a real provider slot for future use, but is
-// deliberately unimplemented for now: no keys or on-chain integration exist
-// yet, so it must stay inert rather than fake a working payout path.
+// USDT uses TRON (TRC-20). A merchant provider and credentials are still needed
+// before checkout, confirmation, refunds and payouts can be enabled.
 export function cryptoUsdtProvider() {
   return null;
 }
@@ -149,18 +220,27 @@ const purchaseSchema = z
   .object({
     points: z.number().int().min(1).max(100000).optional(),
     bundleId: z.string().trim().min(1).optional(),
+    toolIds: z.array(z.string().trim().min(1)).min(1).max(300).optional(),
+    extraPoints: z.number().int().min(0).max(100000).optional(),
   })
   .strict()
-  .refine((value) => (value.points == null) !== (value.bundleId == null), {
-    message: 'Provide exactly one of points or bundleId.',
-  });
+  .refine(
+    (value) =>
+      [value.points, value.bundleId, value.toolIds].filter((v) => v != null).length === 1 &&
+      (value.extraPoints == null || value.toolIds != null),
+    {
+      message: 'Provide exactly one of points, bundleId or toolIds. Extra points require toolIds.',
+    },
+  );
 
 const fail = (message, status) => {
   throw Object.assign(new Error(message), { status });
 };
 
-export function mountPayments(app, store, deps) {
+export function mountPayments(app, store, deps = {}) {
   const { db, transaction, log } = store;
+  const ecosystemAdminEmails = deps.ecosystemAdminEmails || [];
+  const isAdmin = (req) => isVerifiedEcosystemAdmin(req, ecosystemAdminEmails);
   const providerFor = (name) => deps.paymentProvider(name);
 
   async function projectFor(id) {
@@ -181,10 +261,56 @@ export function mountPayments(app, store, deps) {
     return { job, isClient, isFreelancer };
   }
 
+  app.get('/api/payment-accounts', async (req, res) => {
+    const rows = await db
+      .prepare(
+        'SELECT id, provider, account_name, account_number, recipient_code, created_at FROM payment_accounts WHERE user_id = ? ORDER BY created_at DESC',
+      )
+      .all(req.user.id);
+    res.json(
+      rows.map(({ recipient_code, account_number, ...row }) => ({
+        ...row,
+        lastFour: account_number.slice(-4),
+        ready: Boolean(recipient_code),
+      })),
+    );
+  });
+  app.get('/api/payment-banks', async (_req, res) => {
+    const provider = providerFor('paystack');
+    if (!provider?.listBanks)
+      return res
+        .status(503)
+        .json({ error: 'Bank selection is unavailable until the payment provider is configured.' });
+    res.json(await provider.listBanks());
+  });
+  app.get('/api/payment-transfers', async (req, res) => {
+    res.json(
+      await db
+        .prepare(
+          `SELECT payment_transfers.id, COALESCE(payment_transfers.provider_amount_minor, payment_transfers.amount_minor) AS amount_minor,
+      COALESCE(payment_transfers.provider_currency, payment_transfers.currency) AS currency, payment_transfers.status,
+      payment_transfers.created_at, milestones.title AS milestone_title, projects.title AS project_title
+      FROM payment_transfers JOIN milestones ON milestones.id = payment_transfers.milestone_id
+      JOIN projects ON projects.id = milestones.project_id WHERE projects.freelancer_user_id = ? ORDER BY payment_transfers.created_at DESC`,
+        )
+        .all(req.user.id),
+    );
+  });
+  app.get('/api/payment-providers', (_req, res) =>
+    res.json({
+      paystack: Boolean(providerFor('paystack')),
+      crypto_usdt: Boolean(providerFor('crypto_usdt')),
+      crypto_usdt_network: 'TRC20',
+    }),
+  );
   app.post('/api/payment-accounts', async (req, res, next) => {
     try {
       const input = accountSchema.parse(req.body);
       const provider = providerFor(input.provider);
+      if (!provider)
+        return res
+          .status(503)
+          .json({ error: 'This payout provider is unavailable. No bank details have been saved.' });
       let recipientCode = null;
       if (provider) {
         const created = await provider.createRecipient({
@@ -228,6 +354,77 @@ export function mountPayments(app, store, deps) {
     }
   });
 
+  // Every project the user is party to, with milestones, latest funding and transfers, in one call
+  // (replaces the browser's per-project and per-milestone fan-out). Same scope as GET /api/projects.
+  // Money is shown only to the client and the assigned freelancer, as the funding route requires.
+  app.get('/api/workspace/escrow-summary', async (req, res) => {
+    const userId = req.user.id;
+    const projects = await db
+      .prepare(
+        `SELECT projects.id, projects.title, projects.status, projects.created_at,
+           projects.freelancer_user_id, job_posts.client_user_id
+         FROM projects JOIN job_posts ON job_posts.id = projects.job_id
+         WHERE job_posts.client_user_id = ? OR projects.freelancer_user_id = ?
+           OR EXISTS (SELECT 1 FROM expert_team_members WHERE team_id = projects.assigned_team_id AND user_id = ?)
+         ORDER BY projects.created_at DESC`,
+      )
+      .all(userId, userId, userId);
+    const within = (ids) => ids.map(() => '?').join(', ');
+    const projectIds = projects.map((project) => project.id);
+    const milestones = projectIds.length
+      ? await db
+          .prepare(
+            `SELECT id, project_id, title, description, amount, currency, status, created_at
+             FROM milestones WHERE project_id IN (${within(projectIds)}) ORDER BY created_at`,
+          )
+          .all(...projectIds)
+      : [];
+    const isParty = (project) =>
+      project.client_user_id === userId || project.freelancer_user_id === userId;
+    const moneyIds = milestones
+      .filter((milestone) => isParty(projects.find((p) => p.id === milestone.project_id)))
+      .map((milestone) => milestone.id);
+    const fundings = moneyIds.length
+      ? await db
+          .prepare(
+            `SELECT * FROM milestone_fundings WHERE milestone_id IN (${within(moneyIds)})
+             ORDER BY created_at DESC`,
+          )
+          .all(...moneyIds)
+      : [];
+    const transfers = moneyIds.length
+      ? await db
+          .prepare(
+            `SELECT id, milestone_id, status, failure_reason, created_at,
+               COALESCE(provider_amount_minor, amount_minor) AS amount_minor,
+               COALESCE(provider_currency, currency) AS currency
+             FROM payment_transfers WHERE milestone_id IN (${within(moneyIds)})
+             ORDER BY created_at DESC`,
+          )
+          .all(...moneyIds)
+      : [];
+    res.json({
+      projects: projects.map(({ client_user_id, freelancer_user_id, ...project }) => {
+        const isClient = client_user_id === userId;
+        const isFreelancer = freelancer_user_id === userId;
+        return {
+          ...project,
+          isClient,
+          isFreelancer,
+          isTeamMember: !isClient && !isFreelancer,
+          milestones: milestones
+            .filter((milestone) => milestone.project_id === project.id)
+            .map((milestone) => ({
+              ...milestone,
+              amount: Number(milestone.amount),
+              funding: fundings.find((funding) => funding.milestone_id === milestone.id) ?? null,
+              transfers: transfers.filter((transfer) => transfer.milestone_id === milestone.id),
+            })),
+        };
+      }),
+    });
+  });
+
   app.get('/api/milestones/:id/transfers', async (req, res) => {
     const milestone = await milestoneFor(req.params.id);
     const project = await projectFor(milestone.project_id);
@@ -248,7 +445,7 @@ export function mountPayments(app, store, deps) {
         return res.status(403).json({ error: 'Only the project owner can fund this milestone.' });
       const existing = await db
         .prepare(
-          "SELECT 1 FROM milestone_fundings WHERE milestone_id = ? AND status IN ('pending', 'held')",
+          "SELECT 1 FROM milestone_fundings WHERE milestone_id = ? AND status NOT IN ('init_failed', 'refunded')",
         )
         .get(milestone.id);
       if (existing)
@@ -273,9 +470,20 @@ export function mountPayments(app, store, deps) {
       // — a crash or DB hiccup between "Paystack accepted this" and "we saved that" would
       // otherwise leave a real pending transaction with no local trace to reconcile against.
       // 'awaiting_provider' marks that gap explicitly; it becomes 'pending' only once dispatch is
-      // confirmed, or 'init_failed' (which the uniqueness/existing-funding check above ignores,
-      // same as 'pending'/'held' do, so a genuine retry is not blocked) if dispatch never happens.
+      // confirmed. A known initialization failure can be retried; every active or uncertain
+      // funding blocks another checkout until it is reconciled.
       await transaction(async () => {
+        // Serialize funding claims across processes, including the gap before provider dispatch.
+        await db.prepare('SELECT id FROM milestones WHERE id = ? FOR UPDATE').get(milestone.id);
+        const claimed = await db
+          .prepare(
+            "SELECT 1 FROM milestone_fundings WHERE milestone_id = ? AND status NOT IN ('init_failed', 'refunded')",
+          )
+          .get(milestone.id);
+        if (claimed)
+          throw Object.assign(new Error('This milestone already has an active funding.'), {
+            status: 409,
+          });
         await db
           .prepare(
             `INSERT INTO milestone_fundings
@@ -314,12 +522,15 @@ export function mountPayments(app, store, deps) {
           .run(fundingId);
         logHandledError(req, res, 'payment_fund_init_error', error);
         return res.status(502).json({
-          error: 'The payment provider could not initialize this transaction. No funds have been held.',
+          error:
+            'The payment provider could not initialize this transaction. No funds have been held.',
         });
       }
       await transaction(async () => {
         await db
-          .prepare("UPDATE milestone_fundings SET status = 'pending' WHERE id = ?")
+          .prepare(
+            "UPDATE milestone_fundings SET status = 'pending' WHERE id = ? AND status = 'awaiting_provider'",
+          )
           .run(fundingId);
         await log(
           project.workspace_id,
@@ -356,12 +567,35 @@ export function mountPayments(app, store, deps) {
     try {
       const milestone = await milestoneFor(req.params.id);
       const project = await projectFor(milestone.project_id);
-      const { isClient } = await requireParty(project, req.user.id);
-      if (!isClient)
-        return res.status(403).json({ error: 'Only the project owner can request a refund.' });
+      const isEcosystemAdmin = isAdmin(req);
+      const { isClient } = isEcosystemAdmin
+        ? { isClient: false }
+        : await requireParty(project, req.user.id);
+      if (!isClient && !isEcosystemAdmin)
+        return res
+          .status(403)
+          .json({ error: 'Only the project owner or an ecosystem admin can request a refund.' });
       if (milestone.status !== 'disputed')
         return res.status(400).json({
           error: `A refund can only be requested for a disputed milestone (current status: ${milestone.status}).`,
+        });
+      const agreed = await db
+        .prepare(
+          `SELECT 1 FROM disputes d JOIN records r
+        ON r.kind = 'dispute_resolution' AND r.data::jsonb ->> 'disputeId' = d.id
+        WHERE d.subject_type = 'milestone' AND d.subject_id = ? AND d.status = 'resolved_refund'
+        AND r.data::jsonb ->> 'status' = 'accepted' AND r.data::jsonb ->> 'outcome' = 'refund'
+        AND (
+          (r.data::jsonb ->> 'respondedBy' IS NOT NULL AND r.data::jsonb ->> 'respondedBy' <> r.data::jsonb ->> 'proposedBy')
+          OR (r.data::jsonb ->> 'arbitrated' = 'true')
+          OR (r.data::jsonb ->> 'autoResolved' = 'true')
+        )`,
+        )
+        .get(milestone.id);
+      if (!agreed)
+        return res.status(409).json({
+          error:
+            'A binding refund resolution (mutual acceptance, administrative arbitration, or inactivity auto-adjudication) must be recorded before requesting a refund.',
         });
       const provider = providerFor('paystack');
       if (!provider)
@@ -412,7 +646,9 @@ export function mountPayments(app, store, deps) {
         // it isn't 'held' — still blocks any further automatic refund attempt on this funding.
         const status = error.outcome === 'rejected' ? 'refund_failed' : 'refund_unknown';
         await transaction(async () => {
-          await db.prepare('UPDATE milestone_fundings SET status = ? WHERE id = ?').run(status, funding.id);
+          await db
+            .prepare('UPDATE milestone_fundings SET status = ? WHERE id = ?')
+            .run(status, funding.id);
         });
         return res.status(502).json({
           error:
@@ -453,7 +689,7 @@ export function mountPayments(app, store, deps) {
 
       const account = await db
         .prepare(
-          'SELECT * FROM payment_accounts WHERE user_id = ? AND provider = ? AND recipient_code IS NOT NULL',
+          'SELECT * FROM payment_accounts WHERE user_id = ? AND provider = ? AND recipient_code IS NOT NULL ORDER BY created_at DESC LIMIT 1',
         )
         .get(project.freelancer_user_id, input.provider);
       const provider = providerFor(input.provider);
@@ -507,7 +743,7 @@ export function mountPayments(app, store, deps) {
             milestone.currency,
             account.recipient_code,
             'pending',
-            null,
+            reference,
             null,
             new Date().toISOString(),
             new Date().toISOString(),
@@ -551,7 +787,7 @@ export function mountPayments(app, store, deps) {
         await transaction(async () => {
           await db
             .prepare(
-              "UPDATE payment_transfers SET status = ?, failure_reason = ?, updated_at = ? WHERE id = ?",
+              'UPDATE payment_transfers SET status = ?, failure_reason = ?, updated_at = ? WHERE id = ?',
             )
             .run(status, error.message, new Date().toISOString(), transferId);
           if (isRejected)
@@ -586,12 +822,38 @@ export function mountPointsPurchase(app, store, deps) {
       let amountMinor = input.points != null ? input.points * POINTS_UNIT_PRICE_MINOR : null;
       let currency = 'USD';
       let bundleId = null;
+      let customTools = null;
+      if (input.toolIds) {
+        customTools = [];
+        for (const id of new Set(input.toolIds)) {
+          const tool = await db
+            .prepare('SELECT id, points_cost FROM agent_manifests WHERE id = ?')
+            .get(id);
+          if (!tool)
+            return res
+              .status(400)
+              .json({ error: 'An unknown tool was selected. Refresh the catalog.' });
+          customTools.push(tool);
+        }
+        points = customTools.reduce((sum, tool) => sum + tool.points_cost, input.extraPoints || 0);
+        if (points < 1 || points > 100000)
+          return res
+            .status(400)
+            .json({ error: 'The bundle must contain between 1 and 100000 points.' });
+        amountMinor = points * POINTS_UNIT_PRICE_MINOR;
+        bundleId = randomUUID();
+      }
       if (input.bundleId) {
         const bundle = await db
           .prepare("SELECT * FROM bundles WHERE id = ? AND status = 'active'")
           .get(input.bundleId);
         if (!bundle)
           return res.status(404).json({ error: 'This bundle is not available for purchase.' });
+        if (bundle.billing_cycle !== 'one_time')
+          return res.status(409).json({
+            error:
+              'This legacy bundle needs its billing terms corrected before purchase. Choose a one-time bundle or a subscription plan.',
+          });
         points = bundle.points_included;
         amountMinor = bundle.price_minor;
         currency = bundle.currency;
@@ -619,6 +881,21 @@ export function mountPointsPurchase(app, store, deps) {
       // PAY-01: persisted before the provider is ever called — see the identical reasoning in
       // /api/milestones/:id/fund above.
       await transaction(async () => {
+        if (customTools) {
+          const now = new Date().toISOString();
+          await db
+            .prepare(
+              `INSERT INTO bundles (id,name,description,price_minor,currency,points_included,billing_cycle,status,created_by,created_at,updated_at)
+            VALUES (?, 'Custom tool bundle', 'One-time custom selection', ?, ?, ?, 'one_time', 'draft', ?, ?, ?)`,
+            )
+            .run(bundleId, amountMinor, currency, points, req.user.id, now, now);
+          for (const tool of customTools)
+            await db
+              .prepare(
+                'INSERT INTO bundle_items (id,bundle_id,agent_id,created_at) VALUES (?,?,?,?)',
+              )
+              .run(randomUUID(), bundleId, tool.id, now);
+        }
         await db
           .prepare(
             `INSERT INTO points_purchases
@@ -655,12 +932,15 @@ export function mountPointsPurchase(app, store, deps) {
           .run(purchaseId);
         logHandledError(req, res, 'payment_purchase_init_error', error);
         return res.status(502).json({
-          error: 'The payment provider could not initialize this transaction. No purchase has been made.',
+          error:
+            'The payment provider could not initialize this transaction. No purchase has been made.',
         });
       }
       await transaction(async () => {
         await db
-          .prepare("UPDATE points_purchases SET status = 'pending' WHERE id = ?")
+          .prepare(
+            "UPDATE points_purchases SET status = 'pending' WHERE id = ? AND status = 'awaiting_provider'",
+          )
           .run(purchaseId);
         await log(
           req.workspace.id,
@@ -687,214 +967,41 @@ export function mountPointsPurchase(app, store, deps) {
   });
 }
 
+export const FALLBACK_FX_RATES = Object.freeze({
+  USD_NGN: 1450,
+  NGN_USD: 1 / 1450,
+  EUR_NGN: 1580,
+  NGN_EUR: 1 / 1580,
+  GBP_NGN: 1850,
+  NGN_GBP: 1 / 1850,
+  CAD_NGN: 1060,
+  NGN_CAD: 1 / 1060,
+  AUD_NGN: 960,
+  NGN_AUD: 1 / 960,
+});
+
 /** What Paystack is actually asked to move for a canonical amount: this merchant's account
  * settles in NGN only, so other currencies are converted with the fx_rates table (the same
- * rates /api/fx/convert reads). Null when no rate is configured — callers must refuse rather
+ * rates /api/fx/convert reads) or standard reference rates. Null when no rate is configured — callers must refuse rather
  * than send an unsettleable currency. */
 export async function settlementAmount(db, amountMinor, currency) {
   if (currency === 'NGN') return { amountMinor, currency };
+  let rate = null;
   const fxRow = await db.prepare('SELECT rate FROM fx_rates WHERE pair = ?').get(`${currency}_NGN`);
-  if (!fxRow) return null;
-  return { amountMinor: Math.round(amountMinor * fxRow.rate), currency: 'NGN' };
+  if (fxRow && Number.isFinite(Number(fxRow.rate)) && Number(fxRow.rate) > 0) {
+    rate = Number(fxRow.rate);
+  } else {
+    // Attempt cross rate via USD
+    const crossToUsd = await db.prepare('SELECT rate FROM fx_rates WHERE pair = ?').get(`${currency}_USD`);
+    const usdToNgn = await db.prepare('SELECT rate FROM fx_rates WHERE pair = ?').get('USD_NGN');
+    if (crossToUsd && usdToNgn && Number(crossToUsd.rate) > 0 && Number(usdToNgn.rate) > 0) {
+      rate = Number(crossToUsd.rate) * Number(usdToNgn.rate);
+    } else if (FALLBACK_FX_RATES[`${currency}_NGN`]) {
+      rate = FALLBACK_FX_RATES[`${currency}_NGN`];
+    }
+  }
+  if (!rate) return null;
+  return { amountMinor: Math.round(amountMinor * rate), currency: 'NGN' };
 }
 
-// PAY-02: a webhook reporting success is only trustworthy if it says the provider moved the
-// amount and currency we actually asked it to move — otherwise a compromised/misconfigured
-// provider integration (or a forged-but-signature-valid replay from a rotated key) could credit
-// points or release escrow for an amount that was never really charged. Comparison is against
-// what was *dispatched to the provider* (see the provider_amount_minor/provider_currency
-// distinction for points_purchases), not necessarily the canonical internal amount.
-function providerAmountMatches(event, expectedAmountMinor, expectedCurrency) {
-  const reportedAmount = Number(event.data?.amount);
-  const reportedCurrency = String(event.data?.currency || '').toUpperCase();
-  return (
-    Number.isFinite(reportedAmount) &&
-    reportedAmount === expectedAmountMinor &&
-    reportedCurrency === String(expectedCurrency || '').toUpperCase()
-  );
-}
-
-export function mountPaystackWebhook(app, store, deps) {
-  const { db, transaction } = store;
-  app.post('/api/webhooks/paystack', async (req, res) => {
-    const provider = deps.paymentProvider('paystack');
-    if (!provider) return res.status(503).json({ error: 'Paystack is not configured.' });
-    const signature = req.headers['x-paystack-signature'];
-    if (!provider.verifyWebhookSignature(req.rawBody, signature))
-      return res.status(401).json({ error: 'Invalid webhook signature.' });
-
-    const event = req.body || {};
-    const eventId = String(event.data?.reference || event.data?.id || '');
-    if (!event.event || !eventId)
-      return res.status(400).json({ error: 'Malformed webhook payload.' });
-    // Paystack reuses the same transaction/transfer reference across related events (e.g. a
-    // charge and its later refund can share a reference) — so the dedup key must include the
-    // event type, or a genuinely new event on the same reference would be mistaken for a replay.
-    const dedupeKey = `${event.event}:${eventId}`;
-
-    const deduplicated = await transaction(async () => {
-      // The claim is the atomic INSERT itself (ON CONFLICT DO NOTHING on the table's own
-      // UNIQUE(provider, provider_event_id)), not a preceding SELECT — payment providers
-      // routinely redeliver webhooks, including near-simultaneously; a plain SELECT-then-INSERT
-      // would let two truly-simultaneous deliveries both pass the check, and the loser's INSERT
-      // would throw a raw unique_violation instead of the intended `{ deduplicated: true }` reply.
-      // Kept inside the same transaction as the processing below (not committed separately): if
-      // processing fails partway through, the whole transaction rolls back including this claim,
-      // so a genuine retry from the provider is reprocessed rather than wrongly deduplicated.
-      const claimed = await db
-        .prepare(
-          'INSERT INTO payment_webhook_events VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (provider, provider_event_id) DO NOTHING RETURNING *',
-        )
-        .get(
-          randomUUID(),
-          'paystack',
-          event.event,
-          dedupeKey,
-          JSON.stringify(event),
-          new Date().toISOString(),
-          new Date().toISOString(),
-        );
-      if (!claimed) return true;
-      const transfer = await db
-        .prepare('SELECT * FROM payment_transfers WHERE provider_reference = ?')
-        .get(eventId);
-      if (transfer) {
-        if (event.event === 'transfer.success') {
-          const expectedAmount = transfer.provider_amount_minor ?? transfer.amount_minor;
-          const expectedCurrency = transfer.provider_currency ?? transfer.currency;
-          if (!providerAmountMatches(event, expectedAmount, expectedCurrency)) {
-            await db
-              .prepare(
-                "UPDATE payment_transfers SET status = 'amount_mismatch', failure_reason = ?, updated_at = ? WHERE id = ?",
-              )
-              .run(
-                `Webhook reported ${event.data?.amount} ${event.data?.currency}, expected ${expectedAmount} ${expectedCurrency}. Requires manual reconciliation.`,
-                new Date().toISOString(),
-                transfer.id,
-              );
-            return false;
-          }
-          await db
-            .prepare(
-              "UPDATE payment_transfers SET status = 'succeeded', updated_at = ? WHERE id = ?",
-            )
-            .run(new Date().toISOString(), transfer.id);
-          await db
-            .prepare("UPDATE milestones SET status = 'paid' WHERE id = ?")
-            .run(transfer.milestone_id);
-          await db
-            .prepare(
-              "UPDATE milestone_fundings SET status = 'released', released_at = ? WHERE milestone_id = ? AND status = 'held'",
-            )
-            .run(new Date().toISOString(), transfer.milestone_id);
-        } else if (event.event === 'transfer.failed') {
-          await db
-            .prepare(
-              "UPDATE payment_transfers SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ?",
-            )
-            .run('Reported failed by provider webhook.', new Date().toISOString(), transfer.id);
-        }
-      }
-      if (event.event === 'charge.success') {
-        const purchase = await db
-          .prepare(
-            "SELECT * FROM points_purchases WHERE provider_reference = ? AND status = 'pending'",
-          )
-          .get(eventId);
-        if (purchase) {
-          const expectedAmount = purchase.provider_amount_minor ?? purchase.amount_minor;
-          const expectedCurrency = purchase.provider_currency ?? purchase.currency;
-          if (!providerAmountMatches(event, expectedAmount, expectedCurrency)) {
-            await db
-              .prepare("UPDATE points_purchases SET status = 'amount_mismatch' WHERE id = ?")
-              .run(purchase.id);
-          } else {
-            await db
-              .prepare("UPDATE points_purchases SET status = 'completed' WHERE id = ?")
-              .run(purchase.id);
-            await db
-              .prepare('UPDATE users SET points_balance = points_balance + ? WHERE id = ?')
-              .run(purchase.points, purchase.user_id);
-            await db
-              .prepare('INSERT INTO points_ledger VALUES (?, ?, ?, ?, ?, ?, ?)')
-              .run(
-                randomUUID(),
-                purchase.user_id,
-                purchase.workspace_id,
-                purchase.points,
-                'purchase',
-                purchase.id,
-                Date.now(),
-              );
-            // Only a CONFIRMED purchase grants real tool access — never at initiation, since an
-            // unpaid/pending purchase must not unlock anything. See src/app/entitlements.mjs.
-            if (purchase.bundle_id)
-              await grantBundleEntitlements(store, purchase.workspace_id, purchase.bundle_id);
-          }
-        }
-        // Plan payments (new subscriptions and renewals) — see src/app/plans.mjs.
-        const planPayment = await db
-          .prepare(
-            "SELECT * FROM plan_payments WHERE provider_reference = ? AND status IN ('pending', 'awaiting_provider')",
-          )
-          .get(eventId);
-        if (planPayment) {
-          if (
-            !providerAmountMatches(
-              event,
-              planPayment.provider_amount_minor ?? planPayment.amount_minor,
-              planPayment.provider_currency ?? planPayment.currency,
-            )
-          ) {
-            await db
-              .prepare("UPDATE plan_payments SET status = 'amount_mismatch' WHERE id = ?")
-              .run(planPayment.id);
-          } else {
-            await activatePlanPayment(store, planPayment, event);
-          }
-        }
-        const funding = await db
-          .prepare(
-            "SELECT * FROM milestone_fundings WHERE provider_reference = ? AND status = 'pending'",
-          )
-          .get(eventId);
-        if (funding) {
-          if (
-            !providerAmountMatches(
-              event,
-              funding.provider_amount_minor ?? funding.amount_minor,
-              funding.provider_currency ?? funding.currency,
-            )
-          ) {
-            await db
-              .prepare("UPDATE milestone_fundings SET status = 'amount_mismatch' WHERE id = ?")
-              .run(funding.id);
-          } else {
-            await db
-              .prepare("UPDATE milestone_fundings SET status = 'held', held_at = ? WHERE id = ?")
-              .run(new Date().toISOString(), funding.id);
-          }
-        }
-      }
-      if (event.event === 'refund.processed' || event.event === 'refund.failed') {
-        const funding = await db
-          .prepare(
-            "SELECT * FROM milestone_fundings WHERE provider_reference = ? AND status = 'refund_pending'",
-          )
-          .get(eventId);
-        if (funding) {
-          const status = event.event === 'refund.processed' ? 'refunded' : 'refund_failed';
-          await db
-            .prepare('UPDATE milestone_fundings SET status = ?, refunded_at = ? WHERE id = ?')
-            .run(
-              status,
-              event.event === 'refund.processed' ? new Date().toISOString() : null,
-              funding.id,
-            );
-        }
-      }
-      return false;
-    });
-    res.status(200).json({ ok: true, ...(deduplicated ? { deduplicated: true } : {}) });
-  });
-}
+export { mountPaystackWebhook } from './paymentWebhook.mjs';

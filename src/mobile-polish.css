@@ -1,0 +1,174 @@
+/* Phone polish for the public site. Loaded last (see main.tsx) and limited to public pages
+ * (main.content-page) at phone widths, so desktop and the signed-in workspace are untouched.
+ * Page stylesheets are lazy-loaded after this file, so selectors carry a :root:root body prefix
+ * to win on specificity rather than source order.
+ * Measured with a 390px audit of every public page: tap targets, label sizes, spacing. */
+
+@media (max-width: 640px) {
+  /* ── Tap targets: 44px minimum for anything you press ─────────────────── */
+  :root:root body .content-page
+    :is(
+      .suite-loop-pill,
+      .suite-loop-toggle,
+      .suite-demo-link,
+      .suite-pb-btn-solid,
+      .suite-pb-btn-outline,
+      .suite-inspector-btn,
+      .demo-topic-tab,
+      .demo-chooser-tab,
+      .clamp-toggle,
+      .elib-card-more,
+      .expert-jump-pill,
+      .expert-domain-pill,
+      .pricing-tier-explore,
+      .dec-preset-btn,
+      .dec-sim-btn,
+      .aud-suite-chip,
+      .elib-chips button,
+      .hc-pill-more,
+      .hx-link,
+      .ins-btn,
+      .ins-filters button,
+      .demo-video-selector button,
+      .expert-mode-pill,
+      .lg-result-links a,
+      .demo-hero-link,
+      .demo-guided-link,
+      .rai-link
+    ) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  :root:root body .content-page :is(.suite-demo-link, .elib-card-more, .pricing-tier-explore) {
+    padding-block: 10px;
+  }
+
+  /* ── Labels: nothing under 12px on a phone ───────────────────────────── */
+  :root:root body .content-page
+    :is(
+      .elib-code,
+      .suite-inspector-lbl,
+      .rai-tag,
+      .suite-pb-kicker,
+      .suite-lib-type,
+      .elib-card-eyebrow,
+      .ps-dir-pillar,
+      .wif-role-kicker,
+      .suite-pillar-badge,
+      .suite-dash-cadence,
+      .suite-cadence-pill,
+      .expert-eyebrow,
+      .demo-tools-eyebrow,
+      .ps-pillar-verb,
+      .expert-match-kicker,
+      .rs-verb,
+      .wif-hub-eyebrow,
+      .more-detail-flag,
+      .demo-video-kicker,
+      .lg-eyebrow,
+      .aud-context-kicker,
+      .aud-context-caption,
+      .airy-visual-kicker,
+      .suite-vec-schematic-copy span,
+      .suite-pb-phase-count
+    ) {
+    font-size: 12px;
+  }
+
+  /* Text links that sit on their own line: grow the hit area, not the type */
+  :root:root body .content-page :is(.ps-crumbs a, .hero-base-crumbs a, .footer-column a) {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  :root:root body .content-page .footer-column a {
+    padding-block: 10px;
+    margin-block: -4px;
+  }
+  :root:root body .content-page summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  :is(.back-link, .forgot-password-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* ── Heading scale: H1 ≈ 35px, section H2 ≈ 28px on every public page ─ */
+  :root:root body .content-page :is(.info-hero, .pricing-hero) h1 {
+    font-size: 2.2rem;
+    line-height: 1.1;
+  }
+  :root:root body .content-page :is(.ps-intro-row h2, .tc-head, .pricing-block-head h2, .suite-catalog-header h2, .suite-close h2) {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  /* Contact hero is a left-aligned card: keep heading, lede and buttons on one edge */
+  :root:root body .content-page .info-page--contact .info-hero :is(h1, .prod-lede) {
+    text-align: left;
+  }
+  :root:root body .content-page .info-page--contact .info-hero .prod-actions {
+    justify-content: flex-start;
+  }
+
+  /* ── Horizontal tab strips: snap, edge padding and a soft right fade ── */
+  :root:root body .content-page :is(.lg-tabs, .hx-nav) {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  :root:root body .content-page :is(.lg-tabs, .hx-nav)::-webkit-scrollbar {
+    display: none;
+  }
+  :root:root body .content-page :is(.lg-tabs button, .hx-nav a) {
+    scroll-snap-align: start;
+  }
+  :root:root body .content-page .lg-tabs > :last-child,
+  :root:root body .content-page .hx-nav > :last-child {
+    margin-right: 28px;
+  }
+  :root:root body .content-page .hx-nav {
+    gap: 22px;
+  }
+  :root:root body .content-page .hx-nav a {
+    padding-block: 13px;
+  }
+
+
+  /* ── Centred phone layout: every public page reads down one centre line ──
+   * Text, labels, ledes and button rows centre with even side margins. Forms, tables,
+   * bulleted lists and code keep their left edge (centred inputs and bullets are hard to scan). */
+  :root:root body .content-page
+    :is(h1, h2, h3, h4, h5, p, dt, dd, blockquote, figcaption, small, [class*='eyebrow'], [class*='kicker'], [class*='lede']):not(
+      :is(form, table, pre, ul, ol, [role='tablist'], [role='listbox'], .hc-pill-band, .lg-bento-cell) *
+    ) {
+    text-align: center;
+    text-align-last: auto;
+    margin-inline: auto;
+    align-self: center;
+    justify-self: center;
+  }
+  :root:root body .content-page :is([class*='actions'], [class*='cta-row'], [class*='btn-row'], [class*='button-row']):not(form *) {
+    justify-content: center;
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+  :root:root body .content-page :is([class*='-head'], [class*='-header'], [class*='-hero'], [class*='-copy'], [class*='-intro']):not(
+      :is(form, table, header.site-header, [role='tablist']) *
+    ):not(:is(.lg-card-head, .elib-card-head, .elib-engine-top)) {
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+  }
+  /* Even side margins for page sections and media */
+  :root:root body .content-page :is(section, header, article, figure) > :is(img, video, picture, figure) {
+    margin-inline: auto;
+  }
+}

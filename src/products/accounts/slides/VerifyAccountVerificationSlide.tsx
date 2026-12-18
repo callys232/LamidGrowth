@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Brand } from '../../../shared/ui/Brand';
 import { Button } from '../../../shared/ui/Button';
 import { Field } from '../../../shared/ui/Field';
 import type { useVerifyAccountPage } from '../hooks/useVerifyAccountPage';
@@ -7,15 +6,17 @@ import type { useVerifyAccountPage } from '../hooks/useVerifyAccountPage';
 export function VerifyAccountVerificationSlide(page: ReturnType<typeof useVerifyAccountPage>) {
   return (
     <div className="auth-main">
-      <Brand />
-      <Link to="/login" className="back-link">
+      <Link
+        to={`/login?returnTo=${encodeURIComponent(returnDestination(page.params))}`}
+        className="back-link"
+      >
         Back to sign in
       </Link>
       <div className="auth-content">
         <h2>Verify your account.</h2>
         {page.message && <p role="status">{page.message}</p>}
         {page.done ? (
-          <Link className="button button-primary full-width" to="/os">
+          <Link className="button button-primary full-width" to={returnDestination(page.params)}>
             Continue to workspace
           </Link>
         ) : (
@@ -88,3 +89,4 @@ export function VerifyAccountVerificationSlide(page: ReturnType<typeof useVerify
     </div>
   );
 }
+import { returnDestination } from '../returnDestination';

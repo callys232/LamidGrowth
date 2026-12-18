@@ -31,7 +31,7 @@
   --border: var(--line);
   --text-muted: #898d92;
   --text-muted-strong: #5f6368;
-  --danger: #b3261e;
+  --danger: #c12129;
   font-family: var(--font-ui);
   color: var(--ink);
   background: var(--paper);
@@ -58,7 +58,7 @@
     --border: #2a313c;
     --text-muted: #9aa0a6;
     --text-muted-strong: #c7ccd1;
-    --signature-red-text: #f87171;
+    --signature-red-text: #c12129;
     color: var(--ink);
     background: var(--paper);
   }
@@ -74,7 +74,7 @@
   --border: #2a313c;
   --text-muted: #9aa0a6;
   --text-muted-strong: #c7ccd1;
-  --signature-red-text: #f87171;
+  --signature-red-text: #c12129;
   color: var(--ink);
   background: var(--paper);
 }
@@ -383,7 +383,7 @@ progress::-moz-progress-bar {
   background: var(--growth-green);
 }
 .form-error {
-  color: #9b1b22;
+  color: #c12129;
   background: #c1212908;
   border-color: #c1212940;
 }

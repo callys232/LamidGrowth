@@ -1,0 +1,1671 @@
+/* /product/engines — the engine library. Suite cards reuse the home page's stacked product
+ * cards (landing.css .lg-card: suite accents, 4px top border, sticky offset stack). */
+
+.elib-page {
+  --elib-ink: light-dark(#0d1a2b, #eef1f5);
+  --elib-muted: light-dark(#475569, #b6c2cf);
+  --elib-line: light-dark(#e2e8f0, #273648);
+  --elib-surface: light-dark(#ffffff, #1a2330);
+  --elib-soft: light-dark(#f6f5f1, #121a27);
+}
+
+/* Suite accents — the same tokens as the home product cards. */
+[data-suite] {
+  --card-accent: light-dark(#2f6f73, #4ecdc4);
+  --card-tint: light-dark(#eef6f6, #1d3540);
+}
+[data-suite='strategy'] {
+  --card-accent: light-dark(#3b5bdb, #748ffc);
+  --card-tint: light-dark(#edf2ff, rgba(116, 143, 252, 0.14));
+}
+[data-suite='decisions'] {
+  --card-accent: light-dark(#c12129, #c12129);
+  --card-tint: light-dark(#fef2f2, rgba(193, 33, 41, 0.14));
+}
+[data-suite='people'] {
+  --card-accent: light-dark(#0f766e, #2dd4bf);
+  --card-tint: light-dark(#f0fdfa, rgba(45, 212, 191, 0.14));
+}
+[data-suite='operations'] {
+  --card-accent: light-dark(#b45309, #fbbf24);
+  --card-tint: light-dark(#fffbeb, rgba(251, 191, 36, 0.14));
+}
+[data-suite='finance'] {
+  --card-accent: light-dark(#15803d, #4ade80);
+  --card-tint: light-dark(#f0fdf4, rgba(74, 222, 128, 0.14));
+}
+[data-suite='risk-governance'] {
+  --card-accent: light-dark(#6d28d9, #a78bfa);
+  --card-tint: light-dark(#f5f3ff, rgba(167, 139, 250, 0.14));
+}
+[data-suite='growth-change'] {
+  --card-accent: light-dark(#0369a1, #38bdf8);
+  --card-tint: light-dark(#f0f9ff, rgba(56, 189, 248, 0.14));
+}
+[data-suite='advisory'] {
+  --card-accent: light-dark(#be185d, #f472b6);
+  --card-tint: light-dark(#fdf2f8, rgba(244, 114, 182, 0.14));
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+.elib-hero,
+.elib-section {
+  width: min(1200px, 100% - 48px);
+  margin-inline: auto;
+}
+.elib-hero {
+  padding: clamp(32px, 5vw, 64px) 0 24px;
+}
+.elib-hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.elib-hero .prod-lede {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.elib-brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  /* Logo ≈ 8.2em wide + "SUITE": 7.2vw keeps the whole wordmark on one line down to 320px. */
+  font-size: clamp(20px, 7.2vw, 34px);
+  line-height: 1;
+}
+@media (min-width: 900px) {
+  .elib-hero .elib-brand-eyebrow {
+    font-size: 36px;
+  }
+}
+/* "LAMID ONE SUITE" reads as one wordmark: the navbar logo, then "SUITE" set like the logo's
+   lettering — bold red capitals sized to match. */
+.elib-brand-eyebrow .brand-full-logo-img {
+  height: 1.55em;
+  max-width: none;
+}
+.elib-suite-word {
+  color: #c12129;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: elib-suite-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+@keyframes elib-suite-in {
+  from {
+    opacity: 0;
+    translate: -0.3em 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-suite-word {
+    animation: none;
+  }
+}
+.elib-nowrap {
+  white-space: nowrap; /* the full stop stays with "how to use it" */
+}
+/* "how to use it" — letters write in one by one, a pen-stroke underline sweeps under them,
+   then a soft wave ripples through the letters every few seconds. All #c12129. */
+.elib-accent {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.06em;
+  font-style: italic;
+  color: #c12129;
+}
+.elib-accent-letters > span {
+  display: inline-block;
+  animation:
+    elib-letter-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(0.25s + var(--l) * 0.045s) both,
+    elib-letter-wave 4s ease-in-out calc(2.4s + var(--l) * 0.05s) infinite;
+}
+.elib-accent svg {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.16em;
+  width: calc(100% + 0.08em);
+  height: 0.32em;
+  overflow: visible;
+}
+.elib-accent path {
+  fill: none;
+  stroke: #c12129;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    elib-stroke-in 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.95s forwards,
+    elib-stroke-redraw 5.4s cubic-bezier(0.65, 0, 0.35, 1) 6s infinite;
+}
+@keyframes elib-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(-8deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+/* The wave only plays for the first sixth of each cycle, so letters rest between ripples. */
+@keyframes elib-letter-wave {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  8% {
+    translate: 0 -0.12em;
+  }
+  16% {
+    translate: 0 0;
+  }
+}
+@keyframes elib-stroke-in {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes elib-stroke-redraw {
+  0%,
+  70% {
+    stroke-dashoffset: 0;
+  }
+  82% {
+    stroke-dashoffset: -1;
+  }
+  83% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-accent-letters > span,
+  .elib-accent path {
+    animation: none;
+  }
+  .elib-accent path {
+    stroke-dashoffset: 0;
+  }
+}
+.elib-hero h1 {
+  margin: 8px 0 16px;
+  font:
+    400 clamp(2.2rem, 4.6vw, 3.6rem) / 1.05 var(--font-editorial),
+    Georgia,
+    serif;
+  color: var(--elib-ink);
+}
+.elib-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 28px 0 0;
+}
+.elib-stats div {
+  display: grid;
+}
+.elib-stats dt {
+  font:
+    700 2rem/1 var(--font-ui),
+    sans-serif;
+  color: var(--elib-ink);
+}
+.elib-stats dd {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--elib-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* Four suite renders fanned like a hand of cards. */
+.elib-hero-art {
+  position: relative;
+  height: 380px;
+}
+.elib-hero-tile {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  width: 230px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 4px solid var(--elib-surface);
+  border-top: 4px solid var(--card-accent);
+  box-shadow: 0 18px 40px rgba(13, 26, 43, 0.16);
+  transform: translateX(calc(-50% + (var(--i) - 1.5) * 92px)) rotate(calc((var(--i) - 1.5) * 7deg))
+    translateY(calc(max(var(--i) - 1.5, 1.5 - var(--i)) * 12px));
+  transition: transform 0.3s ease;
+}
+.elib-hero-art:hover .elib-hero-tile {
+  transform: translateX(calc(-50% + (var(--i) - 1.5) * 118px)) rotate(calc((var(--i) - 1.5) * 9deg));
+}
+
+/* ── Section heads ────────────────────────────────────────────────────── */
+.elib-section {
+  padding: clamp(40px, 6vw, 80px) 0 0;
+}
+.elib-head {
+  max-width: 46rem;
+  margin-bottom: 28px;
+}
+.elib-head h2 {
+  margin: 6px 0 10px;
+  font:
+    400 clamp(1.8rem, 3.4vw, 2.6rem) / 1.1 var(--font-editorial),
+    Georgia,
+    serif;
+  color: var(--elib-ink);
+}
+.elib-head p {
+  margin: 0;
+  color: var(--elib-muted);
+  line-height: 1.55;
+}
+
+/* ── Plans: a rising ladder ───────────────────────────────────────────── */
+.elib-ladder {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.elib-ladder > li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-height: calc(170px + var(--step) * 26px);
+  padding: 18px;
+  border: 1px solid var(--elib-line);
+  border-top: 4px solid light-dark(#0d1a2b, #eef1f5);
+  border-radius: 14px;
+  background: var(--elib-surface);
+}
+.elib-ladder > li:nth-child(1) {
+  border-top-color: #c12129;
+}
+.elib-ladder > li:nth-child(2) {
+  border-top-color: #2f6f73;
+}
+.elib-ladder > li:nth-child(3) {
+  border-top-color: #b8923a;
+}
+.elib-ladder > li:nth-child(4) {
+  border-top-color: #6b7a3a;
+}
+.elib-ladder-top {
+  display: grid;
+  gap: 2px;
+}
+.elib-ladder-top strong {
+  font-size: 1.1rem;
+  color: var(--elib-ink);
+}
+.elib-ladder-price {
+  font-weight: 700;
+  color: var(--elib-ink);
+}
+.elib-ladder-price small {
+  font-weight: 400;
+  color: var(--elib-muted);
+}
+.elib-ladder > li > p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--elib-muted);
+}
+.elib-ladder ul {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.elib-ladder ul li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--card-tint);
+  color: var(--elib-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.elib-ladder ul li svg {
+  color: var(--card-accent);
+}
+.elib-ladder ul li.is-muted {
+  background: var(--elib-soft);
+  font-weight: 500;
+  color: var(--elib-muted);
+}
+.elib-ladder-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+}
+.elib-ladder-cta a {
+  font-weight: 600;
+  color: var(--elib-ink);
+  text-underline-offset: 3px;
+}
+
+/* ── Suites: stacked product cards ────────────────────────────────────── */
+.elib-stack {
+  display: grid;
+  gap: 32px;
+  padding-bottom: 32px;
+}
+.elib-card {
+  position: sticky;
+  top: calc(84px + var(--card-i, 0) * 14px);
+  z-index: calc(1 + var(--card-i, 0));
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) 1fr;
+  gap: 24px;
+  height: min(600px, calc(100vh - 120px));
+  padding: 22px;
+  background: var(--elib-surface);
+  border: 1px solid var(--elib-line);
+  border-top: 4px solid var(--card-accent);
+  border-radius: 16px;
+  box-shadow:
+    0 -4px 16px light-dark(rgba(13, 26, 43, 0.06), rgba(0, 0, 0, 0.35)),
+    0 10px 24px light-dark(rgba(13, 26, 43, 0.08), rgba(0, 0, 0, 0.45));
+}
+.elib-card-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.elib-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.elib-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--card-tint);
+  color: var(--card-accent);
+}
+.elib-card h3 {
+  margin: 0;
+  font:
+    700 1.25rem/1.2 var(--font-ui),
+    sans-serif;
+  color: var(--elib-ink);
+}
+.elib-card-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--card-accent, var(--g));
+}
+.elib-card-art {
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--elib-line);
+}
+.elib-card-line {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--elib-muted);
+}
+.elib-card-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.elib-card-tiers span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--card-accent);
+  color: var(--card-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.elib-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--card-accent, var(--g));
+  text-decoration: none;
+}
+.elib-card-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.elib-card-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 250px) 1fr;
+  gap: 18px;
+  min-height: 0;
+}
+.elib-engine-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+.elib-engine-list button {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--elib-ink);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+.elib-engine-list button:hover {
+  background: var(--elib-soft);
+}
+.elib-engine-list button[aria-selected='true'] {
+  background: var(--card-tint);
+  border-color: var(--card-accent);
+  font-weight: 700;
+}
+.elib-engine {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--elib-soft);
+  scrollbar-width: thin;
+}
+.elib-engine-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.elib-engine-top .suite-vec-thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.elib-engine h4 {
+  margin: 0;
+  font:
+    700 1.1rem/1.25 var(--font-ui),
+    sans-serif;
+  color: var(--elib-ink);
+}
+.elib-standard {
+  font-size: 0.78rem;
+  color: var(--elib-muted);
+}
+.elib-purpose {
+  margin: 12px 0;
+  line-height: 1.55;
+  color: var(--elib-ink);
+}
+.elib-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.elib-facts div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+.elib-facts dt {
+  font-weight: 700;
+  color: var(--elib-ink);
+}
+.elib-facts dd {
+  margin: 0;
+  color: var(--elib-muted);
+  line-height: 1.5;
+}
+.elib-engine h5 {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--card-accent);
+}
+.elib-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  counter-reset: elib-step;
+}
+.elib-steps li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--elib-ink);
+  counter-increment: elib-step;
+  background: none;
+  margin: 0;
+}
+.elib-steps li::before {
+  content: counter(elib-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.elib-sample {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border: 1px dashed var(--card-accent);
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: var(--elib-ink);
+}
+.elib-sample small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--elib-muted);
+}
+
+/* ── User groups: a fanned deck ───────────────────────────────────────── */
+.elib-deck-wrap {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.elib-deck-tabs {
+  display: grid;
+  gap: 6px;
+}
+.elib-deck-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid var(--elib-line);
+  border-left: 4px solid var(--g);
+  border-radius: 10px;
+  background: var(--elib-surface);
+  color: var(--elib-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.elib-deck-tabs button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--g) 12%, var(--elib-surface));
+  border-color: var(--g);
+}
+.elib-deck-tabs button svg {
+  opacity: 0.5;
+}
+.elib-deck {
+  position: relative;
+  min-height: 560px;
+  margin: 48px 96px 40px 0;
+}
+.elib-deck-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 1px solid var(--elib-line);
+  border-top: 4px solid var(--g);
+  background: var(--elib-surface);
+  box-shadow: 0 18px 40px rgba(13, 26, 43, 0.14);
+  transform-origin: left bottom;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease;
+}
+.elib-deck-card.is-behind {
+  z-index: calc(10 - var(--depth));
+  overflow: hidden;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  transform: translate(calc(var(--depth) * 30px), calc(var(--depth) * -14px))
+    rotate(calc(var(--depth) * -1.6deg)) scale(calc(1 - var(--depth) * 0.03));
+  opacity: calc(1 - var(--depth) * 0.18);
+}
+.elib-deck-card.is-behind img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.6);
+  opacity: 0.35;
+}
+.elib-deck-card.is-behind span {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--g);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.elib-deck-card.is-behind:hover {
+  transform: translate(calc(var(--depth) * 30px + 12px), calc(var(--depth) * -14px - 8px))
+    rotate(calc(var(--depth) * -1.6deg - 1deg)) scale(calc(1 - var(--depth) * 0.03));
+}
+.elib-deck-card.is-front {
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 0.82fr 1fr;
+  overflow: hidden;
+  animation: elib-deal 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes elib-deal {
+  from {
+    transform: translate(-24px, 18px) rotate(-3deg);
+    opacity: 0.4;
+  }
+}
+.elib-deck-photo {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 4 / 3;
+}
+.elib-deck-card.is-front {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--g) 10%, var(--elib-surface)) 45%,
+    transparent 45%
+  );
+}
+.elib-deck-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.elib-deck-tier {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--g);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.elib-deck-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  overflow-y: auto;
+}
+.elib-deck-body h3 {
+  margin: 0;
+  font:
+    400 1.6rem/1.15 var(--font-editorial),
+    Georgia,
+    serif;
+  color: var(--elib-ink);
+}
+.elib-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.elib-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--elib-line);
+  border-radius: 999px;
+  background: var(--elib-surface);
+  color: var(--elib-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.elib-chips button svg {
+  color: var(--card-accent);
+}
+.elib-chips button[aria-pressed='true'] {
+  background: var(--card-tint);
+  border-color: var(--card-accent);
+}
+.elib-chips button[data-recommended='true']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--g);
+}
+.elib-select {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--elib-muted);
+}
+.elib-select select {
+  padding: 10px 12px;
+  border: 1px solid var(--elib-line);
+  border-radius: 10px;
+  background: var(--elib-surface);
+  color: var(--elib-ink);
+  font: inherit;
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.elib-use {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--g) 7%, var(--elib-soft));
+}
+.elib-use p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--elib-ink);
+}
+.elib-use-point {
+  font-weight: 700;
+}
+.elib-use-plan {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #15803d !important;
+}
+.elib-use-plan.is-upgrade {
+  color: #b45309 !important;
+}
+
+.elib-page .prod-close {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+
+/* ── Smaller screens ──────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .elib-hero-grid,
+  .elib-deck-wrap {
+    grid-template-columns: 1fr;
+  }
+  .elib-hero-art {
+    height: 260px;
+    overflow: clip;
+  }
+  .elib-hero-tile {
+    top: 24px;
+    width: 170px;
+    transform: translateX(calc(-50% + (var(--i) - 1.5) * 56px))
+      rotate(calc((var(--i) - 1.5) * 6deg));
+  }
+  .elib-ladder {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .elib-ladder > li {
+    min-height: 0;
+  }
+  .elib-card {
+    grid-template-columns: 1fr;
+    height: auto;
+    position: relative;
+    top: 0;
+  }
+  .elib-card-art {
+    max-height: 160px;
+  }
+  .elib-card-body {
+    grid-template-columns: 1fr;
+  }
+  .elib-engine-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .elib-engine-list button {
+    flex: none;
+    grid-template-columns: auto;
+    white-space: nowrap;
+  }
+  .elib-deck-tabs {
+    display: flex;
+    overflow-x: auto;
+  }
+  .elib-deck-tabs button {
+    flex: none;
+    border-left-width: 1px;
+    border-bottom: 4px solid var(--g);
+  }
+  .elib-deck {
+    min-height: 0;
+    margin-right: 0;
+  }
+  .elib-deck-card.is-behind {
+    display: none;
+  }
+  .elib-deck-card.is-front {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+  .elib-deck-photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (max-width: 560px) {
+  .elib-ladder {
+    grid-template-columns: 1fr;
+  }
+  .elib-sample,
+  .elib-facts div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-deck-card,
+  .elib-hero-tile {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Front deck card: photo and at-a-glance facts share the left column. */
+.elib-deck-card.is-front {
+  grid-template-rows: auto 1fr;
+}
+.elib-deck-card.is-front > .elib-deck-photo {
+  grid-area: 1 / 1;
+}
+.elib-deck-card.is-front > .elib-glance {
+  grid-area: 2 / 1;
+}
+.elib-deck-card.is-front > .elib-deck-body {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.elib-glance {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 20px 22px;
+}
+.elib-glance div {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--g) 22%, transparent);
+}
+.elib-glance div:last-child {
+  border-bottom: 0;
+}
+.elib-glance dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--g);
+}
+.elib-glance dd {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--elib-ink);
+}
+.elib-glance dd::first-letter {
+  text-transform: uppercase;
+}
+@media (max-width: 1000px) {
+  .elib-deck-card.is-front {
+    background-image: none;
+  }
+  .elib-deck-card.is-front > .elib-deck-photo,
+  .elib-deck-card.is-front > .elib-glance,
+  .elib-deck-card.is-front > .elib-deck-body {
+    grid-area: auto;
+  }
+  .elib-glance {
+    background: color-mix(in srgb, var(--g) 10%, var(--elib-surface));
+  }
+}
+
+/* ── Suite card, refined: suite | engine list | engine detail ─────────────────
+ * The list is a quiet nav (names wrap naturally, the chosen engine gets an accent bar),
+ * the detail is a white panel: title + standard tag, lead, facts as tiles, steps, example. */
+.elib-card {
+  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  gap: 26px;
+  height: min(640px, calc(100vh - 116px));
+  padding: 24px;
+}
+.elib-card-side {
+  gap: 14px;
+}
+.elib-card h3 {
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.elib-card-eyebrow {
+  margin-top: 3px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+}
+.elib-card-line {
+  font-size: 0.88rem;
+}
+.elib-card-body {
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Engine list */
+.elib-engine-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--elib-line);
+  padding-right: 14px;
+}
+.elib-engine-nav-label {
+  margin: 2px 0 10px 12px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--elib-muted);
+}
+.elib-engine-list {
+  gap: 2px;
+  padding-right: 6px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+  padding-bottom: 24px;
+}
+.elib-engine-list button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--elib-muted);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.elib-engine-list button::before {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--card-accent);
+  transform: scaleY(0);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  content: '';
+}
+.elib-engine-list button svg {
+  flex: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.elib-engine-list button:hover {
+  background: var(--elib-soft);
+  color: var(--elib-ink);
+}
+.elib-engine-list button:hover svg {
+  opacity: 0.5;
+  transform: none;
+}
+.elib-engine-list button[aria-selected='true'] {
+  background: var(--card-tint);
+  border: 0;
+  color: var(--elib-ink);
+  font-weight: 650;
+}
+.elib-engine-list button[aria-selected='true']::before {
+  transform: scaleY(1);
+}
+.elib-engine-list button[aria-selected='true'] svg {
+  opacity: 1;
+  transform: none;
+  color: var(--card-accent);
+}
+.elib-engine-list button:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: -2px;
+}
+.elib-engine-name {
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+/* Engine detail */
+.elib-engine {
+  min-width: 0;
+  padding: 24px 26px;
+  border: 1px solid var(--elib-line);
+  border-radius: 14px;
+  background: var(--elib-surface);
+  box-shadow: inset 0 3px 0 color-mix(in srgb, var(--card-accent) 55%, transparent);
+}
+.elib-engine-top {
+  gap: 14px;
+  align-items: flex-start;
+}
+.elib-engine-top .suite-vec-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--card-tint);
+}
+.elib-engine-title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.elib-engine h4 {
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.elib-standard {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--card-tint);
+  color: var(--card-accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.elib-purpose {
+  margin: 16px 0 18px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--elib-ink);
+}
+.elib-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.elib-facts > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--elib-soft);
+  font-size: 0.88rem;
+}
+.elib-facts > .elib-fact-wide {
+  grid-column: 1 / -1;
+}
+.elib-facts dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--elib-muted);
+}
+.elib-facts dd {
+  color: var(--elib-ink);
+  line-height: 1.55;
+}
+.elib-engine h5 {
+  margin: 0 0 10px;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+.elib-steps {
+  gap: 10px;
+  margin: 0 0 20px;
+}
+.elib-steps li {
+  padding-left: 36px;
+  min-height: 24px;
+  font-size: 0.9rem;
+}
+.elib-steps li::before {
+  width: 24px;
+  height: 24px;
+  background: var(--card-tint);
+  color: var(--card-accent);
+  box-shadow: inset 0 0 0 1.5px var(--card-accent);
+}
+.elib-sample {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.elib-sample > :is(.elib-sample-in, .elib-sample-out) {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.elib-sample-in {
+  background: var(--elib-soft);
+}
+.elib-sample-out {
+  background: var(--card-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-accent) 35%, transparent);
+}
+.elib-sample-out small {
+  color: var(--card-accent);
+}
+.elib-sample-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  color: #fff;
+}
+
+@media (max-width: 1000px) {
+  .elib-card {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .elib-card-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .elib-engine-nav {
+    border-right: 0;
+    padding-right: 0;
+  }
+  .elib-engine-nav-label {
+    margin-left: 0;
+  }
+  .elib-engine-list {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    padding-bottom: 4px;
+  }
+  .elib-engine-list button {
+    white-space: nowrap;
+    border: 1px solid var(--elib-line);
+  }
+  .elib-engine-list button::before,
+  .elib-engine-list button svg {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .elib-facts,
+  .elib-sample {
+    grid-template-columns: 1fr;
+  }
+  .elib-sample-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+  .elib-engine {
+    padding: 18px;
+  }
+}
+
+/* Hero deck tiles hold live suite drawings instead of photos */
+.elib-hero-tile {
+  overflow: hidden;
+  background: var(--elib-surface);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+.elib-hero-tile .sv {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+.elib-hero-art .elib-hero-tile:hover {
+  z-index: 5;
+  box-shadow: 0 26px 50px rgba(13, 26, 43, 0.22);
+}
+
+/* The engine list column must be allowed to shrink, or its scrolling row widens the page */
+.elib-engine-nav {
+  min-width: 0;
+}
+
+/* ── Plan ladder micro-interactions ─────────────────────────────────────────
+ * Steps climb in on scroll. Hovering a plan lifts it and lights every plan below it
+ * (each plan includes the ones before), and the suite chips respond on their own. */
+.elib-ladder > li {
+  position: relative;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.6s ease calc(var(--step) * 0.11s),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--step) * 0.11s),
+    border-color 0.25s ease,
+    border-top-width 0.25s ease,
+    box-shadow 0.3s ease,
+    background-color 0.25s ease;
+}
+.elib-ladder.is-in-view > li {
+  opacity: 1;
+  transform: none;
+}
+.elib-ladder.is-in-view > li:hover {
+  z-index: 2;
+  transform: translateY(-6px);
+  border-top-width: 6px;
+  box-shadow: 0 22px 44px -26px rgb(13 26 43 / 45%);
+  transition-delay: 0s;
+}
+/* Plans included by the hovered one */
+.elib-ladder.is-in-view > li:has(~ li:hover) {
+  background: light-dark(#f4f9f8, rgb(47 111 115 / 10%));
+  border-color: light-dark(#bcd8d7, #2f6f73);
+  transition-delay: 0s;
+}
+.elib-ladder-inherit {
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--elib-soft);
+  color: var(--elib-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.elib-ladder > li:hover .elib-ladder-inherit {
+  opacity: 1;
+  transform: none;
+}
+.elib-ladder-price {
+  transition: color 0.25s ease;
+}
+.elib-ladder > li:hover .elib-ladder-price {
+  color: #c12129;
+}
+.elib-ladder ul li {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+.elib-ladder > li:hover ul li {
+  animation: elib-chip-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.elib-ladder > li:hover ul li:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.elib-ladder ul li:hover {
+  transform: translateX(3px);
+  box-shadow: 0 6px 14px -10px var(--card-accent);
+}
+.elib-ladder ul li:hover svg {
+  animation: elib-nudge 0.5s ease;
+}
+@keyframes elib-chip-in {
+  from {
+    transform: translateX(-6px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes elib-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-14deg) scale(1.15);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-ladder > li,
+  .elib-ladder.is-in-view > li:hover {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .elib-ladder ul li,
+  .elib-ladder ul li svg {
+    animation: none !important;
+  }
+}
+
+/* No visible scrollbars in the suite cards: the list fades at its edge and both still scroll */
+.elib-engine-list,
+.elib-engine {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.elib-engine-list::-webkit-scrollbar,
+.elib-engine::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .elib-engine {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
+    padding-bottom: 36px;
+  }
+}
+
+/* "Try it" call to action at the foot of each engine */
+.elib-engine-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--elib-line);
+}
+.elib-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--card-accent);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 22px -14px var(--card-accent);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    gap 0.25s ease;
+}
+.elib-try:hover {
+  transform: translateY(-2px);
+  gap: 11px;
+  box-shadow: 0 16px 28px -14px var(--card-accent);
+}
+.elib-try:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 3px;
+}
+.elib-try-note {
+  color: var(--elib-muted);
+  font-size: 0.8rem;
+}
+@media (max-width: 640px) {
+  .elib-engine-cta {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* ── Desktop: the dashboards heading sits on one line ─────────────────── */
+@media (min-width: 1100px) {
+  .elib-head:has(#elib-suites-title) {
+    max-width: none;
+  }
+  #elib-suites-title {
+    white-space: nowrap;
+  }
+}
+
+/* The phone-only controls are hidden on wider screens. */
+.elib-stack-chips,
+.elib-more-toggle {
+  display: none;
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  /* Hero: the fanned art box had no width (all tiles are absolute), so its clip hid them. */
+  .elib-hero {
+    padding-top: 20px;
+  }
+  .elib-hero-grid {
+    gap: 8px;
+  }
+  .elib-hero h1 {
+    margin: 14px 0 12px;
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    line-height: 1.08;
+  }
+  .elib-hero .prod-lede {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .elib-hero-art {
+    width: 100%;
+    justify-self: stretch;
+    height: 210px;
+  }
+  .elib-hero-tile {
+    top: 18px;
+    width: 140px;
+    transform: translateX(calc(-50% + (var(--i) - 1.5) * 52px))
+      rotate(calc((var(--i) - 1.5) * 6deg));
+  }
+
+  /* Plans: a swipeable row instead of five stacked cards. */
+  .elib-ladder {
+    display: flex;
+    gap: 12px;
+    margin-inline: -24px;
+    padding: 4px 24px 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+  .elib-ladder::-webkit-scrollbar {
+    display: none;
+  }
+  .elib-ladder > li {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+
+  /* Dashboards: chip strip + one card at a time. */
+  .elib-stack-chips {
+    display: flex;
+    gap: 8px;
+    margin: 0 -24px 16px;
+    padding: 4px 24px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+  .elib-stack-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .elib-stack-chips button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--elib-line);
+    border-radius: 999px;
+    background: var(--elib-surface);
+    color: var(--elib-ink);
+    font:
+      600 14px/1 var(--font-ui),
+      sans-serif;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .elib-stack-chips button svg {
+    color: var(--card-accent);
+  }
+  .elib-stack-chips button[aria-selected='true'] {
+    border-color: var(--card-accent);
+    background: var(--card-accent);
+    color: #fff;
+  }
+  .elib-stack-chips button[aria-selected='true'] svg {
+    color: #fff;
+  }
+  .elib-stack .elib-card:not(.is-active) {
+    display: none;
+  }
+  .elib-stack .elib-card.is-active {
+    animation: elib-card-swap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .elib-card .sv,
+  .elib-card-art {
+    max-height: 130px;
+  }
+
+  /* Inside a card: steps and worked example fold behind one toggle. */
+  .elib-more-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 0 16px;
+    border: 1px solid var(--elib-line);
+    border-radius: 12px;
+    background: var(--elib-soft);
+    color: var(--elib-ink);
+    font:
+      600 15px/1.2 var(--font-ui),
+      sans-serif;
+    text-align: left;
+  }
+  .elib-more-toggle svg {
+    transition: rotate 0.25s ease;
+  }
+  .elib-more-toggle[aria-expanded='true'] svg {
+    rotate: 90deg;
+  }
+  .elib-engine-more {
+    display: none;
+  }
+  .elib-engine-more.is-open {
+    display: block;
+    animation: elib-card-swap 0.3s ease;
+  }
+}
+@keyframes elib-card-swap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elib-stack .elib-card.is-active,
+  .elib-engine-more.is-open {
+    animation: none;
+  }
+}
+
+/* Key words in the headings ("plan", "dashboard") set a size up so they carry the line. */
+.elib-key {
+  font-size: 1.2em;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}

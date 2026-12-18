@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { CopyLine } from '../../../../shared/content/CopyLine';
 import { SkeletonCards, SkeletonLine } from '../../../../shared/ui/Skeleton';
 import content from './content.json';
-import { formatMinor, type Billables, type Bundle } from './usePublicBillables';
+import { formatMinor, type Billable, type Billables, type Bundle } from './usePublicBillables';
 
 /** HubSpot-style pricing flow for /pricing: light centred hero → sticky plan bar → tier cards →
  * live price cards → bundle calculator → compare table → closing band. Tier names and lines are
@@ -13,13 +13,13 @@ import { formatMinor, type Billables, type Bundle } from './usePublicBillables';
  * invented here — the tier cards point to the live prices instead. */
 
 const [, lede, heroActions] = content.hero.paragraphs;
-const tiers = content.sections.slice(0, 3);
 
 export const pricingAnchors = [
   { id: 'plans', label: 'Plans' },
   { id: 'billables', label: 'Prices' },
   { id: 'bundle', label: 'Build a bundle' },
-  { id: 'compare', label: 'Every billable' },
+  { id: 'compare', label: 'All products' },
+  { id: 'help', label: 'Help' },
 ] as const;
 
 export function PricingHero() {
@@ -31,6 +31,13 @@ export function PricingHero() {
       </h1>
       <p data-source-paragraph={lede.sourceParagraph}>{lede.text}</p>
       <CopyLine text={heroActions.text} paragraph={heroActions.sourceParagraph} />
+      <PricingAssist
+        lead="Not sure where to start?"
+        links={[
+          { to: '/help/getting-started', label: 'Getting started' },
+          { to: '/support', label: 'Contact support' },
+        ]}
+      />
     </section>
   );
 }
@@ -70,40 +77,123 @@ export function PricingNav() {
   );
 }
 
-/** Tier cards side by side; dots grow with depth, as on HubSpot's Free → Enterprise cards. */
+/** Signup that carries the chosen plan through to checkout: after signup (and verification) the
+ * visitor lands on /os/settings/plan with that plan already selected (PlanPicker). */
+const signupFor = (plan: string) =>
+  `/signup?plan=${plan}&returnTo=${encodeURIComponent(`/os/settings/plan?plan=${plan}`)}`;
+
+/** The five plans, mirrored from the billing source of truth (src/app/plans.mjs). */
+const plans = [
+  {
+    name: 'Free',
+    forWho: 'To try LAMID ONE',
+    price: '$0',
+    note: '500-point welcome reward once verified',
+    includes: ['Strategy and decision modules', '1 person'],
+    cta: 'Get started free',
+    to: '/signup',
+    explore: { to: '/product/strategy', label: 'See strategy and decision modules' },
+  },
+  {
+    name: 'Personal',
+    forWho: 'For individuals and creators',
+    price: '$25',
+    note: 'per month, or $250 a year',
+    includes: [
+      'Everything in Free, plus:',
+      'Operations, risk and governance modules',
+      '600 points a month',
+    ],
+    cta: 'Get started',
+    to: signupFor('personal'),
+    explore: { to: '/product/operations', label: 'See operations, risk and governance modules' },
+  },
+  {
+    name: 'Professional',
+    forWho: 'For professionals and founders',
+    price: '$39',
+    note: 'per month, or $390 a year',
+    includes: [
+      'Everything in Personal, plus:',
+      'Growth, change and finance modules',
+      '1,500 points a month',
+    ],
+    cta: 'Get started',
+    to: signupFor('professional'),
+    explore: { to: '/product/growth-change', label: 'See growth, change and finance modules' },
+  },
+  {
+    name: 'Team',
+    forWho: 'For teams and small businesses',
+    price: '$29',
+    note: 'per person a month, for 3 to 10 people',
+    includes: ['Every module, including people', '1,000 points per person a month'],
+    cta: 'Get started',
+    to: signupFor('team'),
+    explore: { to: '/product/people', label: 'See the people modules' },
+  },
+  {
+    name: 'Enterprise',
+    forWho: 'For organisations and institutions',
+    price: 'Custom',
+    note: 'by agreement',
+    includes: ['Every module', 'Up to 200 people or more', 'Expert advisers'],
+    cta: 'Talk to our team',
+    to: '/contact',
+    explore: { to: '/product/advisory', label: 'See expert advisory' },
+  },
+] as const;
+
+/** Plan cards side by side, each stating who it is for and what it adds, as on HubSpot's tiers. */
 export function PricingTiers() {
   return (
     <section className="pricing-block" id="plans" aria-label="Plans">
       <div className="pricing-tiers">
-        {tiers.map((tier, index) => {
-          const [name, line] = tier.paragraphs;
-          const team = index === tiers.length - 1;
-          return (
-            <article
-              key={tier.label}
-              className="pricing-tier"
-              id={`section-${name.sourceParagraph}`}
+        {plans.map((plan, index) => (
+          <article key={plan.name} className="pricing-tier">
+            <span className="pricing-tier-dots" aria-hidden="true">
+              {Array.from({ length: index + 1 }, (_, i) => (
+                <span key={i} />
+              ))}
+            </span>
+            <h2>{plan.name}</h2>
+            <p className="pricing-tier-for">{plan.forWho}</p>
+            <p className="pricing-tier-price">
+              <strong>{plan.price}</strong>
+              <small>{plan.note}</small>
+            </p>
+            <ul className="pricing-tier-list">
+              {plan.includes.map((item) => {
+                const lead = item.startsWith('Everything in ');
+                const points = /points/i.test(item);
+                return (
+                  <li key={item} className={lead ? 'is-lead' : points ? 'is-points' : undefined}>
+                    {item.replace(/, plus:$/, '')}
+                    {lead && <span aria-hidden="true"> +</span>}
+                  </li>
+                );
+              })}
+            </ul>
+            <Link
+              className={`button ${index === plans.length - 1 ? 'button-primary' : 'button-secondary'}`}
+              to={plan.to}
             >
-              <span className="pricing-tier-dots" aria-hidden="true">
-                {Array.from({ length: index + 1 }, (_, i) => (
-                  <span key={i} />
-                ))}
-              </span>
-              <h2 data-source-paragraph={name.sourceParagraph}>{tier.title}</h2>
-              <p data-source-paragraph={line.sourceParagraph}>{line.text}</p>
-              {team ? (
-                <Link className="button button-primary" to="/enterprise/contact">
-                  Talk to Our Team
-                </Link>
-              ) : (
-                <a className="button button-secondary" href="#billables">
-                  View Pricing
-                </a>
-              )}
-            </article>
-          );
-        })}
+              {plan.cta}
+            </Link>
+            <Link className="pricing-tier-explore" to={plan.explore.to}>
+              {plan.explore.label} →
+            </Link>
+          </article>
+        ))}
       </div>
+      <PricingAssist
+        lead="Help choosing a plan?"
+        links={[
+          { to: '/demo', label: 'Get a Demo' },
+          { to: '/contact', label: 'Talk to our team' },
+          { to: '/support', label: 'Contact support' },
+        ]}
+      />
     </section>
   );
 }
@@ -121,13 +211,13 @@ export function PricingCards({
   return (
     <section className="pricing-block" id="billables" aria-labelledby="pricing-prices-title">
       <header className="pricing-block-head">
-        <h2 id="pricing-prices-title">Every billable, in the open</h2>
+        <h2 id="pricing-prices-title">Every product, in the open</h2>
         <p>
           {billables ? (
             <>
-              Points cover every tool and engine call — 1 point costs{' '}
-              {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}. No hidden tiers:
-              this is the same price list the app bills against.
+              Points cover every module call — 1 point costs{' '}
+              {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}. Module access and
+              points are separate: check that your plan or bundle includes the module you want.
             </>
           ) : (
             <SkeletonLine width={320} height={12} />
@@ -144,13 +234,16 @@ export function PricingCards({
         <div className="pricing-cards">
           <article className="pricing-card">
             <h3>Pay as you go</h3>
-            <p>Buy only the points you need, whenever you need them. No subscription required.</p>
+            <p>
+              Top up usage for modules you already have access to. This points purchase is one-time
+              and does not unlock excluded modules.
+            </p>
             <div className="pricing-card-price">
               {formatMinor(billables.pointsUnitPriceMinor, billables.currency)}
               <span>/point</span>
             </div>
             <Link className="button button-secondary" to="/signup">
-              Get started free
+              Buy points
             </Link>
           </article>
           {bundles?.map((bundle) => (
@@ -177,13 +270,40 @@ export function PricingCards({
               )}
             </article>
           ))}
+          <article className="pricing-card is-bundle">
+            <h3>Build your own bundle</h3>
+            <p>
+              Pick only the modules you need, add points, and pay once. No subscription and no
+              automatic renewal.
+            </p>
+            <a className="button button-primary" href="#bundle">
+              Build a bundle
+            </a>
+          </article>
         </div>
       )}
+      <PricingAssist
+        lead="Questions about points, charges or refunds?"
+        links={[
+          { to: '/help/account', label: 'Billing help' },
+          { to: '/support', label: 'Contact support' },
+        ]}
+      />
     </section>
   );
 }
 
 const PREVIEW_ROWS = 8;
+
+/** Seats the Free plan opens — mirrors PLANS.free.seats in src/app/plans.mjs. */
+const FREE_PLAN_SEATS = new Set(['Clarity']);
+/** Catalog engine ids (s01, Q12…), the only tools the plan's seats open (entitlements.mjs). */
+const ENGINE_CODE = /^[a-z]\d{2,3}$/i;
+
+/** Everything a Free-plan workspace can use: zero-point tools open to everyone, plus every
+ * catalog engine in a Free seat (same rule as hasToolAccess in src/app/entitlements.mjs). */
+const isFreeTool = (tool: Billable) =>
+  tool.points_cost === 0 || (ENGINE_CODE.test(tool.id) && FREE_PLAN_SEATS.has(tool.home_engine));
 
 /** The full line-item list, filtered by engine; the first rows show, the rest open on request. */
 export function PricingCompare({ billables }: { billables: Billables | null }) {
@@ -196,26 +316,26 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
   const rows = useMemo(() => {
     if (!billables) return [];
     if (filter === 'all') return billables.tools;
-    if (filter === 'free') return billables.tools.filter((t) => t.points_cost === 0);
+    if (filter === 'free') return billables.tools.filter(isFreeTool);
     return billables.tools.filter((t) => t.home_engine === filter);
   }, [billables, filter]);
   const shown = open ? rows : rows.slice(0, PREVIEW_ROWS);
   const filters = [
-    { id: 'all', label: 'All billables' },
-    { id: 'free', label: 'Free tools' },
+    { id: 'all', label: 'All products' },
+    { id: 'free', label: 'FREE' },
     ...engines.map((e) => ({ id: e, label: e })),
   ];
 
   return (
     <section className="pricing-block" id="compare" aria-labelledby="pricing-compare-title">
       <header className="pricing-block-head">
-        <h2 id="pricing-compare-title">All billables</h2>
+        <h2 id="pricing-compare-title">All products</h2>
       </header>
       {!billables ? (
         <SkeletonCards count={2} />
       ) : (
         <>
-          <div className="pricing-filters" role="group" aria-label="Filter billables">
+          <div className="pricing-filters" role="group" aria-label="Filter products">
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -234,8 +354,8 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
             <table className="pricing-table">
               <thead>
                 <tr>
-                  <th>Tool</th>
-                  <th>Engine</th>
+                  <th>Module</th>
+                  <th>Suite</th>
                   <th>Oversight</th>
                   <th>Cost</th>
                 </tr>
@@ -245,11 +365,7 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
                   <tr key={tool.id}>
                     <td>{tool.name}</td>
                     <td>{tool.home_engine}</td>
-                    <td>
-                      {tool.human_gate === 'none'
-                        ? 'Runs autonomously'
-                        : `Human ${tool.human_gate}`}
-                    </td>
+                    <td>100% Human (Human controlled)</td>
                     <td>
                       {tool.points_cost === 0
                         ? 'Free'
@@ -257,15 +373,14 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
                     </td>
                   </tr>
                 ))}
-                {(filter === 'all' || filter === 'free') &&
-                  (open || rows.length <= PREVIEW_ROWS) && (
-                    <tr>
-                      <td>{billables.deepReview.name}</td>
-                      <td>—</td>
-                      <td>{billables.deepReview.description}</td>
-                      <td>{billables.deepReview.pointsCost} pts</td>
-                    </tr>
-                  )}
+                {filter === 'all' && (open || rows.length <= PREVIEW_ROWS) && (
+                  <tr>
+                    <td>{billables.deepReview.name}</td>
+                    <td>—</td>
+                    <td>{billables.deepReview.description}</td>
+                    <td>{billables.deepReview.pointsCost} pts</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -276,12 +391,111 @@ export function PricingCompare({ billables }: { billables: Billables | null }) {
               aria-expanded={open}
               onClick={() => setOpen((value) => !value)}
             >
-              {open ? 'Show fewer' : `Show all ${rows.length}`}
+              {open ? 'Show fewer' : 'Show all products'}
               <ChevronDown size={16} aria-hidden="true" />
             </button>
           )}
+          <div className="pricing-compare-actions">
+            <Link className="button button-secondary" to="/product">
+              See what each module does
+            </Link>
+            <Link className="button button-primary" to="/signup">
+              {filter === 'free' ? 'Start free' : 'Create an account'}
+            </Link>
+          </div>
+          <PricingAssist
+            lead="Not sure which module fits your work?"
+            links={[
+              { to: '/help/product', label: 'Product help' },
+              { to: '/support', label: 'Ask support' },
+            ]}
+          />
         </>
       )}
     </section>
+  );
+}
+
+/** Steps a visitor takes after reading the prices, then where to get help choosing. */
+const steps = [
+  {
+    title: 'Start free',
+    body: 'Create an account and use the strategy and decision modules. Verify it to get 500 welcome points.',
+    link: { to: '/help/getting-started', label: 'Getting started guide' },
+  },
+  {
+    title: 'Run modules with points',
+    body: 'Each module run uses points. Your plan adds points every month, and you can top up at any time.',
+    link: { to: '/product', label: 'Browse the modules' },
+  },
+  {
+    title: 'Upgrade or build a bundle',
+    body: 'Move to a plan that opens more modules, or buy only the modules you need as a one-time bundle.',
+    link: { to: '#bundle', label: 'Build a bundle' },
+  },
+] as const;
+
+const helpLinks = [
+  { to: '/help', label: 'Help centre', note: 'Answers about accounts, points and billing' },
+  { to: '/support', label: 'Contact support', note: 'Ask about a charge, a plan or a module' },
+  { to: '/contact', label: 'Talk to our team', note: 'Team, enterprise and custom pricing' },
+  { to: '/demo', label: 'See a demo', note: 'Try LAMID ONE before you sign up' },
+] as const;
+
+export function PricingHelp() {
+  return (
+    <section className="pricing-block" id="help" aria-labelledby="pricing-help-title">
+      <header className="pricing-block-head">
+        <h2 id="pricing-help-title">How it works</h2>
+      </header>
+      <div className="pricing-help">
+        <ol className="pricing-steps">
+          {steps.map((step) => (
+            <li key={step.title}>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+              {step.link.to.startsWith('#') ? (
+                <a href={step.link.to}>{step.link.label} →</a>
+              ) : (
+                <Link to={step.link.to}>{step.link.label} →</Link>
+              )}
+            </li>
+          ))}
+        </ol>
+        <aside className="pricing-help-links" aria-labelledby="pricing-help-links-title">
+          <h3 id="pricing-help-links-title">Need help choosing?</h3>
+          <ul>
+            {helpLinks.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to}>
+                  <strong>{item.label}</strong>
+                  <span>{item.note}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+/** One quiet line of help links under a pricing section: where to ask before buying. */
+export function PricingAssist({
+  lead,
+  links,
+}: {
+  lead: string;
+  links: readonly { to: string; label: string }[];
+}) {
+  return (
+    <p className="pricing-assist">
+      <span>{lead}</span>
+      {links.map((link) => (
+        <Link key={link.to} to={link.to}>
+          {link.label}
+        </Link>
+      ))}
+    </p>
   );
 }

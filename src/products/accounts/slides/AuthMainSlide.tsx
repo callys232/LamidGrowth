@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Brand } from '../../../shared/ui/Brand';
+import { Link, useSearchParams } from 'react-router-dom';
+import { returnDestination } from '../returnDestination';
 import { Button } from '../../../shared/ui/Button';
 import { Eyebrow } from '../../../shared/ui/Eyebrow';
+import { platformMessaging } from '../../../shared/brand/platformMessaging';
 import { AccountContextChoices } from '../components/AccountContextChoices';
 import { AccountCredentialsForm } from '../components/AccountCredentialsForm';
 import { ArrowUpRightText } from '../components/ArrowUpRightText';
@@ -34,10 +35,10 @@ export function AuthMainSlide({
   | 'setVisible'
   | 'error'
 >) {
+  const [params] = useSearchParams();
   return (
     <>
       <div className="auth-main">
-        <Brand />
         <Link to="/" className="back-link">
           <ArrowLeft size={14} /> Back to LAMID ONE
         </Link>
@@ -73,13 +74,19 @@ export function AuthMainSlide({
                 ? 'Where are you starting? Choose what fits your work today.'
                 : `Create your account to begin in a ${context.toLowerCase()} context.`}
           </p>
+          {login && (
+            <p className="auth-roles-line">
+              {platformMessaging.rolesLine.lead}{' '}
+              <span className="auth-roles-accent">{platformMessaging.rolesLine.accent}</span>
+            </p>
+          )}
           {!login && step === 0 ? (
             <>
               <AccountContextChoices context={context} setContext={setContext} />
               <Button className="full-width" onClick={() => setStep(1)}>
                 Continue <ArrowRight size={16} />
               </Button>
-              <p className="auth-footnote">Your context can change as your work grows.</p>
+              <p className="auth-footnote">Swap between roles and context flexibly.</p>
               <div className="auth-divider">
                 <span>or take a look first</span>
               </div>
@@ -106,7 +113,9 @@ export function AuthMainSlide({
           )}
           <p className="auth-switch">
             {login ? 'Starting a new chapter?' : 'Already have a workspace?'}{' '}
-            <Link to={login ? '/start' : '/login'}>
+            <Link
+              to={`${login ? '/start' : '/login'}?returnTo=${encodeURIComponent(returnDestination(params))}`}
+            >
               {login ? 'Get started' : 'Sign in'} <ArrowUpRightText />
             </Link>
           </p>

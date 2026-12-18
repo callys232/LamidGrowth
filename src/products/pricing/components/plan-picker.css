@@ -1,0 +1,27 @@
+.plan-picker-options {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.plan-picker-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #e3e4e0);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.plan-picker-option:has(input:checked) {
+  border-color: var(--ink, #0d1a2b);
+  background: var(--surface-alt, #f5f3ef);
+}
+.plan-picker-option input {
+  margin-top: 4px;
+}
+.plan-picker-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
