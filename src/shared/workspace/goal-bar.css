@@ -1,0 +1,53 @@
+.goal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.goal-bar-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
+}
+.goal-bar-pick select {
+  min-width: 0;
+  max-width: min(420px, 100%);
+  font-weight: 500;
+}
+.goal-bar-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, var(--graphite));
+}
+.goal-bar-stage {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 600;
+  color: var(--text, inherit);
+  white-space: nowrap;
+}
+.goal-stage-at_risk,
+.goal-stage-blocked {
+  border-color: var(--signature-red, #c12129);
+  color: var(--signature-red, #c12129);
+}
+.goal-stage-progressing,
+.goal-stage-achieved {
+  border-color: var(--success, #2f7d4f);
+  color: var(--success, #2f7d4f);
+}

@@ -1,0 +1,225 @@
+/* Phones and touch screens. Loaded last, so it wins over the desktop-first sheets above.
+ *
+ * Every rule here answers a measured problem at iPhone size (390px): text under 12px, tap
+ * targets under 44px, form fields under 16px (which make iPhone Safari zoom in on focus), and
+ * the floating Companion button covering content. Font-size floors use !important on purpose:
+ * the older sheets shrink these same selectors with !important and high specificity, and a
+ * floor must win wherever it applies. Keep phone fixes here rather than adding another
+ * breakpoint elsewhere. */
+
+/* ── Touch: comfortable tap targets (Apple and Google both recommend about 44–48px) ────── */
+@media (pointer: coarse) {
+  .icon-button,
+  .mobile-menu,
+  .theme-toggle.icon-button,
+  .notification-button,
+  .toast button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .button,
+  button.button,
+  a.button,
+  .sidebar-link,
+  .search-button,
+  summary,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: 44px;
+  }
+  /* Small standalone text links (back links, footer and brand links) get a taller hit area
+     without changing how they look. */
+  .back-link,
+  .brand,
+  .public-footer a,
+  footer a,
+  .goal-orchestrator-rate button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .goal-orchestrator-rate button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px;
+    height: 22px;
+  }
+  .checkbox-field {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* ── Phones ─────────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  /* Form fields at 16px: anything smaller makes iPhone Safari zoom the page on focus. */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Readable floor for labels, captions and small print (was 6–11px). */
+  .eyebrow,
+  .new-label,
+  .sidebar-label,
+  .status-pill,
+  .tag,
+  .avatar,
+  .auth-copyright,
+  .auth-footnote,
+  .back-link,
+  .inline-select,
+  .objective-context-link,
+  .workspace-switch small,
+  .canonical-copy-disclosure > summary,
+  small {
+    font-size: 12px !important;
+  }
+  .checkbox-field,
+  .field > span,
+  .field > label,
+  .workspace-layout p,
+  .demo-banner,
+  .demo-banner a,
+  .public-footer a,
+  footer a,
+  footer span,
+  footer h3 {
+    font-size: 13px !important;
+  }
+  .button,
+  button.button,
+  a.button,
+  .header-actions .button,
+  .segmented button,
+  .view-toggle button {
+    font-size: 14px !important;
+  }
+  .sidebar-link {
+    font-size: 15px !important;
+  }
+
+  /* The floating Companion button: smaller, clear of the home bar, and never hiding the last
+     thing on the page. */
+  body .companion-widget-trigger {
+    width: 52px;
+    height: 52px;
+  }
+  body .companion-widget-trigger,
+  body .companion-widget-minimized {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .workspace-main {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* The open Companion becomes a full-screen sheet. 100dvh shrinks when the keyboard opens,
+     so the message box stays visible (82vh did not). */
+  body .companion-widget-panel {
+    inset: 0;
+    width: 100%;
+    max-height: none;
+    height: 100dvh;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Toasts sit above the Companion button instead of on top of it. */
+  body .toast {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Less to scroll past on every page: the reference copy and the development footer. */
+  .workspace-footer {
+    display: none;
+  }
+  .canonical-copy-disclosure {
+    margin-top: 24px;
+  }
+}
+
+/* Full-height screens use the dynamic viewport where supported, so the page does not jump when
+   a phone's address bar shows or hides. */
+@supports (height: 100dvh) {
+  .workspace-layout,
+  .auth-page,
+  .sidebar {
+    min-height: 100dvh;
+  }
+}
+
+/* Second pass: selectors that older sheets pin with higher specificity, matched here so this
+   file (loaded last) wins the tie. */
+@media (pointer: coarse) {
+  .workspace-layout .search-button,
+  .workspace-layout .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .button,
+  .segmented button,
+  .filter-row button,
+  [role='tablist'] button,
+  .engines-tab,
+  .password-toggle,
+  .text-button,
+  .companion-chat-quick-pick button {
+    min-height: 44px;
+  }
+  .password-toggle,
+  button[aria-label='Show password'],
+  button[aria-label='Hide password'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .workspace-layout .page-heading .eyebrow,
+  .workspace-layout .focus-copy .eyebrow,
+  .workspace-layout .sidebar-label,
+  .priority,
+  .engines-tab-count,
+  .auth-divider span,
+  .text-button {
+    font-size: 12px !important;
+  }
+  .workspace-layout .page-heading p,
+  .auth-content p {
+    font-size: 14px !important;
+  }
+}
+
+/* Public home page and list toolbars. */
+@media (max-width: 640px) {
+  .home-section-nav a,
+  .home-section-nav span,
+  .home-eyebrow,
+  .home-outcome-perspectives,
+  .view-toolbar > span {
+    font-size: 13px !important;
+  }
+}
+@media (pointer: coarse) {
+  .home-section-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Demo banner: message on top, the "Create your workspace" link on one line beneath it. */
+@media (max-width: 640px) {
+  .demo-banner {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding-inline: 20px;
+  }
+  .demo-banner a {
+    white-space: nowrap;
+  }
+}

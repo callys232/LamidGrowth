@@ -4,6 +4,7 @@ import { api, apiUrl } from '../../../api';
 import { Button } from '../../../shared/ui/Button';
 import { StatusPill } from '../../../shared/workspace/StatusPill';
 import type { Milestone, MilestoneFunding, VerificationCase } from '../hooks/useProjectsPage';
+import { runSpecialist } from '../../../shared/workspace/runSpecialist';
 
 const commonCurrencies = ['USD', 'EUR', 'GBP', 'NGN', 'CAD', 'AUD'];
 
@@ -135,12 +136,12 @@ export function MilestoneCard({
     setInvoicing(true);
     setInvoiceError('');
     try {
-      const result = await api<{ runId: string; response: string }>('/companion/messages', {
+      const result = await runSpecialist<{ runId: string; response: string }>({
         message: `Generate an invoice for the approved milestone "${milestone.title}".`,
         agentId: 'invoice-generator',
         milestoneId: milestone.id,
       });
-      setInvoice(result);
+      if (result) setInvoice(result);
     } catch (error) {
       setInvoiceError((error as Error).message);
     } finally {

@@ -27,6 +27,7 @@ import {
 import { TOOLS, PRIMARY } from './toolCatalog/catalog.mjs';
 import { toolVersion } from './toolCatalog/validation.mjs';
 import { traceability, traceabilitySummary } from './toolCatalog/canonical.mjs';
+import { advanceAfterRun } from './goalNavigator.mjs';
 
 /** Charging policy, stated once. Invalid input is refused before this point and never charged.
  * A provisional or insufficient-evidence result is saved and shown but not charged: the user did
@@ -266,7 +267,16 @@ async function persist(store, prepared, request) {
     );
   }
   await log(workspace.id, principal.name, 'Engine run', runId, `${r.ref.code} (${result.status})`);
-  return { replayed: false, runId, charge, saved, intelligence };
+  // Whoever ran it (the tools page, an agent, a workflow), a result about a goal moves that goal
+  // on when it is evidence for the next stage — applied or proposed per the user's AI rules.
+  const goalAdvance = await advanceAfterRun(store, {
+    workspace,
+    principal,
+    subject,
+    toolId: r.toolId,
+    result,
+  });
+  return { replayed: false, runId, charge, saved, intelligence, goalAdvance };
 }
 
 function shape(outcome, balance) {
@@ -291,6 +301,7 @@ function shape(outcome, balance) {
     balance,
     result: outcome.saved,
     intelligence: outcome.intelligence,
+    goalAdvance: outcome.goalAdvance ?? null,
     nextSteps: nextSteps(outcome.saved),
     replayed: false,
   };

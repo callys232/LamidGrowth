@@ -4,6 +4,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    public requestId?: string,
   ) {
     super(message);
   }
@@ -79,6 +80,7 @@ export async function networkApi<T>(
           },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  const requestId = response.headers.get('x-request-id') || undefined;
   let data: { error?: string } & Record<string, unknown>;
   try {
     data = await response.json();
@@ -86,9 +88,14 @@ export async function networkApi<T>(
     throw new ApiError(
       'The server sent an unexpected response. Please try again.',
       response.status,
+      requestId,
     );
   }
   if (!response.ok)
-    throw new ApiError(data.error || 'Unable to complete this request.', response.status);
+    throw new ApiError(
+      data.error || 'Unable to complete this request.',
+      response.status,
+      typeof data.requestId === 'string' ? data.requestId : requestId,
+    );
   return data as T;
 }

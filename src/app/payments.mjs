@@ -7,8 +7,14 @@ import { logHandledError } from './errorLog.mjs';
 export function paystackProvider({
   secretKey = process.env.PAYSTACK_SECRET_KEY,
   fetchImpl = fetch,
+  timeoutMs = 15_000,
 } = {}) {
   if (!secretKey) return null;
+  // Every Paystack call gives up after timeoutMs instead of hanging a request (and its database
+  // connection) forever. A timed-out transfer or refund surfaces as a network error, which the
+  // callers already treat as outcome 'unknown' — locked for reconciliation, never retried blind.
+  const paystackFetch = (url, init) =>
+    fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   return {
     name: 'Paystack',
     async listBanks() {
@@ -40,7 +46,7 @@ export function paystackProvider({
       throw new Error('The bank list could not be loaded completely. Please try again.');
     },
     async createRecipient({ accountName, accountNumber, bankCode }) {
-      const response = await fetchImpl('https://api.paystack.co/transferrecipient', {
+      const response = await paystackFetch('https://api.paystack.co/transferrecipient', {
         method: 'POST',
         headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -65,7 +71,7 @@ export function paystackProvider({
       // to treat as a definite, retry-safe failure.
       let response;
       try {
-        response = await fetchImpl('https://api.paystack.co/transfer', {
+        response = await paystackFetch('https://api.paystack.co/transfer', {
           method: 'POST',
           headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -99,7 +105,7 @@ export function paystackProvider({
       };
     },
     async initializeTransaction({ amountMinor, currency, email, reference }) {
-      const response = await fetchImpl('https://api.paystack.co/transaction/initialize', {
+      const response = await paystackFetch('https://api.paystack.co/transaction/initialize', {
         method: 'POST',
         headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: amountMinor, currency, email, reference }),
@@ -112,7 +118,7 @@ export function paystackProvider({
     /** Charges a saved card authorization (plan renewals). The result is only provisional: the
      * plan is renewed by the signed charge.success webhook, never by this response. */
     async chargeAuthorization({ authorizationCode, email, amountMinor, currency, reference }) {
-      const response = await fetchImpl('https://api.paystack.co/transaction/charge_authorization', {
+      const response = await paystackFetch('https://api.paystack.co/transaction/charge_authorization', {
         method: 'POST',
         headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -131,7 +137,7 @@ export function paystackProvider({
     async refundTransaction({ reference, amountMinor }) {
       let response;
       try {
-        response = await fetchImpl('https://api.paystack.co/refund', {
+        response = await paystackFetch('https://api.paystack.co/refund', {
           method: 'POST',
           headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ transaction: reference, amount: amountMinor }),

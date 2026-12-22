@@ -587,3 +587,16 @@
     border-radius: 14px;
   }
 }
+
+/* The goal bar and the plan panel are light cards elsewhere; inside the dark Companion chat
+   they take its colours, so the chat's light-on-dark buttons and fields stay readable. */
+.companion-chat .goal-bar,
+.companion-chat .goal-orchestrator {
+  background: var(--companion-surface);
+  border: 1px solid var(--companion-border);
+  color: var(--companion-text);
+}
+.companion-chat .goal-bar-status,
+.companion-chat .goal-orchestrator .muted {
+  color: var(--companion-text-muted);
+}

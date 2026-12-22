@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { recordSecurityAlert } from './securityAlerts.mjs';
+import { permissionsFor } from './policy.mjs';
 
 // 10 MB decoded — generous enough for a KYC document photo/scan, small enough to keep in a
 // Postgres BYTEA column without needing streaming.
@@ -86,6 +87,14 @@ const fail = (message, status) => {
   throw Object.assign(new Error(message), { status });
 };
 
+// A header-safe Content-Disposition. Node rejects header values with characters outside
+// Latin-1, so a filename like "résumé-日本.pdf" used to crash the download with a 500. The plain
+// `filename` gets an ASCII fallback; `filename*` carries the real name, percent-encoded.
+export function attachmentHeader(filename) {
+  const ascii = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '');
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+}
+
 export function mountFiles(app, store, { virusScanner = null } = {}) {
   const { db, transaction, log } = store;
 
@@ -97,6 +106,19 @@ export function mountFiles(app, store, { virusScanner = null } = {}) {
       .get(id, workspaceId);
     if (!row) fail('File not found.', 404);
     return row;
+  }
+  // Who may open or remove a file. Being in the same workspace is not enough: uploads include
+  // identity documents (passports, proof of address) for KYC, and every member can see upload
+  // entries in the shared activity feed. So a file is its uploader's; the workspace owner may
+  // also manage ordinary files, but never another person's identity evidence — that is only
+  // ever seen by its uploader and, through the admin KYC route, by an ecosystem admin.
+  async function requireFileAccess(meta, req) {
+    if (meta.uploaded_by === req.user.id) return;
+    const identityEvidence = await db
+      .prepare('SELECT 1 FROM identity_evidence WHERE reference = ?')
+      .get(meta.id);
+    if (!identityEvidence && permissionsFor(req.workspace.role).includes('members:manage')) return;
+    fail('File not found.', 404);
   }
 
   app.post('/api/files', async (req, res) => {
@@ -154,7 +176,9 @@ export function mountFiles(app, store, { virusScanner = null } = {}) {
       await db
         .prepare('INSERT INTO uploaded_files VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .run(id, req.workspace.id, req.user.id, sanitizedFilename, input.mimeType, buffer.length, buffer, createdAt);
-      await log(req.workspace.id, req.user.name, 'File uploaded', id, sanitizedFilename);
+      // The shared activity feed records that a file was uploaded, not what it is called — a
+      // filename such as "passport-jane.jpg" is itself personal information.
+      await log(req.workspace.id, req.user.name, 'File uploaded', id, '');
     });
     res.status(201).json({
       id,
@@ -167,21 +191,24 @@ export function mountFiles(app, store, { virusScanner = null } = {}) {
 
   app.get('/api/files/:id', async (req, res) => {
     const meta = await fileFor(req.params.id, req.workspace.id);
+    await requireFileAccess(meta, req);
     const row = await db.prepare('SELECT content FROM uploaded_files WHERE id = ?').get(meta.id);
     // Always attachment, never inline: even an allow-listed type must not render on this origin.
     // nosniff blocks a browser from reinterpreting the byte content as something more dangerous
     // than the declared/verified type regardless.
     res.setHeader('Content-Type', meta.mime_type);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Disposition', `attachment; filename="${meta.filename.replace(/"/g, '')}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Content-Disposition', attachmentHeader(meta.filename));
     res.send(row.content);
   });
 
   app.delete('/api/files/:id', async (req, res) => {
     const meta = await fileFor(req.params.id, req.workspace.id);
+    await requireFileAccess(meta, req);
     await transaction(async () => {
       await db.prepare('DELETE FROM uploaded_files WHERE id = ?').run(meta.id);
-      await log(req.workspace.id, req.user.name, 'File deleted', meta.id, meta.filename);
+      await log(req.workspace.id, req.user.name, 'File deleted', meta.id, '');
     });
     res.status(204).end();
   });

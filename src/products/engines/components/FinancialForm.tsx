@@ -13,9 +13,12 @@ export function FinancialForm({
   periods: periodCount,
   onSubmit,
   submitting,
+  prefill,
 }: {
   periodLabel: string;
   periods: number;
+  /** Starting values already known (this goal's last run of the tool, or the goal). */
+  prefill?: Record<string, unknown> | null;
   onSubmit: (input: {
     currency: string;
     periodLabel: string;
@@ -25,12 +28,19 @@ export function FinancialForm({
   }) => void;
   submitting: boolean;
 }) {
-  const [currency, setCurrency] = useState('USD');
-  const [cashBalance, setCashBalance] = useState(0);
-  const [headcount, setHeadcount] = useState(0);
-  const [periods, setPeriods] = useState<Period[]>(
-    Array.from({ length: periodCount }, () => ({ revenue: 0, cogs: 0, opex: 0 })),
+  const [currency, setCurrency] = useState(() =>
+    typeof prefill?.currency === 'string' ? prefill.currency : 'USD',
   );
+  const [cashBalance, setCashBalance] = useState(() => Number(prefill?.cashBalance) || 0);
+  const [headcount, setHeadcount] = useState(() => Number(prefill?.headcount) || 0);
+  const [periods, setPeriods] = useState<Period[]>(() => {
+    const known = Array.isArray(prefill?.periods) ? (prefill.periods as Partial<Period>[]) : [];
+    return Array.from({ length: Math.max(periodCount, known.length) }, (_, i) => ({
+      revenue: Number(known[i]?.revenue) || 0,
+      cogs: Number(known[i]?.cogs) || 0,
+      opex: Number(known[i]?.opex) || 0,
+    }));
+  });
 
   function update(i: number, patch: Partial<Period>) {
     setPeriods((prev) => prev.map((p, idx) => (idx === i ? { ...p, ...patch } : p)));

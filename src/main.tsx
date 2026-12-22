@@ -39,6 +39,7 @@ import './workspace-ui.css';
 import './workspace-legacy.css';
 import './contrast.css';
 import './mobile-polish.css';
+import './mobile.css';
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {

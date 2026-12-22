@@ -4,7 +4,7 @@ import { activatePlanPayment } from './plans.mjs';
 import { providerAmountMatches } from './paymentIntegrity.mjs';
 
 export function mountPaystackWebhook(app, store, deps) {
-  const { db, transaction } = store;
+  const { db, transaction, log } = store;
   app.post('/api/webhooks/paystack', async (req, res) => {
     const provider = deps.paymentProvider('paystack');
     if (!provider) return res.status(503).json({ error: 'Paystack is not configured.' });
@@ -103,11 +103,29 @@ export function mountPaystackWebhook(app, store, deps) {
           transfer.status !== 'succeeded' &&
           transfer.status !== 'reversed'
         ) {
-          await db
+          // The provider has told us, signed, that no money reached the freelancer. Escrow is
+          // still held, so the milestone goes back to 'approved' and the client can release it
+          // again; before, it stayed locked in 'releasing' with the funds stuck. Only a transfer
+          // still in flight is undone, so a late or replayed failure never reopens a paid one.
+          const undone = await db
             .prepare(
-              "UPDATE payment_transfers SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ?",
+              "UPDATE payment_transfers SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ? AND status IN ('pending', 'processing', 'unknown') RETURNING id",
             )
-            .run('Reported failed by provider webhook.', new Date().toISOString(), transfer.id);
+            .get('Reported failed by provider webhook.', new Date().toISOString(), transfer.id);
+          if (undone) {
+            await db
+              .prepare(
+                "UPDATE milestones SET status = 'approved' WHERE id = ? AND status = 'releasing'",
+              )
+              .run(transfer.milestone_id);
+            await log(
+              transfer.workspace_id,
+              'Payment provider',
+              'Milestone payment failed — ready to release again',
+              transfer.id,
+              'Reported failed by provider webhook.',
+            );
+          }
         }
       }
       if (event.event === 'charge.success') {

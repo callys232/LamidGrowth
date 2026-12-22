@@ -6,6 +6,16 @@ import './schema-form.css';
 
 type Answer = { level: string; evidence: string };
 
+function toAnswers(from?: Record<string, unknown> | null): Record<string, Answer> {
+  const src = (from?.answers ?? {}) as Record<string, { level: number; evidence?: number }>;
+  return Object.fromEntries(
+    Object.entries(src).map(([k, v]) => [
+      k,
+      { level: String(v.level), evidence: String(v.evidence ?? 0) },
+    ]),
+  );
+}
+
 /** A standards questionnaire: every question shows what the bottom and the top of the scale look
  * like, so a rating means the same to everyone. Unanswered questions are left out of the score,
  * and answers without evidence count for less (see toolCatalog/anchored.mjs). */
@@ -15,6 +25,7 @@ export function AnchoredForm({
   levels,
   evidence,
   example,
+  prefill,
   onSubmit,
   submitting,
 }: {
@@ -23,10 +34,12 @@ export function AnchoredForm({
   levels: { value: number; label: string }[];
   evidence: { value: number; label: string }[];
   example?: Record<string, unknown> | null;
+  /** Answers already given for this goal (its last run), so they are not entered again. */
+  prefill?: Record<string, unknown> | null;
   onSubmit: (input: Record<string, unknown>) => void;
   submitting: boolean;
 }) {
-  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [answers, setAnswers] = useState<Record<string, Answer>>(() => toAnswers(prefill));
   const [usingExample, setUsingExample] = useState(false);
   const set = (id: string, patch: Partial<Answer>) =>
     setAnswers((a) => ({ ...a, [id]: { ...(a[id] ?? { level: '', evidence: '0' }), ...patch } }));
@@ -34,19 +47,7 @@ export function AnchoredForm({
   const total = sections.reduce((n, s) => n + s.questions.length, 0);
 
   function loadExample() {
-    if (usingExample) {
-      setAnswers({});
-    } else {
-      const src = (example?.answers ?? {}) as Record<string, { level: number; evidence: number }>;
-      setAnswers(
-        Object.fromEntries(
-          Object.entries(src).map(([k, v]) => [
-            k,
-            { level: String(v.level), evidence: String(v.evidence ?? 0) },
-          ]),
-        ),
-      );
-    }
+    setAnswers(usingExample ? toAnswers(prefill) : toAnswers(example));
     setUsingExample(!usingExample);
   }
 

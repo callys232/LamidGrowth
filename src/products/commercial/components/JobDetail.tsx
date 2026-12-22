@@ -17,6 +17,7 @@ import { ChecklistCard } from './ChecklistCard';
 import { ChangeOrderCard } from './ChangeOrderCard';
 import { ConsultantFinder } from './ConsultantFinder';
 import type { Bid, Job, Proposal } from '../types';
+import { runSpecialist } from '../../../shared/workspace/runSpecialist';
 
 const documentTools = [
   {
@@ -184,12 +185,13 @@ export function JobDetail({
     setToolResult(null);
     setError('');
     try {
-      const result = await api<{ runId: string; response: string }>('/companion/messages', {
+      const result = await runSpecialist<{ runId: string; response: string }>({
         message,
         agentId,
         jobId: job.id,
       });
-      setToolResult({ agentId, kind, label, response: result.response, runId: result.runId });
+      if (result)
+        setToolResult({ agentId, kind, label, response: result.response, runId: result.runId });
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -200,12 +202,12 @@ export function JobDetail({
     setRequestingChange(proposal.id);
     setError('');
     try {
-      const result = await api<{ response: string }>('/companion/messages', {
+      const result = await runSpecialist<{ runId: string; response: string }>({
         message: change,
         agentId: 'change-order',
         proposalId: proposal.id,
       });
-      setChangeOrder({ proposalId: proposal.id, response: result.response });
+      if (result) setChangeOrder({ proposalId: proposal.id, response: result.response });
     } catch (error) {
       setError((error as Error).message);
     } finally {

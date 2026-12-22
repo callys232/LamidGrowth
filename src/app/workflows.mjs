@@ -241,6 +241,10 @@ const commandSchema = z
   })
   .strict();
 const terminal = new Set(['completed', 'cancelled', 'expired', 'compensated']);
+const maxOpenRuns = Math.min(
+  1000,
+  Math.max(1, Number.parseInt(process.env.WORKFLOW_OPEN_RUN_LIMIT || '50', 10) || 50),
+);
 const fail = (message, status = 409) => {
   throw Object.assign(new Error(message), { status });
 };
@@ -288,6 +292,10 @@ export function createWorkflowRuntime(store, now = () => Date.now()) {
       AND workspace_members.status = 'active' AND workspace_members.role = 'owner'`,
       )
       .get(run.principal_id, run.workspace_id);
+  }
+  async function requireAuthorizingOwner(run, actor) {
+    if (run.principal_id !== actor || !(await principalFor(run)))
+      fail('Only the authorizing workspace owner can control this workflow.', 403);
   }
   async function objectiveFor(run) {
     const row = await db
@@ -404,6 +412,22 @@ export function createWorkflowRuntime(store, now = () => Date.now()) {
       };
       if (!(await principalFor(run)))
         fail('Only an active workspace owner can authorize a workflow.', 403);
+      // The scheduler advances at most 100 runs per tick across every tenant, so one workspace
+      // with thousands of live runs would starve everyone else's. Unfinished runs are capped.
+      await db.prepare('SELECT pg_advisory_xact_lock(hashtext(?))').get(`workflow-runs:${workspace}`);
+      const open = (
+        await db
+          .prepare(
+            `SELECT COUNT(*) AS n FROM workflow_runs WHERE workspace_id = ?
+             AND state NOT IN ('completed', 'cancelled', 'expired', 'compensated')`,
+          )
+          .get(workspace)
+      ).n;
+      if (open >= maxOpenRuns)
+        fail(
+          `This workspace already has ${maxOpenRuns} unfinished workflows. Finish or cancel some first.`,
+          429,
+        );
       await objectiveFor(run);
       await db
         .prepare('INSERT INTO workflow_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -434,8 +458,7 @@ export function createWorkflowRuntime(store, now = () => Date.now()) {
       if (run.version !== input.version)
         fail('This workflow changed. Reload and review its current state.');
       if (terminal.has(run.state)) fail('This workflow has ended.');
-      if (run.principal_id !== actor || !(await principalFor(run)))
-        fail('Only the authorizing workspace owner can control this workflow.', 403);
+      await requireAuthorizingOwner(run, actor);
       if (input.command !== 'cancel' && run.expires_at <= now())
         fail('This workflow authorization has expired.');
       if (input.command === 'start' && run.state === 'draft') run.state = 'running';
@@ -710,6 +733,7 @@ export function createWorkflowRuntime(store, now = () => Date.now()) {
     return transaction(async () => {
       const run = await readForUpdate(id, workspace);
       if (!run) fail('Workflow not found.', 404);
+      await requireAuthorizingOwner(run, actor);
       if (terminal.has(run.state)) fail('This workflow has ended.');
       const step = run.steps.find(
         (s) => s.toolId === 'event.wait' && s.state === 'waiting' && s.input.correlationKey === input.correlationKey,

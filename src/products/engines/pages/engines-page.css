@@ -962,3 +962,24 @@
   outline: 2px solid var(--tone);
   outline-offset: 2px;
 }
+
+/* ---------- Goal navigator: the active goal on a tool run ---------- */
+.engines-goal-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, var(--graphite));
+}
+.engines-goal-move {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--signature-red, #c12129);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.engines-goal-move p {
+  margin: 0 0 8px;
+}
+.engines-goal-move-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

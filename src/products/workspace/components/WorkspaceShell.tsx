@@ -43,6 +43,7 @@ import { Empty } from '../../../shared/ui/Empty';
 import { Field } from '../../../shared/ui/Field';
 import { Loading } from '../../../shared/ui/Loading';
 import { Modal } from '../../../shared/ui/Modal';
+import { WorkspaceInvitations } from './WorkspaceInvitations';
 import type { Action, Context, Objective, Status, WorkspaceState } from '../../../types';
 
 export interface WorkspaceContext {
@@ -275,6 +276,7 @@ export function WorkspaceShell() {
           </select>
           <ChevronDown size={14} />
         </label>
+        <WorkspaceInvitations onJoined={refresh} />
         <div className="sidebar-label">YOUR OPERATING SPACE</div>
         <nav aria-label="Workspace navigation">
           {nav.sections.map((section) => (

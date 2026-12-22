@@ -185,6 +185,8 @@ export function mountCompanionTasks(app, store, runtime, spendLimiter) {
             agentId: step.agentId,
             ...(task.jobId ? { jobId: task.jobId } : {}),
             consent,
+            // The person approved this exact step (its specialist and price) by calling /next.
+            confirm: true,
           },
           `task_${task.id}_${index}_${step.attempt}`,
         );
