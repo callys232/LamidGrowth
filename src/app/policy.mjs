@@ -19,6 +19,19 @@ export function permissionsFor(role) {
   return rolePermissions[role] || [];
 }
 
+export function isVerifiedEcosystemAdmin(req, emails = []) {
+  // The authentication middleware in app.mjs decides this once per request: a verified, non-demo
+  // account on the admin list, with confirmed MFA in production. Use that decision when present.
+  if (typeof req.user?.isEcosystemAdmin === 'boolean') return req.user.isEcosystemAdmin;
+  const email = req.user?.email?.toLowerCase();
+  return (
+    Boolean(email) &&
+    req.user?.verified_at != null &&
+    !req.user?.demo &&
+    emails.some((candidate) => candidate.toLowerCase() === email)
+  );
+}
+
 export function requirePermission(permission) {
   return (req, res, next) => {
     if (!permissionsFor(req.workspace.role).includes(permission))

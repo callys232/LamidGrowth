@@ -72,6 +72,13 @@ export async function createFundedTestApp(options = {}) {
               await instance.store.db
                 .prepare("UPDATE workspaces SET tier = 'enterprise', member_limit = ? WHERE id = ?")
                 .run(enterpriseMemberLimit, membership.workspace_id);
+            // Ecosystem admin needs a verified email (app.mjs), which a real admin has. Accounts
+            // for the configured admin addresses are verified here so domain tests can exercise
+            // admin routes; tests/admin-squatting.test.mjs checks the unverified case directly.
+            if (email && (options.ecosystemAdminEmails ?? []).includes(email))
+              await instance.store.db
+                .prepare('UPDATE users SET verified_at = COALESCE(verified_at, ?) WHERE id = ?')
+                .run(Date.now(), user.id);
           });
         }
         return json(body);

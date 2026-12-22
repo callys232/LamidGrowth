@@ -54,7 +54,7 @@ export async function prepareDashboardBriefing(store, provider, workspaceId, use
         })),
       ],
     },
-    'reviews',
+    'briefings',
   ).sources;
   const attention = attentionItems(objectives, actions, input.today);
   const ranked = new Map(attention.map((item, index) => [item.id, index]));
@@ -93,7 +93,7 @@ export async function prepareDashboardBriefing(store, provider, workspaceId, use
     workspaceId,
     userId,
     input.consent,
-    'reviews',
+    'briefings',
   );
   if (!scoped)
     throw Object.assign(

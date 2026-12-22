@@ -1,13 +1,22 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
+import { isVerifiedEcosystemAdmin } from './policy.mjs';
 import { wordSet, scoreBid } from './text.mjs';
+import { skillFit as scoreSkillFit } from './matchScore.mjs';
 import {
   requirementSchema,
   checkEligibility,
   credentialsByProfile,
   restrictedProfileIds,
 } from './expertEligibility.mjs';
-import { DOMAINS, FUNCTIONS, INDUSTRIES, SENIORITY, ENGAGEMENT_MODELS } from './expertiseTaxonomy.mjs';
+import {
+  DOMAINS,
+  FUNCTIONS,
+  INDUSTRIES,
+  SENIORITY,
+  ENGAGEMENT_MODELS,
+} from './expertiseTaxonomy.mjs';
 
 const profileSchema = z
   .object({
@@ -147,6 +156,39 @@ const QUIZ_BANK = {
   ],
 };
 
+// The bank above is in the source repository, so anyone who can read the code can read the
+// answers. A deployment that wants assessments to mean something points
+// TALENT_QUIZ_BANK_PATH at a private JSON file of the same shape ({ skill: [{ question,
+// options, correctIndex }] }) kept outside the repository; it replaces the built-in bank. In
+// production the built-in bank still works, but a warning says the answers are public.
+const quizQuestionSchema = z
+  .object({
+    question: z.string().min(1),
+    options: z.array(z.string().min(1)).min(2).max(10),
+    correctIndex: z.number().int().min(0).max(9),
+  })
+  .refine((q) => q.correctIndex < q.options.length, 'correctIndex is outside options');
+export function loadPrivateQuizBank(path = process.env.TALENT_QUIZ_BANK_PATH) {
+  if (!path) {
+    if (process.env.NODE_ENV === 'production')
+      console.warn(
+        JSON.stringify({
+          event: 'quiz_bank_public',
+          message:
+            'Skills assessments use the built-in question bank, whose answers are in the source code. Set TALENT_QUIZ_BANK_PATH to a private bank.',
+        }),
+      );
+    return false;
+  }
+  const parsed = z
+    .record(z.array(quizQuestionSchema).min(1).max(20))
+    .parse(JSON.parse(readFileSync(path, 'utf8')));
+  for (const key of Object.keys(QUIZ_BANK)) delete QUIZ_BANK[key];
+  Object.assign(QUIZ_BANK, parsed);
+  return true;
+}
+loadPrivateQuizBank();
+
 // F-LEARN-01: exported so learning.mjs's assessment-format module completion can grade against
 // this same real answer key instead of trusting a client-supplied score, the same way this
 // module's own /api/talent/assessments route already does. One question bank, one grader, two
@@ -166,7 +208,7 @@ const fail = (message, status) => {
 
 export function mountTalent(app, store, { ecosystemAdminEmails }) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  const isAdmin = (req) => isVerifiedEcosystemAdmin(req, ecosystemAdminEmails);
 
   async function profileFor(userId) {
     const row = await db.prepare('SELECT * FROM talent_profiles WHERE user_id = ?').get(userId);
@@ -271,7 +313,10 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
   // moment this expert claims a review-queue entry (see scoping.mjs's claim route).
   app.patch('/api/talent/profile/review-availability', async (req, res) => {
     const profile = await profileFor(req.user.id);
-    if (!profile) return res.status(404).json({ error: 'Create a talent profile before setting review availability.' });
+    if (!profile)
+      return res
+        .status(404)
+        .json({ error: 'Create a talent profile before setting review availability.' });
     const input = z
       .object({
         timezone: z.string().trim().max(60).optional(),
@@ -287,9 +332,19 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
       )
       .run(
         input.timezone ?? profile.timezone ?? null,
-        input.asyncReviewEligible === undefined ? profile.async_review_eligible : (input.asyncReviewEligible ? 1 : 0),
-        input.urgentReviewEligible === undefined ? profile.urgent_review_eligible : (input.urgentReviewEligible ? 1 : 0),
-        input.expectedResponseHours === undefined ? profile.expected_response_hours : input.expectedResponseHours,
+        input.asyncReviewEligible === undefined
+          ? profile.async_review_eligible
+          : input.asyncReviewEligible
+            ? 1
+            : 0,
+        input.urgentReviewEligible === undefined
+          ? profile.urgent_review_eligible
+          : input.urgentReviewEligible
+            ? 1
+            : 0,
+        input.expectedResponseHours === undefined
+          ? profile.expected_response_hours
+          : input.expectedResponseHours,
         req.user.id,
       );
     res.json(await profileFor(req.user.id));
@@ -436,7 +491,13 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
             "UPDATE review_queue_entries SET qualification_revoked_at = ? WHERE qualifying_credential_id = ? AND status = 'completed' AND qualification_revoked_at IS NULL",
           )
           .run(now, credential.id);
-        await log(req.workspace.id, req.user.name, 'Credential revoked', credential.id, input.reason ?? '');
+        await log(
+          req.workspace.id,
+          req.user.name,
+          'Credential revoked',
+          credential.id,
+          input.reason ?? '',
+        );
       });
     } else
       await db
@@ -544,7 +605,12 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
       maxResponseHours: req.query.maxResponseHours || undefined,
     });
     const queryWords = wordSet(skillQuery);
-    const rows = await db.prepare('SELECT * FROM talent_profiles').all();
+    // Disabled accounts are never listed.
+    const rows = await db
+      .prepare(
+        'SELECT p.* FROM talent_profiles p JOIN users u ON u.id = p.user_id WHERE u.disabled_at IS NULL',
+      )
+      .all();
     const now = new Date().toISOString();
     const credentialsOf = await credentialsByProfile(db);
     const restricted = await restrictedProfileIds(db);
@@ -596,7 +662,12 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
       })
       .filter((result) => queryWords.size === 0 || result.breakdown.skillScore > 0)
       .sort((a, b) => b.score - a.score);
-    res.json(results);
+    // Return one page, not the whole directory: the full list grows with every signup and is
+    // both slow to send and an easy way to scrape every expert. The total is in a header.
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+    res.setHeader('X-Total-Count', String(results.length));
+    res.json(results.slice(offset, offset + limit));
   });
 
   app.get('/api/talent/quiz/:skill', (req, res) => {
@@ -628,22 +699,21 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
         .json({ error: 'Create your talent profile before taking an assessment.' });
     // The bank is a small fixed set of questions graded instantly, so unlimited retakes let
     // anyone reach a pass by trial and error — a badge that proves nothing. One attempt per skill
-    // per cooldown window keeps a pass meaningful.
-    const last = await db
-      .prepare(
-        'SELECT created_at FROM talent_assessments WHERE profile_id = ? AND skill = ? ORDER BY created_at DESC LIMIT 1',
-      )
-      .get(profile.id, input.skill);
-    if (last) {
-      const retryAfter = new Date(new Date(last.created_at).getTime() + RETAKE_COOLDOWN_MS);
-      if (retryAfter > new Date())
-        return res.status(429).json({
-          error: `You can take the ${input.skill} assessment again after ${retryAfter.toISOString()}.`,
-          retryAfter: retryAfter.toISOString(),
-        });
-    }
+    // per cooldown window keeps a pass meaningful. The check and the insert run in one
+    // transaction holding the profile row lock, so parallel submissions cannot all slip past the
+    // cooldown before any of them is recorded.
     const id = randomUUID();
-    await transaction(async () => {
+    const retryAfter = await transaction(async () => {
+      await db.prepare('SELECT id FROM talent_profiles WHERE id = ? FOR UPDATE').get(profile.id);
+      const last = await db
+        .prepare(
+          'SELECT created_at FROM talent_assessments WHERE profile_id = ? AND skill = ? ORDER BY created_at DESC LIMIT 1',
+        )
+        .get(profile.id, input.skill);
+      if (last) {
+        const until = new Date(new Date(last.created_at).getTime() + RETAKE_COOLDOWN_MS);
+        if (until > new Date()) return until;
+      }
       await db
         .prepare('INSERT INTO talent_assessments VALUES (?, ?, ?, ?, ?, ?)')
         .run(id, profile.id, input.skill, score, 'quiz', new Date().toISOString());
@@ -654,7 +724,13 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
         id,
         `${input.skill}: ${score}%`,
       );
+      return null;
     });
+    if (retryAfter)
+      return res.status(429).json({
+        error: `You can take the ${input.skill} assessment again after ${retryAfter.toISOString()}.`,
+        retryAfter: retryAfter.toISOString(),
+      });
     res.status(201).json({
       id,
       skill: input.skill,
@@ -675,15 +751,22 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
         .status(403)
         .json({ error: 'Only the job owner can compare candidates for this project.' });
     const jobWords = wordSet(`${job.title} ${job.category} ${job.description} ${job.deliverables}`);
-    const rows = await db.prepare('SELECT * FROM talent_profiles').all();
+    const rows = await db
+      .prepare(
+        'SELECT talent_profiles.* FROM talent_profiles JOIN users ON users.id = talent_profiles.user_id WHERE users.demo = 0 AND users.disabled_at IS NULL AND users.id <> ?',
+      )
+      .all(req.user.id);
     const results = rows
       .map((row) => {
         const skills = JSON.parse(row.skills);
         const profileWords = wordSet(`${row.headline} ${skills.join(' ')}`);
-        const overlap = [...profileWords].filter((word) => jobWords.has(word)).length;
-        const skillFit =
-          profileWords.size === 0 ? 0 : Math.round((overlap / profileWords.size) * 70);
-        const rateFit = !row.hourly_rate ? 15 : row.hourly_rate * 100 <= job.budget_max ? 15 : 0;
+        const skillFit = scoreSkillFit(profileWords, jobWords);
+        const rateFit =
+          row.hourly_rate != null &&
+          row.currency === job.currency &&
+          row.hourly_rate <= job.budget_max
+            ? 15
+            : 0;
         const vettingBonus = row.vetting_status === 'verified' ? 15 : 0;
         return {
           userId: row.user_id,
@@ -704,23 +787,29 @@ export function mountTalent(app, store, { ecosystemAdminEmails }) {
   // The inverse: for the current freelancer, rank every open job by fit to their own
   // profile, so they can prioritize which projects to bid on rather than browsing blind.
   app.get('/api/talent/job-matches', async (req, res) => {
+    if (req.user.demo) return res.json([]);
     const profile = await profileFor(req.user.id);
     if (!profile)
       return res.status(400).json({ error: 'Create your talent profile to get job matches.' });
     const profileWords = wordSet(`${profile.headline} ${profile.skills.join(' ')}`);
-    const jobs = await db.prepare("SELECT * FROM job_posts WHERE status = 'open'").all();
+    const jobs = await db
+      .prepare(
+        `SELECT job_posts.* FROM job_posts JOIN users ON users.id = job_posts.client_user_id
+      WHERE job_posts.status = 'open' AND users.demo = 0 AND users.disabled_at IS NULL AND job_posts.client_user_id <> ?`,
+      )
+      .all(req.user.id);
     const results = jobs
       .map((job) => {
         const jobWords = wordSet(
           `${job.title} ${job.category} ${job.description} ${job.deliverables}`,
         );
-        const overlap = [...profileWords].filter((word) => jobWords.has(word)).length;
-        const skillFit = jobWords.size === 0 ? 0 : Math.round((overlap / jobWords.size) * 70);
-        const rateFit =
-          !profile.hourly_rate || profile.hourly_rate * 100 <= job.budget_max ? 15 : 0;
-        const budgetFit = job.budget_max >= (profile.hourly_rate || 0) * 100 ? 15 : 0;
+        const skillFit = scoreSkillFit(profileWords, jobWords);
+        const sameCurrency = profile.currency === job.currency && profile.hourly_rate != null;
+        const rateFit = sameCurrency && profile.hourly_rate <= job.budget_max ? 15 : 0;
+        const budgetFit = sameCurrency && profile.hourly_rate <= job.budget_min ? 15 : 0;
         return {
           jobId: job.id,
+          job,
           title: job.title,
           category: job.category,
           budgetMin: job.budget_min,

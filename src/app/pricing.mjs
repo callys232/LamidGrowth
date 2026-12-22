@@ -3,6 +3,7 @@ import { MANIFEST_SYNC } from './toolCatalog/catalog.mjs';
 import { z } from 'zod';
 import { POINTS_UNIT_PRICE_MINOR } from './billing.mjs';
 import { engineReviewCost } from './ai.mjs';
+import { isVerifiedEcosystemAdmin } from './policy.mjs';
 
 const bundleSchema = z
   .object({
@@ -14,7 +15,7 @@ const bundleSchema = z
       .regex(/^[A-Z]{3}$/)
       .default('USD'),
     pointsIncluded: z.number().int().min(0).default(0),
-    billingCycle: z.enum(['one_time', 'monthly']).default('one_time'),
+    billingCycle: z.literal('one_time').default('one_time'),
     agentIds: z.array(z.string().trim().min(1)).max(200).default([]),
   })
   .strict();
@@ -70,7 +71,7 @@ export function mountPublicPricing(app, store) {
       deepReview: {
         name: 'AI Deep Review',
         description:
-          'A thorough, evidence-grounded objective review — heavier than a Companion tool call.',
+          'A thorough, evidence-grounded objective review — heavier than a Companion engine call.',
         pointsCost: engineReviewCost,
       },
     });
@@ -78,7 +79,9 @@ export function mountPublicPricing(app, store) {
 
   app.get('/api/bundles', async (req, res) => {
     const bundles = await db
-      .prepare("SELECT * FROM bundles WHERE status = 'active' ORDER BY price_minor")
+      .prepare(
+        "SELECT * FROM bundles WHERE status = 'active' AND billing_cycle = 'one_time' ORDER BY price_minor",
+      )
       .all();
     res.json(await Promise.all(bundles.map((bundle) => bundleWithItems(db, bundle.id))));
   });
@@ -86,7 +89,7 @@ export function mountPublicPricing(app, store) {
 
 export function mountPricing(app, store, { ecosystemAdminEmails = [] } = {}) {
   const { db, transaction, log } = store;
-  const isAdmin = (req) => ecosystemAdminEmails.includes((req.user.email || '').toLowerCase());
+  const isAdmin = (req) => isVerifiedEcosystemAdmin(req, ecosystemAdminEmails);
 
   app.get('/api/admin/bundles', async (req, res) => {
     if (!isAdmin(req))
@@ -109,7 +112,7 @@ export function mountPricing(app, store, { ecosystemAdminEmails = [] } = {}) {
         ).map((row) => row.id)
       : [];
     if (validAgentIds.length !== input.agentIds.length)
-      return res.status(400).json({ error: 'One or more selected tools do not exist.' });
+      return res.status(400).json({ error: 'One or more selected engines do not exist.' });
     const id = randomUUID();
     const now = new Date().toISOString();
     await transaction(async () => {
@@ -159,7 +162,7 @@ export function mountPricing(app, store, { ecosystemAdminEmails = [] } = {}) {
           ).map((row) => row.id)
         : [];
       if (validAgentIds.length !== input.agentIds.length)
-        return res.status(400).json({ error: 'One or more selected tools do not exist.' });
+        return res.status(400).json({ error: 'One or more selected engines do not exist.' });
     }
     const now = new Date().toISOString();
     await transaction(async () => {

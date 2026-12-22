@@ -1,0 +1,143 @@
+/* LAMID ONE institution artwork (InstitutionArt.tsx). Brand palette only; motion is gentle and
+ * stops entirely under prefers-reduced-motion. */
+
+.inst-art {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.inst-hero {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.inst-hero .inst-pattern-fill {
+  color: #2f6f73;
+}
+:root[data-theme='dark'] .inst-hero .inst-bg {
+  fill: #121a27;
+}
+:root[data-theme='dark'] .inst-hero .inst-pattern-fill {
+  color: #8fb8bb;
+  opacity: 0.25;
+}
+
+.inst-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: currentColor;
+  opacity: 0.12;
+}
+
+.inst-spot {
+  width: 100%;
+  aspect-ratio: 200 / 125;
+}
+.inst-spot-bg {
+  fill: color-mix(in srgb, var(--inst-tint, #2f6f73) 8%, #fbfaf7);
+}
+:root[data-theme='dark'] .inst-spot-bg {
+  fill: color-mix(in srgb, var(--inst-tint, #2f6f73) 18%, #121a27);
+}
+
+.inst-emblem {
+  flex: none;
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+.inst-orbit {
+  transform-origin: 320px 200px;
+  animation: inst-spin 60s linear infinite;
+}
+.inst-float {
+  animation: inst-float 6s ease-in-out infinite;
+}
+.inst-float-b {
+  animation-delay: -2s;
+}
+.inst-float-c {
+  animation-delay: -4s;
+}
+.inst-links path {
+  animation: inst-dash 2.8s linear infinite;
+}
+.inst-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: inst-pulse 3.2s ease-in-out infinite;
+}
+.inst-card-raise {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: inst-raise 4.8s ease-in-out infinite;
+}
+.inst-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: inst-grow 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.inst-line {
+  stroke-dasharray: 240;
+  animation: inst-draw 1.8s ease-out both;
+}
+
+@keyframes inst-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes inst-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes inst-dash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes inst-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+@keyframes inst-raise {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes inst-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes inst-draw {
+  from {
+    stroke-dashoffset: 240;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inst-art *,
+  .inst-art {
+    animation: none !important;
+  }
+}

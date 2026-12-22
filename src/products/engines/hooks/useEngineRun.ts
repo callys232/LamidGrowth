@@ -1,5 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api } from '../../../api';
+import {
+  fetchPrefill,
+  type GoalAdvance,
+  type NavigatorPrefill,
+} from '../../../shared/workspace/navigator';
 import type { EngineKind } from './useEngineCatalog';
 
 export type SeriesMetric = {
@@ -104,22 +109,47 @@ export type EngineResult = {
 };
 
 export type EngineRunResponse = {
+  inputSnapshot?: Record<string, unknown>;
   runId?: string;
   pointsCharged?: number;
   balance?: number;
   result: EngineResult;
   nextSteps?: string[];
+  /** What this run did, or proposes to do, to the goal it was run for. */
+  goalAdvance?: GoalAdvance | null;
 };
 
 /** Loads one engine's manifest (for form rendering) and exposes a run() call.
+ * With a `goalId`, the run is made for that goal (its result becomes the goal's intelligence and
+ * can move the goal on), and the form starts from what is already known: this goal's last run of
+ * the tool, else the goal's own details — so a goal is never typed in twice.
  * `demo=false` (default) — authenticated, charges points, persists a run: POST /engines/:code/run.
  * `demo=true` — public, no session/charge/persistence, same real compute: POST
  * /engines/:code/demo-run, used only by the public /demo page. See server: src/app/engines.mjs. */
-export function useEngineRun(code: string | null, demo = false) {
+export function useEngineRun(code: string | null, demo = false, goalId?: string | null) {
   const [manifest, setManifest] = useState<EngineDetail | null>(null);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<EngineRunResponse | null>(null);
   const [error, setError] = useState('');
+  const [prefill, setPrefill] = useState<NavigatorPrefill | null>(null);
+  const [prefillReady, setPrefillReady] = useState(false);
+
+  useEffect(() => {
+    setPrefill(null);
+    if (!code || demo || !goalId) {
+      setPrefillReady(true);
+      return;
+    }
+    setPrefillReady(false);
+    let live = true;
+    fetchPrefill(code, goalId)
+      .then((p) => live && setPrefill(p.input ? p : null))
+      .catch(() => live && setPrefill(null))
+      .finally(() => live && setPrefillReady(true));
+    return () => {
+      live = false;
+    };
+  }, [code, demo, goalId]);
 
   useEffect(() => {
     setManifest(null);
@@ -139,11 +169,12 @@ export function useEngineRun(code: string | null, demo = false) {
       try {
         const response = await api<EngineRunResponse>(
           `/engines/${code}/${demo ? 'demo-run' : 'run'}`,
-          { input },
+          { input, ...(goalId && !demo ? { subject: { kind: 'goal', id: goalId } } : {}) },
           'POST',
         );
-        setResult(response);
-        return response;
+        const completed = { ...response, inputSnapshot: structuredClone(input) };
+        setResult(completed);
+        return completed;
       } catch (e) {
         setError((e as Error).message);
         throw e;
@@ -151,8 +182,12 @@ export function useEngineRun(code: string | null, demo = false) {
         setRunning(false);
       }
     },
-    [code, demo],
+    [code, demo, goalId],
   );
+  const reset = useCallback(() => {
+    setResult(null);
+    setError('');
+  }, []);
 
-  return { manifest, running, result, error, run };
+  return { manifest, running, result, error, run, reset, prefill, prefillReady };
 }

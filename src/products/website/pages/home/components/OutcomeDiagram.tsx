@@ -1,3 +1,4 @@
+import { LamidSignature } from '../../../../../shared/brand/LamidSignature';
 ﻿import {
   BriefcaseBusiness,
   Lightbulb,
@@ -163,6 +164,7 @@ export function OutcomeDiagram({ index }: { index: number }) {
           <Check x="213" y="110" width="14" height="14" className="outcome-icon" />
         </>
       )}
+      <LamidSignature width={440} height={230} corner="br" />
     </svg>
   );
 }

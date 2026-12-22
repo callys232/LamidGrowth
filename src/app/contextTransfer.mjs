@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { permissionsFor } from './policy.mjs';
 
 // Context Transfer & Multi-Party Rules (spec 20.10 / SI-12). "Personal" and "organization" context
 // are not a new scope — they are workspace ownership (personal: workspaces.user_id) versus
@@ -21,10 +22,17 @@ const ANONYMIZE_ALLOWLIST = {
   objective: ['context', 'priority', 'status'],
 };
 
+// Only ordinary work items can cross between workspaces. Settings-like records — ai_policy,
+// ai_rules, knowledge, notifications, reviews — are read as "the newest row wins" across the app,
+// so copying one into another workspace would let a plain member overwrite that workspace's AI
+// rules (every change mode "allow", a raised spending cap, injected instructions). They are
+// never transferable, whatever the caller's role.
+const TRANSFERABLE_KINDS = ['objective', 'action', 'progress'];
+
 const createSchema = z
   .object({
     targetWorkspaceId: z.string().uuid(),
-    recordKind: z.string().trim().min(1).max(80),
+    recordKind: z.enum(TRANSFERABLE_KINDS),
     recordId: z.string().uuid(),
     action: z.enum(ACTIONS),
   })
@@ -39,9 +47,10 @@ export function mountContextTransfer(app, store) {
 
   async function requireMembership(workspaceId, userId) {
     const row = await db
-      .prepare("SELECT 1 FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'active'")
+      .prepare("SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND status = 'active'")
       .get(workspaceId, userId);
     if (!row) fail('You do not have active membership in that workspace.', 403);
+    return row.role;
   }
 
   app.post('/api/context-transfers', async (req, res) => {
@@ -49,8 +58,15 @@ export function mountContextTransfer(app, store) {
     // The source is always the caller's current active workspace — never a client-asserted
     // arbitrary source, only the target is chosen, and both memberships are re-verified server-side.
     const sourceWorkspaceId = req.workspace.id;
-    await requireMembership(input.targetWorkspaceId, req.user.id);
+    const targetRole = await requireMembership(input.targetWorkspaceId, req.user.id);
     if (input.targetWorkspaceId === sourceWorkspaceId) fail('Source and target workspace must differ.', 400);
+    // Adding to the target needs the same right as creating work there directly; taking data out
+    // of the source needs the export right — otherwise a member or concierge could carry a
+    // company's records out to a personal workspace and around the export restriction.
+    if (!permissionsFor(targetRole).includes('work:write'))
+      fail('Your role in that workspace does not allow adding work to it.', 403);
+    if (!permissionsFor(req.workspace.role).includes('workspace:export'))
+      fail('Your role in this workspace does not allow moving its records elsewhere.', 403);
     const source = await db
       .prepare('SELECT * FROM records WHERE id = ? AND workspace_id = ? AND kind = ?')
       .get(input.recordId, sourceWorkspaceId, input.recordKind);
@@ -134,4 +150,4 @@ export function mountContextTransfer(app, store) {
   });
 }
 
-export { ACTIONS };
+export { ACTIONS, TRANSFERABLE_KINDS };

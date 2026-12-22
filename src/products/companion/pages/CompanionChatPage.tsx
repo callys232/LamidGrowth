@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Bot } from 'lucide-react';
-import { api } from '../../../api';
+import { api, apiUrl } from '../../../api';
 import { Button } from '../../../shared/ui/Button';
 import { Field } from '../../../shared/ui/Field';
 import { documentAgentIds, useCompanionChat, type AgentManifest } from '../hooks/useCompanionChat';
 import { CompanionTasks } from '../components/CompanionTasks';
+import { Link } from 'react-router-dom';
+import { readDemoSession } from '../../workspace/sandbox/demoSession';
+import demoCapabilities from '../../../shared/demoCapabilities.json';
+import { GoalOrchestrator } from '../components/GoalOrchestrator';
+import { useNavigate } from 'react-router-dom';
+import { GoalBar } from '../../../shared/workspace/GoalBar';
+import { SuggestionList } from '../../../shared/workspace/GoalNavigator';
 
 const gateLabel: Record<AgentManifest['humanGate'], string> = {
   none: 'Observes only',
@@ -25,6 +32,28 @@ const QUICK_PICK_IDS = [
 
 /** /os/companion/chat — the multi-agent Companion chat surface. */
 export function CompanionChatPage() {
+  if (readDemoSession())
+    return (
+      <section className="companion-chat">
+        <h1>Explore the Companion</h1>
+        <p>
+          The sample workspace supports the decision and analysis engines included in your selected
+          tier. {demoCapabilities.features.ai.description}
+        </p>
+        <p>
+          <Link className="button button-primary" to="/os/engines">
+            Try your demo engines
+          </Link>
+        </p>
+        <p>
+          <Link to="/signup">Create your workspace</Link>
+        </p>
+      </section>
+    );
+  return <LiveCompanionChatPage />;
+}
+
+function LiveCompanionChatPage() {
   const [agents, setAgents] = useState<AgentManifest[]>([]);
   useEffect(() => {
     api<AgentManifest[]>('/companion/agents', undefined, 'GET')
@@ -32,6 +61,7 @@ export function CompanionChatPage() {
       .catch(() => {});
   }, []);
   const chat = useCompanionChat(agents);
+  const navigate = useNavigate();
 
   return (
     <section className="companion-chat">
@@ -42,6 +72,9 @@ export function CompanionChatPage() {
           yourself.
         </p>
       </header>
+
+      <GoalBar goal={chat.goal} goals={chat.goals} onChange={chat.setGoal} />
+      <GoalOrchestrator goal={chat.goal} />
 
       {agents.length > 0 && (
         <details className="companion-chat-roster">
@@ -84,6 +117,13 @@ export function CompanionChatPage() {
                   </div>
                 )}
                 <p>{turn.text}</p>
+                {turn.role === 'agent' && turn.suggestions && (
+                  <SuggestionList
+                    suggestions={turn.suggestions}
+                    message={chat.turns[index - 1]?.text ?? ''}
+                    onPickTool={(code) => navigate(`/os/engines?tool=${encodeURIComponent(code)}`)}
+                  />
+                )}
                 {turn.role === 'agent' && turn.humanHandoffRequested && (
                   <p className="companion-chat-handoff-note">
                     This also went to a qualified human expert for review — you'll see it move in
@@ -97,7 +137,7 @@ export function CompanionChatPage() {
                     <div className="companion-chat-document-actions">
                       <a
                         className="companion-chat-download"
-                        href={`/api/agent-runs/${turn.runId}/pdf`}
+                        href={apiUrl(`/agent-runs/${turn.runId}/pdf`)}
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -108,7 +148,7 @@ export function CompanionChatPage() {
                           type="button"
                           onClick={() => {
                             const signerName = window.prompt(
-                              'Type your full legal name to sign (in-app attestation, not a qualified e-signature):',
+                              'Type your name exactly as it appears on your account to sign (in-app attestation, not a qualified e-signature):',
                             );
                             if (signerName?.trim()) void chat.sign(turn.runId!, signerName.trim());
                           }}
@@ -145,6 +185,17 @@ export function CompanionChatPage() {
       </ol>
 
       {chat.error && <p className="companion-chat-error">{chat.error}</p>}
+      {chat.awaiting && (
+        <div className="companion-chat-approval" role="group" aria-label="Approval needed">
+          <span>Nothing has run or been charged yet.</span>
+          <Button disabled={chat.busy} onClick={() => void chat.approve()}>
+            Approve and run
+          </Button>
+          <Button variant="secondary" disabled={chat.busy} onClick={chat.dismissApproval}>
+            Cancel
+          </Button>
+        </div>
+      )}
 
       <form
         className="companion-chat-composer"

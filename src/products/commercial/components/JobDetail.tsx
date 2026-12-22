@@ -8,14 +8,16 @@ import {
   ListChecks,
   NotebookText,
 } from 'lucide-react';
-import { api } from '../../../api';
+import { api, apiUrl } from '../../../api';
 import { Button } from '../../../shared/ui/Button';
 import { Field } from '../../../shared/ui/Field';
 import { Modal } from '../../../shared/ui/Modal';
 import { DocumentCard } from './DocumentCard';
 import { ChecklistCard } from './ChecklistCard';
 import { ChangeOrderCard } from './ChangeOrderCard';
+import { ConsultantFinder } from './ConsultantFinder';
 import type { Bid, Job, Proposal } from '../types';
+import { runSpecialist } from '../../../shared/workspace/runSpecialist';
 
 const documentTools = [
   {
@@ -183,12 +185,13 @@ export function JobDetail({
     setToolResult(null);
     setError('');
     try {
-      const result = await api<{ runId: string; response: string }>('/companion/messages', {
+      const result = await runSpecialist<{ runId: string; response: string }>({
         message,
         agentId,
         jobId: job.id,
       });
-      setToolResult({ agentId, kind, label, response: result.response, runId: result.runId });
+      if (result)
+        setToolResult({ agentId, kind, label, response: result.response, runId: result.runId });
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -199,12 +202,12 @@ export function JobDetail({
     setRequestingChange(proposal.id);
     setError('');
     try {
-      const result = await api<{ response: string }>('/companion/messages', {
+      const result = await runSpecialist<{ runId: string; response: string }>({
         message: change,
         agentId: 'change-order',
         proposalId: proposal.id,
       });
-      setChangeOrder({ proposalId: proposal.id, response: result.response });
+      if (result) setChangeOrder({ proposalId: proposal.id, response: result.response });
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -219,7 +222,7 @@ export function JobDetail({
       <p>
         {job.budget_min}–{job.budget_max} {job.currency} · {job.timeline}
       </p>
-      <h3>Document tools</h3>
+      <h3>Document actions</h3>
       <div className="job-pricing-tools">
         <Button
           variant="secondary"
@@ -272,7 +275,7 @@ export function JobDetail({
             <p>{toolResult.response}</p>
             <a
               className="button button-secondary"
-              href={`/api/agent-runs/${toolResult.runId}/pdf`}
+              href={apiUrl(`/agent-runs/${toolResult.runId}/pdf`)}
               target="_blank"
               rel="noreferrer"
             >
@@ -289,6 +292,7 @@ export function JobDetail({
       {owner && (
         <>
           <h3>Submitted bids</h3>
+          <ConsultantFinder jobId={job.id} />
           {bids.length ? (
             bids.map((bid) => (
               <article key={bid.id}>

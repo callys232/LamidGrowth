@@ -2,18 +2,16 @@
   "page": 45,
   "name": "SDKS",
   "source_paragraph": 939,
-  "gates": [
-    "IMPLEMENTATION GATE - Publish only supported, versioned, documented interfaces and security behavior that exist in the current developer platform."
-  ],
+  "gates": [],
   "route": "/developers/sdks",
   "indexing": "index, follow",
   "canonical": "/developers/sdks",
   "seo_title": "SDKs | LAMID ONE",
   "meta_description": "Use supported SDKs to work with documented platform interfaces without rebuilding core protocol, authorization, and event handling.",
-  "title": "Build With LAMID ONE Capabilities.",
+  "title": "Build with LAMID ONE capabilities.",
   "description": "Use supported SDKs to work with documented platform interfaces without rebuilding core protocol, authorization, and event handling.",
   "hero": {
-    "title": "Build With LAMID ONE Capabilities.",
+    "title": "Build with LAMID ONE capabilities.",
     "paragraphs": [
       {
         "text": "Build With LAMID ONE Capabilities.",
@@ -47,14 +45,14 @@
           "sourceParagraph": 950
         },
         {
-          "text": "• AI orchestration",
+          "text": "• Workflow orchestration",
           "sourceParagraph": 951
         }
       ]
     },
     {
       "label": "Listen for Workflow Completion",
-      "title": "Listen for Workflow Completion",
+      "title": "Listen for workflow completion",
       "paragraphs": [
         {
           "text": "Listen for Workflow Completion",

@@ -1,0 +1,68 @@
+/* Animated engine icons (EngineGlyph.tsx) */
+.eg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.eg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.eg .eg-tilt { transform-box: view-box; transform-origin: 22px 14px; animation: eg-tilt 3.2s ease-in-out infinite; }
+.eg .eg-tick { stroke-dasharray: 1; animation: eg-tick 3s ease-out infinite; }
+.eg .eg-hop { animation: eg-hop 4.5s steps(1) infinite; transform-box: view-box; transform-origin: 0 0; }
+.eg .eg-rank { transform-origin: center bottom; animation: eg-rank 2.4s ease-in-out infinite; }
+.eg .eg-spin { transform-box: view-box; transform-origin: 22px 22px; animation: eg-spin 2.6s linear infinite; }
+.eg .eg-spin-slow { transform-box: view-box; transform-origin: 22px 22px; animation: eg-spin 7s linear infinite; }
+.eg .eg-pulse { animation: eg-pulse 1.8s ease-in-out infinite; }
+.eg .eg-breathe { animation: eg-breathe 3.4s ease-in-out infinite; }
+.eg .eg-pop { animation: eg-pop 2.8s ease-in-out infinite; }
+.eg .eg-eq { transform-origin: center bottom; animation: eg-eq 1.2s ease-in-out infinite alternate; }
+.eg .eg-needle { transform-box: view-box; transform-origin: 22px 30px; animation: eg-needle 3s ease-in-out infinite; }
+.eg .eg-draw { stroke-dasharray: 1; animation: eg-draw 3.2s ease-in-out infinite; }
+.eg .eg-travel { animation: eg-travel 2.4s ease-in-out infinite; }
+.eg .eg-search { animation: eg-search 3.6s ease-in-out infinite; }
+.eg .eg-push-r { animation: eg-push-r 1.6s ease-in-out infinite alternate; }
+.eg .eg-push-l { animation: eg-push-l 1.6s ease-in-out infinite alternate; }
+.eg .eg-drop { animation: eg-drop 1.8s ease-in infinite; }
+.eg .eg-seek { transform-box: view-box; transform-origin: 22px 22px; animation: eg-seek 4s ease-in-out infinite; }
+.eg .eg-unlock { animation: eg-unlock 3s ease-in-out infinite; }
+.eg .eg-ride { offset-rotate: 0deg; animation: eg-ride 3.2s ease-in-out infinite; }
+
+@keyframes eg-tilt { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes eg-tick { 0%, 15% { stroke-dashoffset: 1; } 45%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@keyframes eg-hop {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(11px, 11px); }
+  40% { transform: translate(22px, 0); }
+  60% { transform: translate(22px, 22px); }
+  80% { transform: translate(11px, 22px); }
+}
+@keyframes eg-rank { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes eg-spin { to { transform: rotate(360deg); } }
+@keyframes eg-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.6; } }
+@keyframes eg-breathe { 0%, 100% { transform: scale(0.85); } 50% { transform: scale(1.05); } }
+@keyframes eg-pop { 0%, 100% { transform: scale(0.7); opacity: 0.55; } 40%, 70% { transform: scale(1); opacity: 1; } }
+@keyframes eg-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+@keyframes eg-needle { 0%, 100% { transform: rotate(-95deg); } 55% { transform: rotate(0deg); } }
+@keyframes eg-draw { 0% { stroke-dashoffset: 1; } 55%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0.2; } }
+@keyframes eg-travel { 0% { transform: translateX(0); } 45%, 55% { transform: translateX(13px); } 100% { transform: translateX(26px); } }
+@keyframes eg-search { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(4px, -3px); } 66% { transform: translate(-3px, 3px); } }
+@keyframes eg-push-r { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes eg-push-l { from { transform: translateX(2px); } to { transform: translateX(-2px); } }
+@keyframes eg-drop { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+@keyframes eg-seek { 0%, 100% { transform: rotate(-25deg); } 30% { transform: rotate(18deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(0deg); } }
+@keyframes eg-unlock { 0%, 30%, 100% { transform: translateY(0); } 50%, 80% { transform: translateY(-3px); } }
+@keyframes eg-ride { 0% { offset-distance: 0%; } 80%, 100% { offset-distance: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .eg * {
+    animation: none !important;
+  }
+  .eg .eg-draw,
+  .eg .eg-tick {
+    stroke-dashoffset: 0;
+  }
+}

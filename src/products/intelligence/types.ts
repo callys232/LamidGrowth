@@ -6,12 +6,24 @@ export interface Policy {
     documents: boolean;
     deliverableReviews: boolean;
     workflowCommands: boolean;
+    briefings: boolean;
+    goalPlans: boolean;
+    agentSessions: boolean;
+    learnFromOutcomes: boolean;
     humanHandoffs: boolean;
+    blockedSpecialists: string[];
+    specialistRuns: 'ask' | 'allow';
+    maxSessionSteps: number;
+    sessions: Record<'lookups' | 'toolRuns' | 'consults', 'block' | 'ask' | 'allow'>;
     allowedSources: string[];
     maxPointsPerRequest: number;
     instructions: string;
     changes: Record<
-      'action.prepare' | 'progress.snapshot' | 'review.reminder' | 'capability.run',
+      | 'action.prepare'
+      | 'progress.snapshot'
+      | 'review.reminder'
+      | 'capability.run'
+      | 'goal.advance',
       'block' | 'ask' | 'allow'
     >;
   };

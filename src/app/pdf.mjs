@@ -76,7 +76,7 @@ export function renderAgentRunPdf(run, workspace, signatures = []) {
     for (const signature of signatures) {
       doc
         .fontSize(10)
-        .fillColor(signature.valid ? '#333' : '#b00020')
+        .fillColor(signature.valid ? '#333' : '#c12129')
         .text(
           `${signature.signer_name} — signed ${new Date(signature.signed_at).toLocaleString()}` +
             (signature.valid ? '' : ' (signature no longer matches this document)'),

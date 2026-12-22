@@ -1,0 +1,85 @@
+.goal-navigator {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.goal-navigator-ask label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.goal-navigator-row {
+  display: flex;
+  gap: 8px;
+}
+.goal-navigator-row input {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .goal-navigator-row {
+    flex-direction: column;
+  }
+}
+.goal-navigator-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.goal-navigator-reply {
+  margin: 0;
+}
+.goal-navigator-capture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.goal-navigator-suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.goal-navigator-card {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+.goal-navigator-card:hover,
+.goal-navigator-card:focus-visible {
+  border-color: var(--signature-red, #c12129);
+}
+.goal-navigator-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.goal-navigator-card-why {
+  font-size: 12px;
+}
+.goal-navigator-card-meta {
+  font-size: 11px;
+  color: var(--text-muted, var(--graphite));
+}

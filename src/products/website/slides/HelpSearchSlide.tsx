@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import pages from '../../../content/catalog';
+import pages from '../../../content/pageIndex';
 
 export function HelpSearchSlide() {
   const [query, setQuery] = useState('');
   const matches = pages.filter(
     (page) =>
-      page.route.startsWith('/help/') &&
+      (page.route.startsWith('/help/') || page.route === '/guides') &&
       `${page.title} ${page.description}`.toLowerCase().includes(query.toLowerCase()),
   );
   return (
@@ -20,7 +20,7 @@ export function HelpSearchSlide() {
         placeholder="Try “Companion” or “getting started”…"
         aria-label="Search help topics"
       />
-      {query.trim() && (
+      {query.trim() ? (
         <ul className="help-search-results">
           {matches.length === 0 ? (
             <li className="help-search-empty">No help topics match “{query}”.</li>
@@ -35,7 +35,7 @@ export function HelpSearchSlide() {
             ))
           )}
         </ul>
-      )}
+      ) : null}
     </section>
   );
 }

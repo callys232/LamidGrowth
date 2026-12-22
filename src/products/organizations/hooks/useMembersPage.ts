@@ -93,7 +93,7 @@ export function useMembersPage() {
       await api('/admin/members', { email: new FormData(form).get('email'), role: 'member' });
       form.reset();
       await load();
-      notify('Member added to this workspace.');
+      notify('Invitation sent. They join this workspace once they accept.');
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -106,11 +106,12 @@ export function useMembersPage() {
     try {
       await api(
         `/admin/members/${member.userId}`,
-        { status: member.status === 'active' ? 'disabled' : 'active' },
+        // Disabling a pending invitation withdraws it and frees its seat.
+        { status: member.status === 'disabled' ? 'active' : 'disabled' },
         'PATCH',
       );
       await load();
-      notify('Workspace access updated.');
+      notify(member.status === 'invited' ? 'Invitation withdrawn.' : 'Workspace access updated.');
     } catch (error) {
       setError((error as Error).message);
     } finally {

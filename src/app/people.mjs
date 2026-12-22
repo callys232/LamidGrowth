@@ -89,7 +89,7 @@ export function mountPeople(app, store) {
       const teamMembers = await db
         .prepare(
           `SELECT etm.user_id, etm.role, u.name FROM expert_team_members etm
-           JOIN users u ON u.id = etm.user_id WHERE etm.team_id = ?`,
+           JOIN users u ON u.id = etm.user_id WHERE etm.team_id = ? AND etm.status = 'active'`,
         )
         .all(t.id);
       teams.push({

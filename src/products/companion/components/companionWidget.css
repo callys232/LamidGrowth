@@ -12,10 +12,10 @@
   --companion-text: #f2f3f5;
   --companion-text-muted: #9aa0a6;
   --companion-text-faint: #6b7280;
-  --companion-gradient: linear-gradient(135deg, #d5232c, #9c161d);
-  --companion-accent: #e0454c;
+  --companion-gradient: linear-gradient(135deg, #c12129, #c12129);
+  --companion-accent: #c12129;
   --companion-accent-glow: rgba(193, 33, 41, 0.4);
-  --companion-danger: #f87171;
+  --companion-danger: #c12129;
 }
 
 /* ── Trigger / minimized bubble ─────────────────────────────────────────── */
@@ -338,7 +338,7 @@
 .companion-chat-error {
   padding: 0.6rem 0.85rem;
   border-radius: 0.5rem;
-  background: rgba(248, 113, 113, 0.12);
+  background: rgba(193, 33, 41, 0.12);
   color: var(--companion-danger);
 }
 
@@ -558,7 +558,7 @@
   color: var(--companion-accent);
 }
 .companion-task-chip-failed {
-  background: rgba(248, 113, 113, 0.16);
+  background: rgba(193, 33, 41, 0.16);
   color: var(--companion-danger);
 }
 .companion-task-panel article p {
@@ -586,4 +586,17 @@
     padding: 1rem;
     border-radius: 14px;
   }
+}
+
+/* The goal bar and the plan panel are light cards elsewhere; inside the dark Companion chat
+   they take its colours, so the chat's light-on-dark buttons and fields stay readable. */
+.companion-chat .goal-bar,
+.companion-chat .goal-orchestrator {
+  background: var(--companion-surface);
+  border: 1px solid var(--companion-border);
+  color: var(--companion-text);
+}
+.companion-chat .goal-bar-status,
+.companion-chat .goal-orchestrator .muted {
+  color: var(--companion-text-muted);
 }

@@ -18,17 +18,31 @@ const SCENARIO_FIELDS: FieldDef[] = [
 /** Q03/Q46/Q47/Q68 — options evaluated across possible futures under three decision rules
  * (expected value, minimax regret, maximin), with EVPI. Scenario names double as their ids, so
  * each scenario needs a distinct name. */
+type PrefillScenario = { name?: string; probability?: number };
+type PrefillOption = { name?: string; payoffs?: Record<string, number> };
+
+const listOf = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
 export function ScenarioDecisionForm({
   onSubmit,
   submitting,
+  prefill,
 }: {
   onSubmit: (input: { scenarios: unknown[]; options: unknown[] }) => void;
   submitting: boolean;
+  /** Starting values already known (this goal's last run of the tool, or the goal). */
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [scenarios, setScenarios] = useState<Row[]>([
-    defaultRow(SCENARIO_FIELDS, 0),
-    defaultRow(SCENARIO_FIELDS, 1),
-  ]);
+  const [scenarios, setScenarios] = useState<Row[]>(() => {
+    const rows: Row[] = listOf<PrefillScenario>(prefill?.scenarios).map((s, i) => ({
+      ...defaultRow(SCENARIO_FIELDS, i),
+      id: `scenario-prefill-${i}`,
+      name: s.name ?? '',
+      probability: s.probability ?? 50,
+    }));
+    while (rows.length < 2) rows.push(defaultRow(SCENARIO_FIELDS, rows.length));
+    return rows;
+  });
   const optionFields = useMemo<FieldDef[]>(
     () => [
       { key: 'name', label: 'Option', type: 'text' },
@@ -41,10 +55,16 @@ export function ScenarioDecisionForm({
     ],
     [scenarios],
   );
-  const [options, setOptions] = useState<Row[]>([
-    defaultRow(optionFields, 0),
-    defaultRow(optionFields, 1),
-  ]);
+  const [options, setOptions] = useState<Row[]>(() => {
+    const rows: Row[] = listOf<PrefillOption>(prefill?.options).map((o, i) => ({
+      ...defaultRow(optionFields, i),
+      id: `option-prefill-${i}`,
+      name: o.name ?? '',
+      ...Object.fromEntries(Object.entries(o.payoffs ?? {}).map(([k, v]) => [`payoff:${k}`, v])),
+    }));
+    while (rows.length < 2) rows.push(defaultRow(optionFields, rows.length));
+    return rows;
+  });
 
   return (
     <form

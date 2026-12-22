@@ -19,6 +19,7 @@ export function Intelligence(props: { settings?: boolean }) {
         state={page.state}
         configure={page.configure}
         busy={page.busy}
+        specialists={page.specialists}
       />
       <IntelligenceReviewRequestSlide
         settings={page.settings}

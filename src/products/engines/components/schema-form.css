@@ -36,7 +36,7 @@
   background: var(--surface);
 }
 .schema-required {
-  color: var(--danger, #b42318);
+  color: var(--danger, #c12129);
 }
 .schema-table {
   display: flex;

@@ -45,6 +45,18 @@ export function mountReputation(app, store) {
       return res
         .status(400)
         .json({ error: 'Only an approved or paid milestone can be reviewed.' });
+    // Real money must have moved through escrow. Approval alone costs nothing, so without this
+    // one person could sign up a second account as "client", post a job, approve an unfunded
+    // milestone and leave themselves five stars — as many times as they liked.
+    const funded = await db
+      .prepare(
+        "SELECT 1 FROM milestone_fundings WHERE milestone_id = ? AND status IN ('held', 'released')",
+      )
+      .get(row.milestone_id);
+    if (!funded)
+      return res
+        .status(400)
+        .json({ error: 'Only a milestone paid for through escrow can be reviewed.' });
     const isClient = row.client_user_id === req.user.id;
     const isFreelancer = row.freelancer_user_id === req.user.id;
     if (!isClient && !isFreelancer)

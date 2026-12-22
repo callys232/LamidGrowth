@@ -21,17 +21,31 @@ const CRITERIA_FIELDS: FieldDef[] = [
 /** Q21/Q35 — weighted multi-criteria selection with sensitivity analysis (how far a weight would
  * have to move before the ranking flips). Criterion names double as their ids in this form, so
  * each criterion needs a distinct name. */
+type PrefillCriterion = { name?: string; weight?: number; direction?: string };
+type PrefillOption = { name?: string; scores?: Record<string, number> };
+const listOf = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
 export function SelectorForm({
   onSubmit,
   submitting,
+  prefill,
 }: {
   onSubmit: (input: { options: unknown[]; criteria: unknown[] }) => void;
   submitting: boolean;
+  /** Options (e.g. the person's goals) and criteria already known, e.g. from their last run. */
+  prefill?: Record<string, unknown> | null;
 }) {
-  const [criteria, setCriteria] = useState<Row[]>([
-    defaultRow(CRITERIA_FIELDS, 0),
-    defaultRow(CRITERIA_FIELDS, 1),
-  ]);
+  const [criteria, setCriteria] = useState<Row[]>(() => {
+    const rows: Row[] = listOf<PrefillCriterion>(prefill?.criteria).map((c, i) => ({
+      ...defaultRow(CRITERIA_FIELDS, i),
+      id: `criterion-prefill-${i}`,
+      name: c.name ?? '',
+      weight: c.weight ?? 1,
+      direction: c.direction ?? 'higher_better',
+    }));
+    while (rows.length < 2) rows.push(defaultRow(CRITERIA_FIELDS, rows.length));
+    return rows;
+  });
   const optionFields = useMemo<FieldDef[]>(
     () => [
       { key: 'name', label: 'Option', type: 'text' },
@@ -44,10 +58,16 @@ export function SelectorForm({
     ],
     [criteria],
   );
-  const [options, setOptions] = useState<Row[]>([
-    defaultRow(optionFields, 0),
-    defaultRow(optionFields, 1),
-  ]);
+  const [options, setOptions] = useState<Row[]>(() => {
+    const rows: Row[] = listOf<PrefillOption>(prefill?.options).map((o, i) => ({
+      ...defaultRow(optionFields, i),
+      id: `option-prefill-${i}`,
+      name: o.name ?? '',
+      ...Object.fromEntries(Object.entries(o.scores ?? {}).map(([k, v]) => [`score:${k}`, v])),
+    }));
+    while (rows.length < 2) rows.push(defaultRow(optionFields, rows.length));
+    return rows;
+  });
 
   return (
     <form

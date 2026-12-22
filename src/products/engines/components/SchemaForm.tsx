@@ -16,7 +16,13 @@ const blank = (f: SchemaField): Value =>
 const blankRow = (cols: SchemaField[]): Row =>
   Object.fromEntries(cols.map((c) => [c.key, blank(c)]));
 const toValue = (v: unknown, f: SchemaField): Value =>
-  f.type === 'boolean' ? Boolean(v) : v === undefined || v === null ? '' : String(v);
+  v === undefined
+    ? blank(f) // a partial prefill keeps each untouched field's default
+    : f.type === 'boolean'
+      ? Boolean(v)
+      : v === null
+        ? ''
+        : String(v);
 
 function initial(
   fields: SchemaField[],
@@ -107,6 +113,7 @@ export function SchemaForm({
   fields,
   tables,
   example,
+  prefill,
   onSubmit,
   submitting,
 }: {
@@ -114,10 +121,12 @@ export function SchemaForm({
   fields: SchemaField[];
   tables: SchemaTable[];
   example?: Record<string, unknown> | null;
+  /** Starting values already known (the goal, or this goal's last run). */
+  prefill?: Record<string, unknown> | null;
   onSubmit: (input: Record<string, unknown>) => void;
   submitting: boolean;
 }) {
-  const [state, setState] = useState(() => initial(fields, tables));
+  const [state, setState] = useState(() => initial(fields, tables, prefill));
   const [usingExample, setUsingExample] = useState(false);
 
   const setValue = (key: string, v: Value) =>
@@ -156,12 +165,14 @@ export function SchemaForm({
               Example figures loaded. Replace them with your own before relying on the result.
             </span>
           ) : (
-            <span>Not sure what to enter? Load a worked example to see how the tool works.</span>
+            <span>Not sure what to enter? Load a worked example to see how the engine works.</span>
           )}
           <Button
             variant="secondary"
             onClick={() => {
-              setState(usingExample ? initial(fields, tables) : initial(fields, tables, example));
+              setState(
+                usingExample ? initial(fields, tables, prefill) : initial(fields, tables, example),
+              );
               setUsingExample(!usingExample);
             }}
           >

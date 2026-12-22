@@ -8,15 +8,15 @@
   "route": "/signup",
   "indexing": "noindex, nofollow",
   "canonical": "/signup",
-  "seo_title": "Create Account | LAMID ONE",
-  "meta_description": "Create one LAMID ONE identity. Add personal, team, or organizational contexts when you need them.",
-  "title": "Start With Your Context.",
-  "description": "Create one LAMID ONE identity. Add personal, team, or organizational contexts when you need them.",
+  "seo_title": "Create Your Workspace | LAMID ONE",
+  "meta_description": "Create your LAMID ONE workspace. Add personal, team, or organizational contexts when you need them.",
+  "title": "Create your workspace.",
+  "description": "Create your LAMID ONE workspace. Add personal, team, or organizational contexts when you need them.",
   "hero": {
-    "title": "Start With Your Context.",
+    "title": "Create your workspace.",
     "paragraphs": [
       {
-        "text": "Start With Your Context.",
+        "text": "Create Your Workspace.",
         "sourceParagraph": 1272
       },
       {
@@ -32,7 +32,7 @@
   "sections": [
     {
       "label": "Create Your Identity",
-      "title": "Create Your Identity",
+      "title": "Create your identity",
       "paragraphs": [
         {
           "text": "Create Your Identity",
@@ -54,7 +54,7 @@
     },
     {
       "label": "Choose a Starting Context",
-      "title": "Choose a Starting Context",
+      "title": "Choose a starting context",
       "paragraphs": [
         {
           "text": "Choose a Starting Context",
